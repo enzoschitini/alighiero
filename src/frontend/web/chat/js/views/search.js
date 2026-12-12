@@ -11,10 +11,16 @@ function shortDate(value) {
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", { day: "numeric", month: "short" });
 }
 
-/** Ricerca per titolo con la tastiera. `open` riceve le conversazioni; `onSelect` l'id scelto. */
+const DELAY_MS = 200;
+
+/** Ricerca per titolo e messaggi. `find` chiede al server; `open` riceve le conversazioni; `onSelect` l'id scelto. */
 export class SearchDialog {
-  constructor({ onSelect }) {
+  constructor({ find, onSelect }) {
+    this.find = find;
     this.onSelect = onSelect;
+    this.snippets = new Map();
+    this.timer = 0;
+    this.ticket = 0;
     this.node = byId("searchDialog");
     this.input = byId("searchInput");
     this.results = byId("searchResults");
@@ -47,9 +53,33 @@ export class SearchDialog {
   }
 
   filter() {
-    const query = fold(this.input.value.trim());
-    this.matches = this.sessions.filter((session) => !query || fold(sessionName(session)).includes(query));
-    this.index = 0;
+    try {
+      const query = this.input.value.trim();
+      const ticket = ++this.ticket;
+      clearTimeout(this.timer);
+      this.snippets = new Map();
+      this.show(this.sessions.filter((session) => !query || fold(sessionName(session)).includes(fold(query))));
+      if (query) this.timer = setTimeout(() => this.searchMessages(query, ticket), DELAY_MS);
+    } catch (error) {
+      log.error("filtro fallito", error);
+    }
+  }
+
+  async searchMessages(query, ticket) {
+    try {
+      const results = await this.find(query);
+      if (ticket !== this.ticket) return;
+      this.snippets = new Map(results.map((result) => [result.id, result.snippet]));
+      this.show(this.sessions.filter((session) => this.snippets.has(session.id)));
+    } catch (error) {
+      log.error("ricerca nei messaggi fallita", error);
+    }
+  }
+
+  show(matches) {
+    const selected = this.matches[this.index]?.id;
+    this.matches = matches;
+    this.index = Math.max(matches.findIndex((session) => session.id === selected), 0);
     this.render();
   }
 
@@ -62,7 +92,9 @@ export class SearchDialog {
       type: "button", class: "search-result", role: "option", "aria-selected": String(position === this.index),
       onclick: () => this.choose(position), onpointermove: () => this.highlight(position),
     },
-    el("span", { class: "search-result-title", text: sessionName(session) }),
+    el("span", { class: "search-result-text" },
+      el("span", { class: "search-result-title", text: sessionName(session) }),
+      this.snippets.get(session.id) ? el("span", { class: "search-result-snippet", text: this.snippets.get(session.id) }) : ""),
     el("span", { class: "search-result-date", text: shortDate(session.updated_at) }))));
   }
 

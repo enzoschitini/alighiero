@@ -1,5 +1,8 @@
 ---
 name: post-redes-sociais
+metadata:
+  title: Social media posts
+  summary: Writes posts from your knowledge base
 description: Use quando o usuário pedir para criar, escrever, reescrever ou melhorar um post, legenda, carrossel, roteiro curto ou texto de divulgação para rede social (Instagram, LinkedIn, Facebook, WhatsApp, TikTok) sobre produtos, ofertas, campanhas ou qualquer conteúdo da base de conhecimento. Não é para posts baseados em notícias da internet.
 ---
 

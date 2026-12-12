@@ -17,6 +17,10 @@ Questions about "the base", the indexed documents or their products go to the kn
 
 Use this to search the internal documents by meaning. It only works on the knowledge bases the user selected in the chat: with none selected, do not call it. On every call you must decide both the `query` and `k`, the number of passages to return (top K, from 3 to 10), according to how broad the request is.
 
+## `knowledge_base_stats`
+
+Use this for questions about the knowledge base itself (how many files, which formats, sizes, which documents). It returns ready Markdown tables covering the whole selected bases.
+
 ## `internet_search`
 
 Use this to run an internet search for a given query. You can specify the max number of results to return and the topic ("general", "news" or "finance").
@@ -53,6 +57,7 @@ HARNESS_SUFFIX_PROMPT = """\
 REGRA DO PERFIL: use o idioma do usuário (o padrão é português do Brasil). O tamanho segue o pedido:
 - pergunta ou conversa: resposta curta, de 1 a 3 frases;
 - resumo, comparação ou relatório: seções curtas e listas, com o necessário;
+- estatísticas ou visão geral da base: as tabelas de `knowledge_base_stats`, completas;
 - post para rede social: a resposta inteira é o modelo da skill `post-redes-sociais`, começando em `**Post para` e
   terminando na linha `**Fonte:**`, sem frase de apresentação antes nem comentário depois."""
 

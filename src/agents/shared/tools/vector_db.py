@@ -1,4 +1,4 @@
-"""Busca semântica nas bases de conhecimento: as do usuário (namespace temporário) e as padrão (namespace próprio).
+"""Busca semântica e estatísticas das bases de conhecimento: as do usuário (namespace temporário) e as padrão (namespace próprio).
 
 Canal direto: arquivo, score e texto de cada trecho, para o modelo.
 Canal lateral: kind="documents" com `{id, file_id, file_name, score}` de cada trecho.
@@ -14,6 +14,7 @@ from typing import Annotated
 
 from pydantic import WithJsonSchema
 
+from src.agents.shared.tools.knowledge_stats import KnowledgeStats
 from src.embedding.config import DEFAULT_BASES, NAMESPACE
 from src.harness.toolkit.base import ToolGroup
 from src.harness.toolkit.side_channel import SideChannel
@@ -40,34 +41,74 @@ def open_knowledge_store(namespace: str) -> VectorStore:
         raise
 
 
+def load_knowledge_bases() -> list[dict]:
+    """Bases registradas em `local_database/`, com os arquivos de cada uma; não conecta ao vector store."""
+    try:
+        from src.embedding.knowledge_base import KnowledgeBaseService
+        from src.embedding.pipeline import EmbeddingPipeline
+        from src.storage.factory import Storage, StorageSettings
+
+        database = Storage.open(StorageSettings()).database
+        return KnowledgeBaseService(database, EmbeddingPipeline(), DEFAULT_BASES).bases()
+    except Exception:
+        logger.warning("knowledge base registry unavailable", exc_info=logger.isEnabledFor(logging.DEBUG))
+        raise
+
+
 class VectorDbTools(ToolGroup):
-    """Grupo com a tool `similarity_search`.
+    """Grupo com as tools `similarity_search` e `knowledge_base_stats`.
 
     Parâmetros:
         channel: canal lateral.
         open_store: devolve o VectorStore de um namespace; chamado na primeira busca nele.
         default_bases: bases padrão, cada uma com `id` e `namespace`.
+        load_bases: devolve as bases registradas, com os arquivos.
     """
 
     name = "vector_db"
 
     def __init__(self, channel: SideChannel, open_store: Callable[[str], VectorStore] | None = None,
-                 default_bases: tuple[dict[str, str], ...] = DEFAULT_BASES) -> None:
+                 default_bases: tuple[dict[str, str], ...] = DEFAULT_BASES,
+                 load_bases: Callable[[], list[dict]] | None = None) -> None:
         """Guarda as dependências. Sem rede."""
         super().__init__(channel)
         self._open_store = open_store
+        self._load_bases = load_bases
         self._stores: dict[str, VectorStore] = {}
         self._default_namespaces = {base["id"]: base["namespace"] for base in default_bases}
 
     def tools(self) -> dict[str, Callable]:
-        """A tool oferecida ao agente."""
-        return {"similarity_search": self.similarity_search}
+        """As tools oferecidas ao agente."""
+        return {"similarity_search": self.similarity_search, "knowledge_base_stats": self.knowledge_base_stats}
+
+    def knowledge_base_stats(self) -> str:
+        """Estatísticas das bases de conhecimento marcadas no chat, já em tabelas Markdown.
+
+        Use quando o pedido for sobre a base em si: quantos arquivos, quais formatos, tamanho, quais documentos ela
+        tem, ou uma visão geral dela. Os números cobrem a base inteira (não são amostra). Não lê o conteúdo dos
+        arquivos: para isso use `similarity_search`.
+        """
+        try:
+            selected = selected_knowledge_bases()
+            if not selected:
+                logger.info("knowledge base statistics skipped: no knowledge base selected")
+                return NO_BASE_SELECTED
+            bases = (self._load_bases or load_knowledge_bases)()
+            chosen = [base for base in bases if base["id"] in selected]
+            if not chosen:
+                return "As bases marcadas não existem mais."
+            return KnowledgeStats(chosen).markdown()
+        except Exception as error:
+            logger.warning("knowledge base statistics failed: %s", type(error).__name__,
+                           exc_info=logger.isEnabledFor(logging.DEBUG))
+            return f"Erro nas estatísticas: {type(error).__name__}: {error}"
 
     def similarity_search(self, query: str, k: TopK) -> str:
         """Busca por significado nas bases de conhecimento: os arquivos da tela Knowledge.
 
         Use para perguntas sobre o conteúdo desses arquivos. Só funciona quando o usuário marcou bases no chat, e a
-        busca fica restrita a elas.
+        busca fica restrita a elas. A interface já mostra ao usuário os arquivos consultados: não os liste na resposta,
+        a menos que ele peça.
 
         Args:
             query: o que procurar, em linguagem natural.

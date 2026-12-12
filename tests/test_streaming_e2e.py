@@ -74,9 +74,9 @@ def test_skill_and_file_events():
     agent, gw = build(StreamingScriptedChat(script=script))
     handle, events = run(AgentStreamer(agent, gw))
 
-    assert kinds(events, EventKind.SKILL, Phase.START)[0].data["skill"] == "busca-na-web"
+    assert kinds(events, EventKind.SKILL, Phase.START)[0].data["skill"] == "deep-research"
     assert kinds(events, EventKind.FILE, Phase.START)[0].visibility is Visibility.SECONDARY
-    assert handle.result.stats.skills == ["busca-na-web"]
+    assert handle.result.stats.skills == ["deep-research"]
 
 
 class DelegatingStream(StreamingScriptedChat):
