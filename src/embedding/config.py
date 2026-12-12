@@ -48,6 +48,19 @@ DEFAULT_BASES = (
             "O Boticário · Cycle 16-2025", "O Boticário · Cycle 01-2026", "O Boticário · Cycle 02-2026",
             "O Boticário · Cycle 03-2026", "O.U.i · Cycle 01-2026",
         ),
+        "inventory": tuple(
+            {"name": name, "ext": "pdf", "chunks": chunks}
+            for name, chunks in (
+                ("Catálogo Digital O Boticário Ciclo 05-2025.pdf", 104),
+                ("Catálogo Digital O Boticário Ciclo 07-2025.pdf", 105),
+                ("Catálogo Digital O Boticário Ciclo 14-2025.pdf", 108),
+                ("Catálogo Digital O Boticário Ciclo 16-2025.pdf", 124),
+                ("Boticário Ciclo 01-2026.pdf", 108),
+                ("Catálogo Digital O Boticário Ciclo 02-2026.pdf", 114),
+                ("Catálogo Digital O Boticário Ciclo 03-2026.pdf", 109),
+                ("Catálogo Digital O.U.i Ciclo 01-2026.pdf", 12),
+            )
+        ),
         "namespace": "knowledge_base_content_agent_oboticario",
     },
 )

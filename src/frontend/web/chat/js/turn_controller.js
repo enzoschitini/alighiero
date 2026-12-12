@@ -7,8 +7,8 @@ const STOP_TIMEOUT_MS = 20000;
 
 /** Un turno alla volta: apre il flusso, passa gli eventi alla risposta e riallinea lo stato con il server. */
 export class TurnController {
-  constructor({ api, store, conversation, composer, toast, instructions, knowledgeBases, onSettled }) {
-    Object.assign(this, { api, store, conversation, composer, toast, instructions, knowledgeBases, onSettled });
+  constructor({ api, store, conversation, composer, toast, instructions, knowledgeBases, disabledSkills, onSettled }) {
+    Object.assign(this, { api, store, conversation, composer, toast, instructions, knowledgeBases, disabledSkills, onSettled });
     this.abort = null;
   }
 
@@ -34,6 +34,7 @@ export class TurnController {
       const body = {
         message: text, debug: DEBUG, replace_last: replaceLast, instructions: this.instructions(),
         agent_id: this.store.state.agent || undefined, knowledge_base_ids: this.knowledgeBases(),
+        disabled_skills: this.disabledSkills(),
       };
       for await (const event of this.api.chat(body, this.abort.signal)) turn.view.handle(event);
       if (turn.view.outcome === "failed") failure = turn.view.errorMessage;

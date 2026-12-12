@@ -12,6 +12,7 @@ import re
 from typing import Any
 
 from src.agents.catalog import AGENTS, DEFAULT_AGENT, load_agent
+from src.harness.prompts.skill_selection import DISABLED_SKILLS_KEY
 from src.harness.spec import AgentSpec
 from src.harness.toolkit.side_channel import SideChannel
 
@@ -57,9 +58,18 @@ def _skills(spec: AgentSpec) -> list[dict[str, str]]:
         except OSError:
             logger.exception("failed to read skill %s", path)
             continue
-        fields = dict(line.split(":", 1) for line in (head.group(1).splitlines() if head else []) if ":" in line)
-        skills.append({"name": fields.get("name", path.parent.name).strip(), "description": fields.get("description", "").strip()})
+        lines = head.group(1).splitlines() if head else []
+        fields = {key.strip(): value.strip() for key, value in (line.split(":", 1) for line in lines if ":" in line)}
+        name = fields.get("name", path.parent.name)
+        skills.append({"name": name, "description": fields.get("description", ""),
+                       "title": fields.get("title", name.replace("-", " ").capitalize()), "summary": fields.get("summary", "")})
     return skills
+
+
+def skill_scope(disabled: object) -> dict[str, Any]:
+    """`configurable` do turno para as skills desligadas no chat; sem nenhuma, {}."""
+    names = [str(item) for item in disabled] if isinstance(disabled, list) else []
+    return {DISABLED_SKILLS_KEY: names} if names else {}
 
 
 def agent_detail(spec: AgentSpec) -> dict[str, Any]:

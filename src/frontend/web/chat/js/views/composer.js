@@ -10,8 +10,8 @@ export const shortModel = (spec) => String(spec || "…").replace(/^[^:]+:/, "")
 
 /** Riquadro di scrittura con menu "+", selettore del modello e suggerimenti. Le azioni arrivano da fuori. */
 export class Composer {
-  constructor({ menu, prefs, knowledge, onSubmit, onStop, onModel, transcribe, onNotice }) {
-    Object.assign(this, { menu, prefs, knowledge, onSubmit, onStop, onModel });
+  constructor({ menu, prefs, knowledge, skills, onSubmit, onStop, onModel, transcribe, onNotice }) {
+    Object.assign(this, { menu, prefs, knowledge, skills, onSubmit, onStop, onModel });
     this.form = byId("form");
     this.input = byId("input");
     this.sendButton = byId("send");
@@ -64,26 +64,19 @@ export class Composer {
     this.onSubmit(text);
   }
 
-  /** Relê as bases antes de abrir, para o menu mostrar as que existem agora. */
+  /** Relê bases e skills antes de abrir, para o menu mostrar as que existem agora. */
   async openPlus() {
     if (!this.menu.node.hidden && this.menu.anchor === this.plusButton) return this.menu.close();
-    try {
-      await this.knowledge.load();
-    } catch (error) {
-      log.error("bases não carregadas", error);
-    }
+    const results = await Promise.allSettled([this.knowledge.load(), this.skills.load()]);
+    for (const { status, reason } of results) if (status === "rejected") log.error("menu incompleto", reason);
     this.showPlus();
   }
 
   showPlus() {
     this.menu.open(this.plusButton, [
       { label: "Knowledge bases", hint: () => this.knowledgeSummary(), submenu: () => this.knowledgeItems() },
+      { label: "Skills", hint: () => this.skillSummary(), submenu: () => this.skillItems() },
       { separator: true },
-      ...(this.suggestions.length ? [
-        { title: "Suggestions" },
-        ...this.suggestions.map(([, text]) => ({ label: text, onSelect: () => this.fill(text) })),
-        { separator: true },
-      ] : []),
       {
         label: "Show details", hint: "Files, model calls and reasoning",
         checked: this.prefs.get("details", false), onSelect: () => this.setDetails(!this.prefs.get("details", false)),
@@ -112,6 +105,23 @@ export class Composer {
         onSelect: () => this.toggleBase(base.id),
       };
     });
+  }
+
+  skillSummary() {
+    const list = this.skills.list();
+    if (!list.length) return "None for this agent";
+    const on = list.filter((skill) => this.skills.isOn(skill.name)).length;
+    return on ? `${on} of ${list.length} on` : "All off";
+  }
+
+  /** Painel ao lado do "+": um toggle por skill do agente. */
+  skillItems() {
+    const list = this.skills.list();
+    if (!list.length) return [{ title: "No skills for this agent" }];
+    return list.map((skill) => ({
+      label: skill.title, hint: skill.summary,
+      switched: this.skills.isOn(skill.name), onSelect: () => this.skills.toggle(skill.name),
+    }));
   }
 
   toggleBase(id) {

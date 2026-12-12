@@ -48,8 +48,8 @@ def search(tools, k=5, bases=("kb_a",)):
     return search_inside_a_turn(tools, {KNOWLEDGE_BASES_KEY: list(bases)}, k=k)
 
 
-def test_toolkit_builder_offers_only_similarity_search():
-    assert ToolkitBuilder(CONFIG, groups=GROUPS).tool_names() == {"similarity_search"}
+def test_toolkit_builder_offers_the_search_and_the_statistics():
+    assert ToolkitBuilder(CONFIG, groups=GROUPS).tool_names() == {"similarity_search", "knowledge_base_stats"}
 
 
 def test_building_the_toolkit_does_not_connect_to_pinecone(monkeypatch):

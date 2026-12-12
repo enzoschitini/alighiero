@@ -21,6 +21,7 @@ import { KnowledgeStore } from "../knowledge/store.js";
 import { KnowledgeView } from "../knowledge/view.js";
 import { BlogView } from "../blog/view.js";
 import { SearchDialog } from "./views/search.js";
+import { SkillSelection } from "./views/skill_selection.js";
 import { SettingsView } from "./views/settings/view.js";
 import { Sidebar, folderNames, sessionItems } from "./views/sidebar.js";
 import { WelcomeDialog } from "./views/welcome.js";
@@ -67,8 +68,9 @@ class App {
     });
     this.knowledgeStore = new KnowledgeStore(this.api);
     this.picked = new KnowledgeSelection(this.prefs, this.knowledgeStore);
+    this.skills = new SkillSelection(this.prefs, this.api, () => this.store.state.agent);
     this.composer = new Composer({
-      menu: this.menu, prefs: this.prefs,
+      menu: this.menu, prefs: this.prefs, skills: this.skills,
       knowledge: {
         load: () => this.knowledgeStore.refresh(),
         list: () => this.knowledgeStore.list(),
@@ -87,6 +89,7 @@ class App {
       api: this.api, store: this.store, conversation: this.conversation, composer: this.composer, toast: this.toast,
       instructions: () => this.prefs.get("instructions", "").trim(),
       knowledgeBases: () => this.picked.ids(),
+      disabledSkills: () => this.skills.disabled(),
       onSettled: (result) => this.onTurnSettled(result),
     });
     this.welcome = new WelcomeDialog({ node: byId("welcomeDialog"), onStart: () => this.composer.focus() });

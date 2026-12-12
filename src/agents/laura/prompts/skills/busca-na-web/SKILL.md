@@ -1,5 +1,8 @@
 ---
 name: busca-na-web
+metadata:
+  title: Web search
+  summary: Plans searches and refines weak results
 description: Use sempre que for pesquisar na internet com `internet_search` — para planejar as buscas, escrever boas queries, refinar resultados fracos e saber quando parar.
 ---
 

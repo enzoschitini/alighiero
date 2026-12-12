@@ -19,6 +19,7 @@ from src.harness.model.llm_gateway import LLMGateway
 from src.harness.model.model_config import ModelConfig
 from src.harness.prompts.agent_prompts import AgentPrompts
 from src.harness.prompts.profile_scope import harness_profile_scope
+from src.harness.prompts.skill_selection import SelectableSkillsMiddleware
 from src.harness.prompts.user_instructions import UserInstructionsMiddleware
 from src.harness.prompts.workspace import WorkspaceAccess
 from src.harness.spec import AgentSpec
@@ -91,6 +92,12 @@ class AgentBuilder:
         """Preferências pessoais enviadas pela interface web (sem elas o prompt não muda)."""
         return [UserInstructionsMiddleware()]
 
+    def build_skills(self) -> list[Any]:
+        """Skills que o usuário pode desligar a cada turno; vazio se o agente não tiver skills."""
+        if not self.prompts.skills:
+            return []
+        return [SelectableSkillsMiddleware(backend=self.prompts.backend, sources=self.prompts.skills)]
+
     def build_memory(self) -> dict[str, Any]:
         """Middlewares de memória: o resumo do contexto e o teto de chamadas ao modelo."""
         summarizer = self.memory.summarization(self.build_model(), self.prompts.backend, self.spec.prompts.summary_prompt)
@@ -115,5 +122,6 @@ class AgentBuilder:
         return agent, self.gateway
 
     def _with_extras(self, memory_args: dict[str, Any]) -> dict[str, Any]:
-        """Acrescenta aos middlewares de memória os subagents dinâmicos (se ligados) e as preferências."""
-        return {**memory_args, "middleware": [*memory_args["middleware"], *self.build_dynamic(), *self.build_instructions()]}
+        """Acrescenta aos middlewares de memória os subagents dinâmicos (se ligados), as preferências e as skills."""
+        return {**memory_args, "middleware": [*memory_args["middleware"], *self.build_dynamic(), *self.build_instructions(),
+                                              *self.build_skills()]}
