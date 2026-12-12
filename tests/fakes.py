@@ -76,7 +76,7 @@ def tool_round(*calls: dict) -> AIMessage:
 
 
 def read_skill() -> dict:
-    return tool_call("read_file", {"file_path": "/prompts/skills/busca-na-web/SKILL.md"})
+    return tool_call("read_file", {"file_path": "/prompts/skills/deep-research/SKILL.md"})
 
 
 def search(query: str) -> dict:

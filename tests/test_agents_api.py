@@ -55,7 +55,7 @@ def test_the_detail_exposes_prompt_tools_skills_and_subagents():
     assert {"internet_search", "similarity_search", "attach_file"} <= set(tools)
     assert tools["internet_search"]["group"] == "tavily" and tools["internet_search"]["description"]
     assert [s["name"] for s in detail["subagents"]] == ["pesquisador", "redator"]
-    assert {s["name"] for s in detail["skills"]} >= {"busca-na-web"}
+    assert {s["name"] for s in detail["skills"]} >= {"deep-research"}
 
 
 def test_an_unknown_agent_has_no_detail():

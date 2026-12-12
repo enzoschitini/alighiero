@@ -30,13 +30,13 @@ def run(disabled: list[str]) -> tuple[list[str], str]:
 
 def test_enabled_skills_are_listed_and_readable():
     systems, read = run([])
-    assert "**post-redes-sociais**" in systems[0] and "**busca-na-web**" in systems[0]
+    assert "**post-redes-sociais**" in systems[0] and "**deep-research**" in systems[0]
     assert "Post para redes sociais" in read
 
 
 def test_a_disabled_skill_leaves_the_prompt_and_cannot_be_read():
     systems, read = run(["post-redes-sociais"])
-    assert "**post-redes-sociais**" not in systems[0] and "**busca-na-web**" in systems[0]
+    assert "**post-redes-sociais**" not in systems[0] and "**deep-research**" in systems[0]
     assert "Skills desligadas pelo usuário" in systems[0]
     assert "desligada pelo usuário" in read and "Post para redes sociais" not in read
 
