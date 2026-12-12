@@ -2,6 +2,7 @@ import { isSendKey } from "../core/keys.js";
 import { logger } from "../core/log.js";
 import { byId, el } from "../ui/dom.js";
 import { Dictation } from "./dictation.js";
+import { DictationNotice } from "./dictation_notice.js";
 
 const log = logger("composer");
 
@@ -21,6 +22,7 @@ export class Composer {
     this.picked = byId("pickedBases");
     this.dictation = new Dictation({
       button: byId("micBtn"), status: byId("micStatus"), input: this.input, transcribe, onNotice, onText: () => this.resize(),
+      notice: new DictationNotice({ node: byId("dictationDialog") }),
     });
     this.busy = false;
     this.model = "";

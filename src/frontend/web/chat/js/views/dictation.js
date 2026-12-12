@@ -4,7 +4,7 @@ import { PauseDetector } from "./pause_detector.js";
 const log = logger("dictation");
 const MAX_RECORDING_MS = 120000;
 const LABELS = {
-  idle: "Dictate (audio is sent to OpenAI to be transcribed)",
+  idle: "Dictate (audio is sent to Groq or OpenAI to be transcribed)",
   starting: "Waiting for the microphone…",
   recording: "Stop recording",
   transcribing: "Transcribing…",
@@ -12,15 +12,16 @@ const LABELS = {
 
 /**
  * Ditado: grava o microfone e, a cada pausa, acrescenta ao input a frase transcrita. Recebe o botão, o aviso
- * de andamento (`status`), o input, `transcribe(blob)`, `onText`, `onNotice` e, para testes, o microfone
+ * de andamento (`status`), o input, `transcribe(blob)`, `onText`, `onNotice`, o aviso de beta (`notice`, com
+ * `accept()`) e, para testes, o microfone
  * (`media`), o gravador (`Recorder`) e o detector de pausas (`Detector`).
  */
 export class Dictation {
   constructor({
-    button, status, input, transcribe, onText, onNotice,
+    button, status, input, transcribe, onText, onNotice, notice,
     media = globalThis.navigator?.mediaDevices, Recorder = globalThis.MediaRecorder, Detector = PauseDetector,
   }) {
-    Object.assign(this, { button, status, input, transcribe, onText, onNotice, media, Recorder, Detector });
+    Object.assign(this, { button, status, input, transcribe, onText, onNotice, notice, media, Recorder, Detector });
     this.take = 0;
     this.pending = 0;
     this.recorder = null;
@@ -39,6 +40,8 @@ export class Dictation {
 
   async start() {
     const take = ++this.take;
+    if (this.notice && !(await this.notice.accept())) return;
+    if (take !== this.take) return;
     this.setState("starting");
     let stream = null;
     try {

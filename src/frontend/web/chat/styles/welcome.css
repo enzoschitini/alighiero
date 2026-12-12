@@ -37,6 +37,14 @@
 
 .welcome:focus { outline: 0; }
 
+/* Aviso de beta do ditado (js/views/dictation_notice.js). */
+.dialog.dictation-dialog { width: min(460px, calc(100vw - 24px)); }
+.dictation-dialog .welcome-body { min-height: 0; padding-top: 10px; }
+.dictation-dialog .welcome-body p:first-child { margin: 0 0 10px; }
+.dictation-dialog .welcome-lead { margin-bottom: 12px; }
+.dictation-dialog .beta-privacy { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.beta-tag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 16%, transparent); border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent); color: var(--brand); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+
 @media (max-width: 480px) {
   .welcome-body { min-height: 340px; padding: 4px 18px 8px; }
   .welcome-actions { padding: 16px 18px 18px; grid-template-columns: 1fr; }
