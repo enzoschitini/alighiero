@@ -93,7 +93,7 @@ class App {
       onSettled: (result) => this.onTurnSettled(result),
     });
     this.welcome = new WelcomeDialog({ node: byId("welcomeDialog"), onStart: () => this.composer.focus() });
-    this.search = new SearchDialog({ onSelect: (id) => this.openSession(id) });
+    this.search = new SearchDialog({ find: (query) => this.api.search(query), onSelect: (id) => this.openSession(id) });
     this.sidebar = new Sidebar({
       menu: this.menu, prefs: this.prefs,
       actions: {

@@ -13,6 +13,7 @@
   GET  /api/usage?period=7d|30d|all   resumo de uso (do rastreamento)
   GET  /api/images         nomes dos arquivos da pasta `image/` (servidos em /image/<nome>; capas do blog)
   GET  /api/export         baixa todas as conversas em JSON
+  GET  /api/search?q=      conversas que têm o termo no nome ou nas mensagens, com o trecho encontrado
   GET  /api/applications/<id>/options   o que a tela da aplicação precisa (modelos, padrões)
   POST /api/applications/<id>/run        executa a aplicação: corpo e resposta em `applications/<id>/service.py`;
                                          falha prevista -> {"error": msg} com 400/404/422/502
@@ -187,6 +188,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(self.service.state())
         if url.path == "/api/usage":
             return self._usage(parse_qs(url.query).get("period", ["7d"])[0])
+        if url.path == "/api/search":
+            return self._search(parse_qs(url.query).get("q", [""])[0])
         if url.path == "/api/export":
             return self._export()
         if url.path == "/api/applications":
@@ -253,6 +256,14 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             logger.exception("failed to answer the usage summary")
             self._json({"error": "summary unavailable"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    def _search(self, query: str) -> None:
+        """Responde as conversas que têm o termo no nome ou nas mensagens."""
+        try:
+            self._json(self.service.search(query))
+        except Exception:
+            logger.exception("failed to search the conversations")
+            self._json({"error": "search unavailable"}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def _agents(self, build) -> None:
         """Responde o catálogo de agentes (ou o detalhe de um); id desconhecido é 404."""

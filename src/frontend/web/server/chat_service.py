@@ -21,6 +21,7 @@ from typing import Any, Callable, Iterator
 from src.agents.catalog import load_agent
 from src.frontend.web.server.audit import TurnAudit
 from src.frontend.web.server.usage import UsageReport
+from src.harness.memory.session_search import SessionSearch
 from src.harness.model.catalog import AVAILABLE_MODELS, resolve_choice
 from src.harness.model.metrics import format_metrics
 from src.harness.prompts.user_instructions import CONFIG_KEY
@@ -266,6 +267,15 @@ class ChatService:
             return self._usage.build(period)
         except Exception:
             logger.exception("failed to compute the usage")
+            raise
+
+    def search(self, query: str) -> dict[str, Any]:
+        """Conversas que têm o termo no nome ou nas mensagens."""
+        try:
+            hits = SessionSearch().find(query, self.memory.sessions(), self.memory.storage.get_messages())
+            return {"results": [{"id": hit.session_id, "snippet": hit.snippet} for hit in hits]}
+        except Exception:
+            logger.exception("failed to search the conversations")
             raise
 
     def export(self) -> dict[str, Any]:
