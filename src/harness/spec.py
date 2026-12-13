@@ -68,6 +68,24 @@ class MemorySettings:
 
 
 @dataclass(frozen=True)
+class TurnMode:
+    """Modo que o usuário liga na interface para um pedido. Parâmetros: `id`, `label` e `hint` (o que a tela mostra)
+    e `prompt`, o texto acrescentado ao system prompt enquanto o modo estiver ligado."""
+
+    id: str
+    label: str
+    hint: str
+    prompt: str
+
+    def __post_init__(self) -> None:
+        """Confere o identificador e o texto."""
+        if not _AGENT_ID.match(self.id):
+            reject(f"modo non valido: {self.id!r} (usa a-z, 0-9, _ e -)")
+        if not self.prompt.strip():
+            reject(f"il modo {self.id!r} non ha prompt")
+
+
+@dataclass(frozen=True)
 class AgentSpec:
     """Tudo o que personaliza um agente. O harness recebe esta definição e não conhece valor nenhum.
 
@@ -90,6 +108,7 @@ class AgentSpec:
     subagent_call_limit: int = 6
     dynamic_concurrency: int = 6
     suggestions: tuple[tuple[str, str], ...] = ()
+    modes: tuple[TurnMode, ...] = ()   # modos que o usuário liga por pedido na interface (ex.: pesquisa profunda)
     name: str = ""          # nome para mostrar na interface (vazio = derivado do id)
     description: str = ""   # uma frase sobre o que o agente faz, mostrada no seletor de agentes
 
@@ -104,6 +123,9 @@ class AgentSpec:
             reject(f"subagent ripetuto: {names}")
         if FILES_GROUP in self.tool_groups:
             reject(f"il gruppo {FILES_GROUP!r} è riservato al harness")
+        modes = [mode.id for mode in self.modes]
+        if len(modes) != len(set(modes)):
+            reject(f"modo ripetuto: {modes}")
 
     def group_factories(self) -> dict[str, ToolFactory]:
         """Os grupos do agente mais o `files`, preso ao workspace dele."""

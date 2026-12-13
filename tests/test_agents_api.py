@@ -44,7 +44,7 @@ def test_the_list_has_every_catalog_agent_in_order_and_the_default():
     assert body["default"] == DEFAULT_AGENT
     assert [a["id"] for a in body["agents"]] == list(AGENTS)
     assert all(set(a) == {"id", "name", "description", "model"} for a in body["agents"])
-    assert body["agents"][0]["name"] == "Laura"
+    assert body["agents"][0]["name"] == "Laura Quick"
 
 
 def test_the_detail_exposes_prompt_tools_skills_and_subagents():
@@ -54,8 +54,8 @@ def test_the_detail_exposes_prompt_tools_skills_and_subagents():
     tools = {t["name"]: t for t in detail["tools"]}
     assert {"internet_search", "similarity_search", "attach_file"} <= set(tools)
     assert tools["internet_search"]["group"] == "tavily" and tools["internet_search"]["description"]
-    assert [s["name"] for s in detail["subagents"]] == ["pesquisador", "redator"]
-    assert {s["name"] for s in detail["skills"]} >= {"deep-research"}
+    assert [s["name"] for s in detail["subagents"]] == ["researcher", "redator"]
+    assert {s["name"] for s in detail["skills"]} >= {"simple-research"}
 
 
 def test_an_unknown_agent_has_no_detail():

@@ -1,8 +1,8 @@
-"""Subagent `pesquisador`: pesquisa UM ângulo de uma pergunta e devolve só as descobertas, com fontes.
+"""Subagent `researcher`: pesquisa UM ângulo de uma pergunta e devolve só as descobertas, com fontes.
 
 Por que existe: os resultados brutos das buscas (milhares de tokens cada) ficam no contexto isolado dele e
 nunca chegam ao agente principal, que recebe só um resumo curto por ângulo. O principal pode disparar vários
-`pesquisador` na mesma rodada (várias chamadas de `task` em paralelo), um por ângulo.
+`researcher` na mesma rodada (várias chamadas de `task` em paralelo), um por ângulo.
 """
 from src.harness.subagents.base import SubagentDef
 
@@ -27,10 +27,10 @@ Você não escreve o relatório final: devolve achados para o coordenador montar
 
 
 class ResearcherSubagent(SubagentDef):
-    name = "pesquisador"
+    name = "researcher"
     description = (
         "Pesquisa na web um único ângulo de uma pergunta e devolve os achados com as fontes, em contexto isolado. "
-        "Use em pesquisas amplas ou comparações: dispare um `pesquisador` por ângulo, todos na mesma rodada "
+        "Use em pesquisas amplas ou comparações: dispare um `researcher` por ângulo, todos na mesma rodada "
         "(em paralelo). Na `description` da tarefa escreva o ângulo, o que precisa ser respondido e o contexto "
         "necessário (o subagent não vê a conversa). Não use para fatos simples: busque direto."
     )

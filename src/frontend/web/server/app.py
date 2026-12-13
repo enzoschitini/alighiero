@@ -53,7 +53,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 from src.harness.attachments.docx import docx_to_html
 from src.applications.base import ApplicationError
 from src.embedding.errors import EmbeddingError
-from src.frontend.web.server.agents import get_agent, list_agents, skill_scope
+from src.frontend.web.server.agents import get_agent, list_agents, mode_scope, skill_scope
 from src.frontend.web.server.applications import application_options, list_applications, run_application
 from src.frontend.web.server.chat_service import ChatService
 from src.frontend.web.server.transcription import MAX_AUDIO_BYTES, Transcriber, TranscriptionError
@@ -402,7 +402,7 @@ class Handler(SimpleHTTPRequestHandler):
                 scope = knowledge.turn_scope(body.get("knowledge_base_ids"))
             except EmbeddingError as e:
                 return self._json({"error": e.message}, e.status)
-            scope = {**scope, **skill_scope(body.get("disabled_skills"))}
+            scope = {**scope, **skill_scope(body.get("disabled_skills")), **mode_scope(body.get("modes"))}
             return self._chat(str(body.get("message", "")).strip(), debug=bool(body.get("debug")), scope=scope,
                               replace_last=bool(body.get("replace_last")),
                               instructions=str(body.get("instructions") or ""))

@@ -4,7 +4,7 @@ import { SchemaModel } from "./schema.js";
 const log = logger("parser:state");
 const KEY = "deep_agents.apps.parser";
 
-export const FALLBACK_MODELS = ["anthropic:claude-sonnet-5-5", "anthropic:claude-haiku-5-5", "openai:gpt-5"];
+export const FALLBACK_MODELS = ["anthropic:claude-sonnet-5-5", "anthropic:claude-haiku-5-5", "openai:gpt-6.1-sol"];
 
 export const DEFAULT_PROMPT = "You are a parser. Read the user's text and extract only the information the schema asks for. "
   + "If a piece of information is not in the text, use null: do not invent anything.";

@@ -22,6 +22,7 @@ import { KnowledgeView } from "../knowledge/view.js";
 import { BlogView } from "../blog/view.js";
 import { SearchDialog } from "./views/search.js";
 import { SkillSelection } from "./views/skill_selection.js";
+import { TurnModes } from "./views/turn_modes.js";
 import { SettingsView } from "./views/settings/view.js";
 import { Sidebar, folderNames, sessionItems } from "./views/sidebar.js";
 import { WelcomeDialog } from "./views/welcome.js";
@@ -69,8 +70,9 @@ class App {
     this.knowledgeStore = new KnowledgeStore(this.api);
     this.picked = new KnowledgeSelection(this.prefs, this.knowledgeStore);
     this.skills = new SkillSelection(this.prefs, this.api, () => this.store.state.agent);
+    this.modes = new TurnModes(this.api, () => this.store.state.agent);
     this.composer = new Composer({
-      menu: this.menu, prefs: this.prefs, skills: this.skills,
+      menu: this.menu, prefs: this.prefs, skills: this.skills, modes: this.modes,
       knowledge: {
         load: () => this.knowledgeStore.refresh(),
         list: () => this.knowledgeStore.list(),
@@ -90,6 +92,7 @@ class App {
       instructions: () => this.prefs.get("instructions", "").trim(),
       knowledgeBases: () => this.picked.ids(),
       disabledSkills: () => this.skills.disabled(),
+      modes: () => this.modes.take(),
       onSettled: (result) => this.onTurnSettled(result),
     });
     this.welcome = new WelcomeDialog({ node: byId("welcomeDialog"), onStart: () => this.composer.focus() });
@@ -448,6 +451,8 @@ class App {
     this.leaveKnowledge();
     this.leaveBlog();
     if (!await this.mutate(() => this.api.setAgent(id), { redraw: true })) return false;
+    this.modes.clear();
+    this.composer.renderPicked();
     this.prefs.set("agent", id);
     this.toast.show(`Now using ${this.agents.entry(id).name}. Started a new chat.`);
     this.composer.focus();

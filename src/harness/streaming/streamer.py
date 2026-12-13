@@ -19,6 +19,7 @@ from typing import Any, AsyncIterator, Callable, Iterator
 from langchain_core.messages import AIMessageChunk
 
 from src.harness.document_sources import rank_documents
+from src.harness.subagents.limits import RELAY_NODE
 from src.harness.streaming.bus import EventBus
 from src.harness.streaming.events import EventKind, Phase, RunStats, StreamEvent, Visibility
 from src.harness.streaming.options import StreamOptions
@@ -259,7 +260,7 @@ class _Run:
                 elif kind == "updates":
                     if isinstance(data, dict):
                         node, upd = next(iter(data.items()), (None, None))
-                        if node == "model" and ns == () and isinstance(upd, dict) and upd.get("messages"):
+                        if node in ("model", RELAY_NODE) and ns == () and isinstance(upd, dict) and upd.get("messages"):
                             bus.emit_many(response.on_model_update(ns, upd["messages"][-1]))
                         bus.emit_many(actions.parse_update(ns, data))
                 elif kind == "custom":

@@ -37,7 +37,13 @@ class LLMGateway:
         self.on_call_end = on_call_end
         self.extra_callbacks = extra_callbacks or []
         self._model = model
+        self._injected = model is not None
         self.history: list[RunReport] = []
+
+    @property
+    def injected(self) -> bool:
+        """True quando o modelo veio pronto (`model=`, nos testes): os subagents usam esse mesmo modelo."""
+        return self._injected
 
     # -- modelo --
     def build(self):

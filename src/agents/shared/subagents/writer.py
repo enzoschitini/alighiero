@@ -1,6 +1,6 @@
 """Subagent `redator`: cria um post sobre um tema a partir de notícias e informações atuais da web.
 
-Diferente do `pesquisador` (devolve achados crus de UM ângulo, para o principal montar um relatório), o redator
+Diferente de quem pesquisa (devolve achados ou um relatório), o redator
 faz o ciclo inteiro dentro do contexto isolado dele: busca, escolhe o que importa e entrega o post pronto. O
 principal só repassa o post ao usuário.
 """

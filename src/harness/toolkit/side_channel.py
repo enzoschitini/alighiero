@@ -38,6 +38,12 @@ class SideChannel:
             self._turn += 1
             return self._turn
 
+    @property
+    def turn(self) -> int:
+        """Número do turno atual (0 antes do primeiro `begin_turn`)."""
+        with self._lock:
+            return self._turn
+
     def publish(self, toolkit: str, tool: str, kind: str, payload: Any) -> Publication:
         with self._lock:
             pub = Publication(self._session_provider(), self._turn, toolkit, tool, kind, payload)

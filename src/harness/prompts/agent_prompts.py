@@ -50,7 +50,12 @@ class AgentPrompts:
     @property
     def system_prompt(self) -> str:
         """Texto do agente + a data de hoje (calculada a cada montagem, inclusive após trocar de modelo)."""
-        return self.spec.system_prompt + self.spec.today_prompt.format(today=format_today())
+        return self.spec.system_prompt + self.today_block
+
+    @property
+    def today_block(self) -> str:
+        """O bloco da data de hoje, também anexado ao prompt dos subagents."""
+        return self.spec.today_prompt.format(today=format_today())
 
     @property
     def memory_files(self) -> list[str]:

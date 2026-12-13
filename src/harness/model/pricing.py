@@ -73,6 +73,7 @@ class ModelPrice:
 DEFAULT_PRICES: dict[str, ModelPrice] = {
     "gpt-6.1-sol": ModelPrice(2.00, 10.00, 0.10, 2.50, long_above=272_000, long=ModelPrice(4.00, 15.00, 0.20, 5.00)),
     "gpt-5.4": ModelPrice(2.50, 15.00, 0.25, long_above=272_000, long=ModelPrice(5.00, 22.50, 0.50)),
+    "gpt-5.4-mini": ModelPrice(0.75, 4.50, 0.075),
     "gpt-5": ModelPrice(1.25, 10.00, 0.125),
     "gpt-5-mini": ModelPrice(0.25, 2.00, 0.025),
     "gpt-5-nano": ModelPrice(0.05, 0.40, 0.005),

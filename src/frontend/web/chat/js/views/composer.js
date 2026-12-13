@@ -10,8 +10,8 @@ export const shortModel = (spec) => String(spec || "…").replace(/^[^:]+:/, "")
 
 /** Riquadro di scrittura con menu "+", selettore del modello e suggerimenti. Le azioni arrivano da fuori. */
 export class Composer {
-  constructor({ menu, prefs, knowledge, skills, onSubmit, onStop, onModel, transcribe, onNotice }) {
-    Object.assign(this, { menu, prefs, knowledge, skills, onSubmit, onStop, onModel });
+  constructor({ menu, prefs, knowledge, skills, modes, onSubmit, onStop, onModel, transcribe, onNotice }) {
+    Object.assign(this, { menu, prefs, knowledge, skills, modes, onSubmit, onStop, onModel });
     this.form = byId("form");
     this.input = byId("input");
     this.sendButton = byId("send");
@@ -64,16 +64,21 @@ export class Composer {
     this.onSubmit(text);
   }
 
-  /** Relê bases e skills antes de abrir, para o menu mostrar as que existem agora. */
+  /** Relê bases, skills e modos antes de abrir, para o menu mostrar os que existem agora. */
   async openPlus() {
     if (!this.menu.node.hidden && this.menu.anchor === this.plusButton) return this.menu.close();
-    const results = await Promise.allSettled([this.knowledge.load(), this.skills.load()]);
+    const results = await Promise.allSettled([this.knowledge.load(), this.skills.load(), this.modes.load()]);
     for (const { status, reason } of results) if (status === "rejected") log.error("menu incompleto", reason);
     this.showPlus();
   }
 
   showPlus() {
+    const modes = this.modes.list().map((mode) => ({
+      label: mode.label, hint: mode.hint, switched: this.modes.isOn(mode.id), onSelect: () => this.toggleMode(mode.id),
+    }));
     this.menu.open(this.plusButton, [
+      ...modes,
+      ...(modes.length ? [{ separator: true }] : []),
       { label: "Knowledge bases", hint: () => this.knowledgeSummary(), submenu: () => this.knowledgeItems() },
       { label: "Skills", hint: () => this.skillSummary(), submenu: () => this.skillItems() },
       { separator: true },
@@ -124,14 +129,24 @@ export class Composer {
     }));
   }
 
+  /** Liga ou desliga um modo para a próxima mensagem. */
+  toggleMode(id) {
+    this.modes.toggle(id);
+    this.renderPicked();
+  }
+
   toggleBase(id) {
     this.knowledge.toggle(id);
     this.renderPicked();
   }
 
-  /** Etiquetas das bases marcadas, ao lado do "+"; clicar tira a base. */
+  /** Etiquetas dos modos ligados e das bases marcadas, ao lado do "+"; clicar tira o modo ou a base. */
   renderPicked() {
-    this.picked.replaceChildren(...this.knowledge.chosen().map((base) => el("button", {
+    const modes = this.modes.chosen().map((mode) => el("button", {
+      type: "button", class: "picked-base picked-mode", title: `Turn off “${mode.label}”`,
+      "aria-label": `Turn off ${mode.label}`, onclick: () => this.toggleMode(mode.id),
+    }, el("span", { text: mode.label }), el("span", { class: "picked-x", "aria-hidden": "true", text: "×" })));
+    this.picked.replaceChildren(...modes, ...this.knowledge.chosen().map((base) => el("button", {
       type: "button", class: "picked-base", title: `Remove “${base.name}” from the chat`,
       "aria-label": `Remove knowledge base ${base.name}`, onclick: () => this.toggleBase(base.id),
     }, el("span", { text: base.name }), el("span", { class: "picked-x", "aria-hidden": "true", text: "×" }))));
