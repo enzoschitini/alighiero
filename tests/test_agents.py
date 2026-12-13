@@ -256,7 +256,7 @@ def test_laura_declares_todays_agent():
     assert spec.storage == StorageSettings()
     assert spec.storage.root == paths.LOCAL_DATABASE_DIR
     assert list(spec.group_factories()) == ["tavily", "vector_db", "files"]
-    assert [s.name for s in spec.subagents] == ["pesquisador", "redator"]
+    assert [s.name for s in spec.subagents] == ["researcher", "redator"]
     assert (spec.model_call_limit, spec.subagent_call_limit, spec.dynamic_concurrency) == (10, 6, 6)
     assert spec.dynamic_subagents
     assert spec.memory == MemorySettings("storage", 100_000, None, 2)

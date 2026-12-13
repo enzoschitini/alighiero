@@ -5,7 +5,8 @@ from __future__ import annotations
 from src.harness.streaming.actions.summarize import clip
 from src.harness.streaming.events import EventKind, Phase
 
-_GENERIC_KEYS = ("query", "path", "file_path", "url", "pattern")
+_GENERIC_KEYS = ("query", "path", "file_path", "url", "pattern", "file_name")
+_LIST_KEYS = ("urls", "paths")
 
 _FILE_VERBS = {
     "ls": "Listing", "read_file": "Reading", "write_file": "Writing", "edit_file": "Editing",
@@ -26,6 +27,12 @@ def tool_hint(name: str | None, args: dict | None, limit: int = 80) -> str:
     for key in _GENERIC_KEYS:
         if isinstance(args.get(key), str) and args[key]:
             return f"“{clip(args[key], limit)}”"
+    for key in _LIST_KEYS:
+        values = [value for value in args.get(key) or [] if isinstance(value, str) and value] \
+            if isinstance(args.get(key), list) else []
+        if values:
+            more = f" +{len(values) - 1}" if len(values) > 1 else ""
+            return f"“{clip(values[0], limit)}”{more}"
     return ""
 
 

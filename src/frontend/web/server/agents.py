@@ -13,6 +13,7 @@ from typing import Any
 
 from src.agents.catalog import AGENTS, DEFAULT_AGENT, load_agent
 from src.harness.prompts.skill_selection import DISABLED_SKILLS_KEY
+from src.harness.prompts.user_instructions import MODES_KEY
 from src.harness.spec import AgentSpec
 from src.harness.toolkit.side_channel import SideChannel
 
@@ -72,6 +73,12 @@ def skill_scope(disabled: object) -> dict[str, Any]:
     return {DISABLED_SKILLS_KEY: names} if names else {}
 
 
+def mode_scope(modes: object) -> dict[str, Any]:
+    """`configurable` do turno para os modos ligados no chat (ex.: pesquisa profunda); sem nenhum, {}."""
+    names = list(dict.fromkeys(str(item) for item in modes)) if isinstance(modes, list) else []
+    return {MODES_KEY: names} if names else {}
+
+
 def agent_detail(spec: AgentSpec) -> dict[str, Any]:
     """Tudo o que a tela mostra de um agente: resumo, prompt, tools, skills, subagents e limites."""
     return {
@@ -80,6 +87,7 @@ def agent_detail(spec: AgentSpec) -> dict[str, Any]:
         "tools": _tools(spec),
         "skills": _skills(spec),
         "subagents": [{"name": d.name, "description": d.description} for d in spec.subagents],
+        "modes": [{"id": mode.id, "label": mode.label, "hint": mode.hint} for mode in spec.modes],
         "dynamic_subagents": spec.dynamic_subagents,
         "limits": {"model_calls": spec.model_call_limit, "subagent_calls": spec.subagent_call_limit},
     }

@@ -48,6 +48,7 @@ from src.harness.prompts.agent_prompts import AgentPrompts, format_today  # noqa
 from src.harness.prompts.workspace import WorkspaceAccess  # noqa: E402
 from src.harness.runtime import AgentRuntime  # noqa: E402
 from src.harness.streaming import AgentStreamer, EventKind, Phase  # noqa: E402
+from src.harness.subagents.base import SubagentDef  # noqa: E402
 from src.harness.toolkit.build_toolkit import ToolkitBuilder  # noqa: E402
 from src.harness.toolkit.side_channel import SideChannel  # noqa: E402
 from src.harness.tracing import TraceOptions, Tracer, build_config_snapshot  # noqa: E402
@@ -57,6 +58,19 @@ from tests.fakes import SUMMARY_MARKER, read_skill, search, tool_call, tool_roun
 from tests.fakes_stream import StreamingScriptedChat  # noqa: E402
 
 SPEC = load_agent(DEFAULT_AGENT)
+
+
+class SeedResearcher(SubagentDef):
+    """Pesquisador de um ângulo, só para os dados sintéticos (o fake o reconhece pelo começo do prompt)."""
+
+    name = "pesquisador"
+    description = "Pesquisa na web um único ângulo de uma pergunta e devolve os achados com as fontes."
+    system_prompt = "Você é um pesquisador. Pesquise o ângulo recebido com `internet_search` e devolva os achados."
+    toolkit = {"tavily": {"enabled": True, "tools": ["internet_search"]}}
+
+
+SEED_SUBAGENTS = {"pesquisador": SeedResearcher,
+                  **{cls.name: cls for cls in SPEC.subagents if cls.name == "redator"}}
 STREAMING = AgentRuntime.stream_options_for(SPEC)
 
 # --------------------------------------------------------------------------- erros fictícios (o `type` aparece nos JSONs)
@@ -213,7 +227,7 @@ class ChatGoogleGenerativeAI(SeedChat):
 class FakeTavilyClient:
     """Cliente falso do Tavily: resultados determinísticos pela query, com uma pequena espera."""
 
-    def search(self, query: str, max_results: int = 5, topic: str = "general") -> dict:
+    def search(self, query: str, max_results: int = 5, topic: str = "general", **options: Any) -> dict:
         rng = random.Random(hashlib.sha1(query.encode()).hexdigest())
         time.sleep(rng.uniform(0.02, 0.085))
         results = []
@@ -223,6 +237,9 @@ class FakeTavilyClient:
             results.append({"title": f"{query.capitalize()}: o que se sabe ({i + 1})", "url": f"https://{dom}/{_slug(query)}-{i + 1}",
                             "content": body})
         return {"results": results}
+
+    def extract(self, urls: list[str], **options: Any) -> dict:
+        return {"results": [{"url": url, "raw_content": f"Texto da página {url}."} for url in urls], "failed_results": []}
 
 
 class SeedTavily(SPEC.tool_groups["tavily"]):
@@ -293,7 +310,8 @@ VARIANTS = {
 def _snapshot_for(v: Variant) -> dict[str, Any]:
     """Snapshot declarado da config `v`: o real do repositório com o prompt/regras/limites da variante."""
     cfg = ModelConfig.from_spec(v.spec, temperature=v.temperature, thinking=v.thinking, max_tokens=v.max_tokens, timeout=120, max_retries=2)
-    snap = build_config_snapshot(cfg, replace(SPEC, dynamic_subagents=False), streaming=STREAMING)
+    snap = build_config_snapshot(cfg, replace(SPEC, dynamic_subagents=False, subagents=tuple(SEED_SUBAGENTS.values())),
+                                 streaming=STREAMING)
     for name, options in v.subagents.items():
         if isinstance(snap.get("subagents"), dict) and name in snap["subagents"]:
             snap["subagents"][name]["enabled"] = options["enabled"]
@@ -580,7 +598,7 @@ def generate(out: Path, *, runs: int = 25, seed: int = 7, running: bool = True, 
         trigger = 200 if s.summary else SPEC.memory.trigger_tokens
         run_spec = replace(
             SPEC, dynamic_subagents=False,
-            subagents=tuple(cls for cls in SPEC.subagents if v.subagents[cls.name]["enabled"]),
+            subagents=tuple(cls for name, cls in SEED_SUBAGENTS.items() if v.subagents[name]["enabled"]),
             memory=replace(SPEC.memory, database="fake_vectorial", trigger_tokens=trigger),
         )
         with contextlib.redirect_stdout(sink):

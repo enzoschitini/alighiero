@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
+from dataclasses import replace
 
 from langchain_core.messages import AIMessage, AIMessageChunk
 from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
@@ -16,7 +17,7 @@ from src.harness.streaming import AgentStreamer, EventKind, Phase, Visibility
 from src.harness.streaming.adapters import ListSink
 from src.harness.toolkit.build_toolkit import ToolkitBuilder
 from src.harness.toolkit.side_channel import SideChannel
-from tests.fakes import FakeTavily, internet_search, laura_spec, read_skill, search, tool_call, tool_round
+from tests.fakes import FakeTavily, PlainResearcher, internet_search, laura_spec, read_skill, search, tool_call, tool_round
 from tests.fakes_stream import StreamingScriptedChat
 
 ANSWER = "Resposta final com alguns fatos importantes sobre o assunto."
@@ -26,7 +27,10 @@ TAVILY = {"tavily": {"enabled": True, "tools": None}}
 
 def build(fake, *, tools=None, subagents=False, **memory):
     config = ModelConfig.from_spec("openai:gpt-6.1-sol")
-    builder = AgentBuilder(laura_spec(**memory), config)
+    spec = laura_spec(**memory)
+    if subagents:
+        spec = replace(spec, subagents=(PlainResearcher,))
+    builder = AgentBuilder(spec, config)
     builder.gateway = LLMGateway(config, model=fake)
     if subagents:
         builder.toolkit = ToolkitBuilder(TAVILY, groups={"tavily": FakeTavily})
@@ -74,9 +78,9 @@ def test_skill_and_file_events():
     agent, gw = build(StreamingScriptedChat(script=script))
     handle, events = run(AgentStreamer(agent, gw))
 
-    assert kinds(events, EventKind.SKILL, Phase.START)[0].data["skill"] == "deep-research"
+    assert kinds(events, EventKind.SKILL, Phase.START)[0].data["skill"] == "simple-research"
     assert kinds(events, EventKind.FILE, Phase.START)[0].visibility is Visibility.SECONDARY
-    assert handle.result.stats.skills == ["deep-research"]
+    assert handle.result.stats.skills == ["simple-research"]
 
 
 class DelegatingStream(StreamingScriptedChat):

@@ -79,7 +79,7 @@ def test_tool_run_writes_every_file(tmp_path):
     sessions = json.loads((tmp_path / "tracing" / "sessions.json").read_text(encoding="utf-8"))
     assert sessions["sessions"]["sess-1"]["run_ids"] == [rid] and sessions["sessions"]["sess-1"]["totals"]["llm_calls"] == 2
     cfg = json.loads((tmp_path / "tracing" / "configs" / f"{runj['config_hash']}.json").read_text(encoding="utf-8"))
-    assert cfg["prompts"]["system_prompt"] and cfg["limits"]["model_call_limit"] and cfg["subagents"]["pesquisador"]["enabled"]
+    assert cfg["prompts"]["system_prompt"] and cfg["limits"]["model_call_limit"] and cfg["subagents"]["researcher"]["enabled"]
 
 
 def test_subagent_attribution(tmp_path):

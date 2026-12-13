@@ -23,6 +23,8 @@ from src.harness.prompts.skill_selection import SelectableSkillsMiddleware
 from src.harness.prompts.user_instructions import UserInstructionsMiddleware
 from src.harness.prompts.workspace import WorkspaceAccess
 from src.harness.spec import AgentSpec
+from src.harness.subagents.base import SubagentContext
+from src.harness.subagents.limits import RelayReportMiddleware
 from src.harness.subagents.build_subagents import SubagentBuilder
 from src.harness.toolkit.build_toolkit import ToolkitBuilder
 
@@ -57,7 +59,8 @@ class AgentBuilder:
         self.prompts = AgentPrompts(spec.prompts, WorkspaceAccess(spec.workspace))
         self.memory = memory or MemoryBuilder(spec.memory, Storage.open(spec.storage).database)
         self.toolkit = toolkit or ToolkitBuilder(spec.toolkit_config(), groups=spec.group_factories())
-        self.subagents = SubagentBuilder(spec.subagents, spec.subagent_call_limit)
+        self.subagents = SubagentBuilder(spec.subagents)
+        self._subagent_models: dict[str, Any] = {}
 
     def build_model(self) -> Any:
         """Modelo de chat criado pelo gateway (com as regras do provedor aplicadas)."""
@@ -78,8 +81,27 @@ class AgentBuilder:
         return self.toolkit.build()
 
     def build_subagents(self) -> list[dict[str, Any]]:
-        """Subagents do spec, cada um só com as tools que declarou, no mesmo canal lateral."""
-        return self.subagents.build(self.build_model(), self.toolkit)
+        """Subagents do spec, cada um só com as tools e o modelo que declarou, no mesmo canal lateral."""
+        return self.subagents.build(self.subagent_context())
+
+    def subagent_context(self) -> SubagentContext:
+        """O que os subagents recebem do agente: modelos, tools, teto padrão e a data de hoje."""
+        return SubagentContext(model_for=self.subagent_model, model_spec=self.config.spec, toolkit=self.toolkit,
+                               call_limit=self.spec.subagent_call_limit, today_prompt=self.prompts.today_block)
+
+    def subagent_model(self, spec: str | None) -> Any:
+        """Modelo de um subagent: o do agente quando ele não declara outro (ou quando o modelo foi injetado nos
+        testes); senão um modelo próprio, com as regras do provedor, o mesmo timeout e as mesmas tentativas."""
+        try:
+            if spec is None or spec == self.config.spec or self.gateway.injected:
+                return self.build_model()
+            if spec not in self._subagent_models:
+                config = ModelConfig.from_spec(spec, timeout=self.config.timeout, max_retries=self.config.max_retries)
+                self._subagent_models[spec] = LLMGateway(config).build()
+            return self._subagent_models[spec]
+        except Exception:
+            logger.exception("failed to build the subagent model %s", spec)
+            raise
 
     def build_dynamic(self) -> list[Any]:
         """Subagents dinâmicos: a tool `eval` (REPL JavaScript), de dentro da qual o principal despacha os
@@ -89,8 +111,13 @@ class AgentBuilder:
         return [CodeInterpreterMiddleware(subagents=True, max_subagent_concurrency=self.spec.dynamic_concurrency)]
 
     def build_instructions(self) -> list[Any]:
-        """Preferências pessoais enviadas pela interface web (sem elas o prompt não muda)."""
-        return [UserInstructionsMiddleware()]
+        """Preferências, contexto e modos do turno enviados pela interface web (sem eles o prompt não muda)."""
+        return [UserInstructionsMiddleware(modes={mode.id: mode.prompt for mode in self.spec.modes})]
+
+    def build_relay(self) -> list[Any]:
+        """Entrega direta do relatório dos subagents marcados com `relay`; vazio se nenhum for."""
+        names = tuple(definition.name for definition in self.spec.subagents if definition.relay)
+        return [RelayReportMiddleware(names)] if names else []
 
     def build_skills(self) -> list[Any]:
         """Skills que o usuário pode desligar a cada turno; vazio se o agente não tiver skills."""
@@ -123,5 +150,5 @@ class AgentBuilder:
 
     def _with_extras(self, memory_args: dict[str, Any]) -> dict[str, Any]:
         """Acrescenta aos middlewares de memória os subagents dinâmicos (se ligados), as preferências e as skills."""
-        return {**memory_args, "middleware": [*memory_args["middleware"], *self.build_dynamic(), *self.build_instructions(),
+        return {**memory_args, "middleware": [*self.build_relay(), *memory_args["middleware"], *self.build_dynamic(), *self.build_instructions(),
                                               *self.build_skills()]}

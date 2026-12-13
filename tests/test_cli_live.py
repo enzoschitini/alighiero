@@ -45,7 +45,7 @@ def scenario(s: Seq, *, final_text: str = "Ecco la risposta finale.", sources: b
         s.ev(E.TOOL, P.START, "t2", name="internet_search", args={"query": "angolo uno"}, parent_id="task1", agent="pesquisador", depth=1),
         s.ev(E.TOOL, P.END, "t2", name="internet_search", args={"query": "angolo uno"}, parent_id="task1", agent="pesquisador", depth=1, duration_s=0.8),
         s.ev(E.SUBAGENT, P.END, "task1", name="pesquisador", duration_s=2.5),
-        s.ev(E.SKILL, P.END, "sk", name="read_file", data={"skill": "deep-research"}),
+        s.ev(E.SKILL, P.END, "sk", name="read_file", data={"skill": "simple-research"}),
         # texto intermediário (pensiero) antes da chamada final
         s.ev(E.RESPONSE, P.DELTA, "m1", data={"text": "Vediamo "}),
         s.ev(E.RESPONSE, P.DELTA, "m1", data={"text": "i risultati."}),
@@ -66,7 +66,7 @@ def test_full_turn_output():
     live, out = play(scenario(Seq()))
     assert "strumento in uso: internet_search" in out and "«ia news»" in out and "(1.2s)" in out
     assert "subagent: pesquisador" in out and "«cercare notizie»" in out
-    assert "skill in uso: deep-research" in out
+    assert "skill in uso: simple-research" in out
     assert "Vediamo i risultati." in out            # texto intermediário
     assert "Fonti" in out and "example.com" in out
     assert "[token in: 1 | out: 2]" in out and live.metrics_printed

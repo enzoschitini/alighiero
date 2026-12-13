@@ -13,6 +13,7 @@ from pydantic import Field
 from src.agents.catalog import load_agent
 from src.harness.prompts.agent_prompts import AgentPrompts
 from src.harness.prompts.workspace import WorkspaceAccess
+from src.harness.subagents.base import SubagentDef
 from src.harness.toolkit.base import ToolGroup
 
 SUMMARY_MARKER = "Resuma a conversa abaixo"   # início do SUMMARY_PROMPT (agents/laura/texts.py)
@@ -76,7 +77,7 @@ def tool_round(*calls: dict) -> AIMessage:
 
 
 def read_skill() -> dict:
-    return tool_call("read_file", {"file_path": "/prompts/skills/deep-research/SKILL.md"})
+    return tool_call("read_file", {"file_path": "/prompts/skills/simple-research/SKILL.md"})
 
 
 def search(query: str) -> dict:
@@ -91,18 +92,66 @@ def internet_search(query: str, max_results: int = 5, topic: str = "general") ->
     )
 
 
+def read_page(urls: list[str], question: str = "") -> str:
+    """Abre páginas da web e devolve o texto delas."""
+    return "\n\n".join(f"[{i}] {url}\n" + ("texto da página aberta " * 30) for i, url in enumerate(urls, 1))
+
+
 class FakeTavily(ToolGroup):
     """Grupo `tavily` falso (sem API): entra em `ToolkitBuilder(config, groups={"tavily": FakeTavily})`."""
 
     name = "tavily"
 
     def tools(self):
-        return {"internet_search": internet_search}
+        return {"internet_search": internet_search, "read_page": read_page}
+
+
+def similarity_search(query: str, k: int = 5) -> str:
+    """Busca por significado nas bases de conhecimento."""
+    return "\n\n".join(f"[{i}] catalogo.pdf (score 0.8)\ntrecho da base sobre {query}" for i in range(1, k + 1))
+
+
+def read_document(file_name: str, page: int = 1, focus: str = "") -> str:
+    """Lê um arquivo das bases marcadas."""
+    return f"Arquivo {file_name}, parte {page} de 1.\n\n" + ("texto do arquivo " * 30)
+
+
+def knowledge_base_stats() -> str:
+    """Estatísticas das bases de conhecimento marcadas no chat."""
+    return "### Visão geral\n\n| Indicador | Total |\n| --- | --- |\n| Arquivos | 2 |"
+
+
+class FakeVectorDb(ToolGroup):
+    """Grupo `vector_db` falso (sem Pinecone)."""
+
+    name = "vector_db"
+
+    def tools(self):
+        return {"similarity_search": similarity_search, "read_document": read_document,
+                "knowledge_base_stats": knowledge_base_stats}
+
+
+FAKE_GROUPS = {"tavily": FakeTavily, "vector_db": FakeVectorDb}   # os grupos da Laura, sem rede
+
+
+class PlainResearcher(SubagentDef):
+    """Subagent simples de uma tool, para testar o encanamento (streaming, tracing, custos) sem o time de pesquisa."""
+
+    name = "pesquisador"
+    description = "Pesquisa na web um único ângulo de uma pergunta e devolve os achados com as fontes."
+    system_prompt = "Você é um pesquisador. Pesquise o ângulo recebido com `internet_search` e devolva os achados."
+    toolkit = {"tavily": {"enabled": True, "tools": ["internet_search"]}}
 
 
 def laura_spec(**memory):
     """A Laura real com a memória em RAM; `memory` troca ajustes do resumo (ex.: trigger_tokens)."""
     spec = load_agent("laura")
+    return replace(spec, memory=replace(spec.memory, database="fake_vectorial", **memory))
+
+
+def deep_spec(**memory):
+    """A Laura Deep real com a memória em RAM."""
+    spec = load_agent("laura-deep")
     return replace(spec, memory=replace(spec.memory, database="fake_vectorial", **memory))
 
 

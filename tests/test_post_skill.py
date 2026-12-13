@@ -6,7 +6,7 @@ from src.harness.model.llm_gateway import LLMGateway
 from src.harness.model.model_config import ModelConfig
 from src.agents.shared.subagents.writer import WriterSubagent
 from src.harness.toolkit.build_toolkit import ToolkitBuilder
-from tests.fakes import FakeTavily, ScriptedChat, laura_prompts, laura_spec, tool_call, tool_round
+from tests.fakes import FAKE_GROUPS, FakeTavily, ScriptedChat, laura_prompts, laura_spec, tool_call, tool_round
 
 SKILL = "post-redes-sociais"
 SKILL_PATH = f"/prompts/skills/{SKILL}/SKILL.md"
@@ -19,7 +19,7 @@ def run_agent(script):
     fake = ScriptedChat(script=script)
     builder = AgentBuilder(laura_spec(), config)
     builder.gateway = LLMGateway(config, model=fake)
-    builder.toolkit = ToolkitBuilder({"tavily": {"enabled": True, "tools": None}}, groups={"tavily": FakeTavily})
+    builder.toolkit = ToolkitBuilder({"tavily": {"enabled": True, "tools": None}}, groups=FAKE_GROUPS)
     agent, _ = builder.build()
     state = agent.invoke({"messages": [{"role": "user", "content": "crie um post"}]})
     return fake, state

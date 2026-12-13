@@ -7,10 +7,11 @@ Teste (sem custo): `uv run --with pytest python -m pytest tests/test_agents.py -
 from collections.abc import Callable
 
 from src.agents.laura import agent as laura
+from src.agents.laura_deep import agent as laura_deep
 from src.harness.spec import AgentSpec, reject
 
 DEFAULT_AGENT = "laura"
-AGENTS: dict[str, Callable[[], AgentSpec]] = {"laura": laura.build_spec}
+AGENTS: dict[str, Callable[[], AgentSpec]] = {"laura": laura.build_spec, "laura-deep": laura_deep.build_spec}
 
 
 def load_agent(agent_id: str) -> AgentSpec:

@@ -63,7 +63,7 @@ def llm(tracker, msg: AIMessage | None, *, ns="model:M", agent=None, human="ciao
     ("task", {"subagent_type": "pesquisador", "description": "x"}, EventKind.SUBAGENT, Visibility.PRIMARY),
     ("eval", {"code": "1+1"}, EventKind.CODE_EVAL, Visibility.SECONDARY),
     ("write_todos", {"todos": [{"content": "a", "status": "completed"}, {"content": "b", "status": "pending"}]}, EventKind.TODOS, Visibility.PRIMARY),
-    ("read_file", {"file_path": "/prompts/skills/deep-research/SKILL.md"}, EventKind.SKILL, Visibility.PRIMARY),
+    ("read_file", {"file_path": "/prompts/skills/simple-research/SKILL.md"}, EventKind.SKILL, Visibility.PRIMARY),
     ("read_file", {"file_path": "/workspace/a.md"}, EventKind.FILE, Visibility.SECONDARY),
     ("ls", {"path": "/"}, EventKind.FILE, Visibility.SECONDARY),
     ("write_file", {"file_path": "/a"}, EventKind.FILE, Visibility.SECONDARY),
@@ -85,7 +85,7 @@ def test_classify(name, args, kind, vis):
 def test_classify_data():
     assert classify("write_todos", {"todos": [{"status": "completed"}, {"status": "pending"}]})[2]["done"] == 1
     assert classify("write_todos", {"todos": [{"status": "completed"}, {"status": "pending"}]})[2]["total"] == 2
-    assert classify("read_file", {"file_path": "/prompts/skills/deep-research/SKILL.md"})[2]["skill"] == "deep-research"
+    assert classify("read_file", {"file_path": "/prompts/skills/simple-research/SKILL.md"})[2]["skill"] == "simple-research"
     assert classify("ls", {"path": "/x"})[2] == {"op": "ls", "path": "/x"}
     assert classify("cancel_async_task", {"task_id": "t"})[2]["action"] == "cancel"
     assert classify("task", {"subagent_type": "p", "description": "d" * 1000}, description_chars=50)[2]["description"].endswith("…")
@@ -177,8 +177,8 @@ def test_nested_subagent_depth():
 
 def test_skill_todos_file_eval_async():
     tracker, _, events = make()
-    tool(tracker, "read_file", {"file_path": "/prompts/skills/deep-research/SKILL.md"})
-    assert events[-1].kind == EventKind.SKILL and events[0].label == "Reading skill deep-research"
+    tool(tracker, "read_file", {"file_path": "/prompts/skills/simple-research/SKILL.md"})
+    assert events[-1].kind == EventKind.SKILL and events[0].label == "Reading skill simple-research"
     tool(tracker, "write_todos", {"todos": [{"content": "a", "status": "completed"}, {"content": "b", "status": "pending"}]})
     assert events[-2].label == "Updating the plan (1/2)"
     tool(tracker, "write_file", {"file_path": "/workspace/x.md"})
@@ -188,7 +188,7 @@ def test_skill_todos_file_eval_async():
     tool(tracker, "start_async_task", {"description": "d", "subagent_type": "s"})
     assert events[-2].label == "Starting an async subagent…"
     stats = tracker.stats()
-    assert stats.skills == ["deep-research"] and stats.files == ["/workspace/x.md"] and stats.todos_updates == 1
+    assert stats.skills == ["simple-research"] and stats.files == ["/workspace/x.md"] and stats.todos_updates == 1
 
 
 # ----------------------------------------------------------------- handler: LLM

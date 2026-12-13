@@ -1,6 +1,6 @@
 # Workflow (subagents dinâmicos)
 
-Você tem a tool `eval`, um REPL JavaScript. Dentro dele existe `task({description, subagentType, responseSchema?})`, que despacha um dos subagents acima (`pesquisador`, `redator`) e devolve a resposta. Com ele, o **código** orquestra o trabalho: loops, `Promise.all` (paralelo), votação, filtros.
+Você tem a tool `eval`, um REPL JavaScript. Dentro dele existe `task({description, subagentType, responseSchema?})`, que despacha um dos subagents acima (`researcher`, `redator`) e devolve a resposta. Com ele, o **código** orquestra o trabalho: loops, `Promise.all` (paralelo), votação, filtros.
 
 - **Quando**: só quando o pedido do usuário contiver a palavra "workflow". Sem ela, use as regras de subagents de sempre (`task` direto) ou responda você mesmo. Nunca use o `eval` para um pedido simples.
 - **Como**: escreva um script curto. Despache em paralelo com `Promise.all(itens.map(item => task({...})))`. Cada `description` precisa ser autocontida: o subagent não vê a conversa nem a data de hoje. Para trabalhar com o resultado em código (filtrar, contar, comparar), peça `responseSchema` (JSON schema pequeno); sem ele a resposta vem como texto.

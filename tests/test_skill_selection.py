@@ -10,7 +10,7 @@ from src.harness.model.llm_gateway import LLMGateway
 from src.harness.model.model_config import ModelConfig
 from src.harness.prompts.skill_selection import DISABLED_SKILLS_KEY
 from src.harness.toolkit.build_toolkit import ToolkitBuilder
-from tests.fakes import FakeTavily, ScriptedChat, laura_spec, tool_call, tool_round
+from tests.fakes import FAKE_GROUPS, FakeTavily, ScriptedChat, laura_spec, tool_call, tool_round
 
 POST_SKILL = "/prompts/skills/post-redes-sociais/SKILL.md"
 
@@ -21,7 +21,7 @@ def run(disabled: list[str]) -> tuple[list[str], str]:
     model = ScriptedChat(script=[tool_round(tool_call("read_file", {"file_path": POST_SKILL})), AIMessage(content="ok")])
     builder = AgentBuilder(laura_spec(), config)
     builder.gateway = LLMGateway(config, model=model)
-    builder.toolkit = ToolkitBuilder({"tavily": {"enabled": True, "tools": None}}, groups={"tavily": FakeTavily})
+    builder.toolkit = ToolkitBuilder({"tavily": {"enabled": True, "tools": None}}, groups=FAKE_GROUPS)
     agent, _ = builder.build()
     result = agent.invoke({"messages": [("user", "oi")]}, config={"configurable": skill_scope(disabled)})
     systems = [call[3] for call in model.calls("main")]
@@ -30,13 +30,13 @@ def run(disabled: list[str]) -> tuple[list[str], str]:
 
 def test_enabled_skills_are_listed_and_readable():
     systems, read = run([])
-    assert "**post-redes-sociais**" in systems[0] and "**deep-research**" in systems[0]
+    assert "**post-redes-sociais**" in systems[0] and "**simple-research**" in systems[0]
     assert "Post para redes sociais" in read
 
 
 def test_a_disabled_skill_leaves_the_prompt_and_cannot_be_read():
     systems, read = run(["post-redes-sociais"])
-    assert "**post-redes-sociais**" not in systems[0] and "**deep-research**" in systems[0]
+    assert "**post-redes-sociais**" not in systems[0] and "**simple-research**" in systems[0]
     assert "Skills desligadas pelo usuário" in systems[0]
     assert "desligada pelo usuário" in read and "Post para redes sociais" not in read
 

@@ -1,4 +1,4 @@
-"""Definição da Laura: tudo o que este agente escolhe.
+"""Definição da Laura Quick (pesquisa simples e direta): tudo o que este agente escolhe.
 
 Teste (sem custo): `uv run --with pytest python -m pytest tests/test_agents.py -k laura`.
 Conversar (chama o modelo, com custo): `uv run python -m src.frontend.cli --agent laura`.
@@ -7,10 +7,9 @@ Conversar (chama o modelo, com custo): `uv run python -m src.frontend.cli --agen
 from pathlib import Path
 
 from src.agents.laura import profile, texts
+from src.agents.laura.tools import SimpleTavilyTools, SimpleVectorDbTools
 from src.agents.shared.subagents.researcher import ResearcherSubagent
 from src.agents.shared.subagents.writer import WriterSubagent
-from src.agents.shared.tools.tavily import TavilyTools
-from src.agents.shared.tools.vector_db import VectorDbTools
 from src.harness.model.model_config import ModelConfig
 from src.harness.paths import WORKSPACE_DIR
 from src.harness.spec import AgentSpec, MemorySettings, PromptSpec
@@ -19,7 +18,7 @@ from src.storage.factory import StorageSettings
 HERE = Path(__file__).resolve().parent
 
 # Modelo inicial, no formato "provider:modelo". Na CLI: "/" lista os comandos e "/modello" troca de modelo.
-#   openai:gpt-5.4 · openai:gpt-5-mini · anthropic:claude-sonnet-5-5 · google_genai:...
+#   openai:gpt-5.4 · openai:gpt-5.4-mini · anthropic:claude-sonnet-5-5 · google_genai:...
 MODEL_SPEC = "openai:gpt-6.1-sol"
 
 # Resumo do contexto (SummarizationMiddleware): dispara quando o contexto enviado ao modelo (system prompt +
@@ -44,14 +43,14 @@ SUGGESTIONS = (
 
 
 def build_spec() -> AgentSpec:
-    """A definição da Laura."""
+    """A definição da Laura Quick."""
     WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
     return AgentSpec(
         id="laura",
-        name="Laura",
+        name="Laura Quick",
         description=(
-            "Research and content assistant. Searches the internal knowledge base and the web, "
-            "then writes sourced answers, reports and ready-to-publish social media posts."
+            "Quick answers. Searches the knowledge base and the web directly; faster and cheaper, "
+            "best for everyday questions and social media posts."
         ),
         model=ModelConfig.from_spec(
             MODEL_SPEC,
@@ -69,7 +68,7 @@ def build_spec() -> AgentSpec:
             summary_prompt=texts.SUMMARY_PROMPT,
         ),
         profile=profile.build_profile(),
-        tool_groups={"tavily": TavilyTools, "vector_db": VectorDbTools},
+        tool_groups={"tavily": SimpleTavilyTools, "vector_db": SimpleVectorDbTools},
         subagents=(ResearcherSubagent, WriterSubagent),
         memory=MEMORY,
         # Subagents dinâmicos: o principal ganha a tool `eval` e despacha os subagents acima com `task()`.

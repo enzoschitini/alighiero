@@ -1,12 +1,12 @@
 ---
-name: deep-research
+name: simple-research
 metadata:
-  title: Deep Research
+  title: Simple Research
   summary: Plans searches and refines weak results
 description: Use whenever you are going to search the web with `internet_search`, to plan the searches, choose the tool parameters, write good queries, refine weak results and know when to stop.
 ---
 
-# Deep Research
+# Simple Research
 
 A method for researching with `internet_search` in a consistent, productive way. Follow the steps in order. These instructions are in English, but always answer in the user's language.
 
@@ -16,7 +16,7 @@ A method for researching with `internet_search` in a consistent, productive way.
 - Mark what is **stable** (concepts) and what is **volatile** (versions, prices, laws, news). Volatile facts need a recent source.
 - Run the independent searches together, in the same round (parallel `internet_search` calls). Wait for results only when the next search depends on them.
 - Your model calls per answer are limited: plan for at most 3 rounds of search, so there is room left to write the answer.
-- With 3 or more independent angles, delegate one `task` per angle to the `pesquisador` subagent instead of searching them all yourself.
+- With 3 or more independent angles, delegate one `task` per angle to the `researcher` subagent instead of searching them all yourself.
 
 ## 2. Set the tool parameters
 
