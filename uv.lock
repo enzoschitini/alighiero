@@ -141,6 +141,63 @@ wheels = [
 ]
 
 [[package]]
+name = "alighiero"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "beautifulsoup4" },
+    { name = "deepagents" },
+    { name = "dotenv" },
+    { name = "langchain-anthropic" },
+    { name = "langchain-openai" },
+    { name = "langchain-pinecone" },
+    { name = "langchain-quickjs" },
+    { name = "langchain-text-splitters" },
+    { name = "openpyxl" },
+    { name = "pandas" },
+    { name = "pinecone" },
+    { name = "prompt-toolkit" },
+    { name = "pymupdf" },
+    { name = "python-docx" },
+    { name = "python-pptx" },
+    { name = "rich" },
+    { name = "tabulate" },
+    { name = "tavily-python" },
+    { name = "xlrd" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "beautifulsoup4", specifier = ">=4.15.0" },
+    { name = "deepagents", specifier = ">=0.7.19" },
+    { name = "dotenv", specifier = ">=0.9.9" },
+    { name = "langchain-anthropic", specifier = ">=1.7.4" },
+    { name = "langchain-openai", specifier = ">=1.8.3" },
+    { name = "langchain-pinecone", specifier = ">=0.2.13" },
+    { name = "langchain-quickjs", specifier = ">=0.3.9" },
+    { name = "langchain-text-splitters", specifier = ">=1.2.0" },
+    { name = "openpyxl", specifier = ">=3.1.5" },
+    { name = "pandas", specifier = ">=3.1.2" },
+    { name = "pinecone", specifier = ">=7.3.0,<8" },
+    { name = "prompt-toolkit", specifier = ">=3.0.53" },
+    { name = "pymupdf", specifier = ">=2.2" },
+    { name = "python-docx", specifier = ">=1.2.0" },
+    { name = "python-pptx", specifier = ">=1.0.2" },
+    { name = "rich", specifier = ">=15.0.0" },
+    { name = "tabulate", specifier = ">=0.10.0" },
+    { name = "tavily-python", specifier = ">=0.8.5" },
+    { name = "xlrd", specifier = ">=2.0.2" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+
+[[package]]
 name = "annotated-types"
 version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
@@ -499,63 +556,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/1f/ab/89e2b798d2c3925f82e2bb72d5979f3d2f6da2dd22ef4a8cd8b70d920039/cryptography-50.0.1-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:2a93d05e34d5f67fba6f891fe85d929999baa7195e853923ea6d7576c9e68c5e", size = 5044355, upload-time = "2026-08-25T19:45:22.353Z" },
     { url = "https://files.pythonhosted.org/packages/99/89/87ef49ffe383ef4e147d27b7bf2088fb0b54ea409dd87b5a89442e5828a5/cryptography-50.0.1-cp39-abi3-win_amd64.whl", hash = "sha256:55d16b1ef3ee0958d893a977b19777887e546c9954ea81b200c3301a864013f2", size = 3875429, upload-time = "2026-08-25T19:45:24.418Z" },
 ]
-
-[[package]]
-name = "deep-agents"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "beautifulsoup4" },
-    { name = "deepagents" },
-    { name = "dotenv" },
-    { name = "langchain-anthropic" },
-    { name = "langchain-openai" },
-    { name = "langchain-pinecone" },
-    { name = "langchain-quickjs" },
-    { name = "langchain-text-splitters" },
-    { name = "openpyxl" },
-    { name = "pandas" },
-    { name = "pinecone" },
-    { name = "prompt-toolkit" },
-    { name = "pymupdf" },
-    { name = "python-docx" },
-    { name = "python-pptx" },
-    { name = "rich" },
-    { name = "tabulate" },
-    { name = "tavily-python" },
-    { name = "xlrd" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "beautifulsoup4", specifier = ">=4.15.0" },
-    { name = "deepagents", specifier = ">=0.7.19" },
-    { name = "dotenv", specifier = ">=0.9.9" },
-    { name = "langchain-anthropic", specifier = ">=1.7.4" },
-    { name = "langchain-openai", specifier = ">=1.8.3" },
-    { name = "langchain-pinecone", specifier = ">=0.2.13" },
-    { name = "langchain-quickjs", specifier = ">=0.3.9" },
-    { name = "langchain-text-splitters", specifier = ">=1.2.0" },
-    { name = "openpyxl", specifier = ">=3.1.5" },
-    { name = "pandas", specifier = ">=3.1.2" },
-    { name = "pinecone", specifier = ">=7.3.0,<8" },
-    { name = "prompt-toolkit", specifier = ">=3.0.53" },
-    { name = "pymupdf", specifier = ">=2.2" },
-    { name = "python-docx", specifier = ">=1.2.0" },
-    { name = "python-pptx", specifier = ">=1.0.2" },
-    { name = "rich", specifier = ">=15.0.0" },
-    { name = "tabulate", specifier = ">=0.10.0" },
-    { name = "tavily-python", specifier = ">=0.8.5" },
-    { name = "xlrd", specifier = ">=2.0.2" },
-]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 
 [[package]]
 name = "deepagents"

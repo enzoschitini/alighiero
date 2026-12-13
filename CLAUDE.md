@@ -1,0 +1,82 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Alighiero is a set of LLM agents built on LangChain Deep Agents (`deepagents`), with a terminal CLI, a web chat and a local tracing dashboard. Python >= 3.14, managed with `uv`. Run everything from the repository root.
+
+## Commands
+
+```bash
+uv sync                                            # create .venv and install from uv.lock
+
+uv run python -m pytest tests                      # all tests (offline, no API cost)
+uv run python -m pytest tests/test_agents.py       # one file
+uv run python -m pytest tests/test_agents.py -k laura   # tests matching a name
+
+uv run python -m src.frontend.cli [--agent laura|laura-deep]
+uv run python -m src.frontend.web.server [--port 8000]
+uv run python -m src.frontend.tracing [--port 8100]     # --check validates the JS/CSS, --smoke tests the UI without a browser
+uv run python -m src.frontend.events "question" [--level primary|secondary|debug]
+uv run python -m src.applications.parser "text"
+uv run python -m src.extract.runner                     # extract the sample files to Markdown
+```
+
+Always pass `tests` to pytest: a bare `pytest` also collects `docs/python-standards/tests` and fails at import.
+
+The CLI, web chat, events, parser and `src/agents/laura_deep/eval/run.py` call paid APIs (`run.py --list` is free). Keys come from `.env` (template: `.env.example`). There is no linter, formatter or type checker configured for the project; `docs/python-standards/` is a standalone template with its own config, not this repo's rules.
+
+Many modules state in their docstring how to test them ("Teste (sem custo)" / "Como testar"), often by running the file itself.
+
+## Architecture
+
+### Layers
+
+`tests/test_layers.py` enforces the dependency direction inside `src/`:
+
+```
+storage  <-  harness  <-  agents, applications  <-  frontend
+```
+
+- `harness` must not name any specific agent, subagent or tool (the test greps for those names).
+- `agents` and `applications` do not import each other.
+- `frontend` reaches them only through `agents/catalog.py` and `applications/catalog.py`; `frontend/cli`, `web`, `tracing` and `events` do not import one another.
+
+`src/embedding`, `src/extract`, `src/logging` and `src/vector_store` sit outside these layers, so two tests in `test_layers.py` currently fail. Treat those two failures as pre-existing, and do not add new imports that widen the list.
+
+### How an agent is assembled
+
+`AgentSpec` (`harness/spec.py`) is the whole definition of an agent: model (`"provider:model"`), prompts, tool groups, subagents, memory, limits and harness profile. Each folder in `agents/` exports `build_spec()` and is registered in `agents/catalog.py`. There are two: `laura` (default, quick answers) and `laura-deep` (research coordinator with its own researchers, in `agents/shared/research/`). Each has its own copy of `prompts/rules/*.md` (loaded in filename order) and `prompts/skills/*/SKILL.md`, so a shared prompt change usually has to be made in both.
+
+`AgentRuntime` (`harness/runtime.py`) is what every interface starts. It holds what survives a model switch (memory, toolkit, tracer, attachments) and uses `AgentBuilder` (`harness/builder.py`) to call `create_deep_agent`. Without model credentials it still starts, with `agent=None` and a `startup_error`.
+
+- **Tools**: one `ToolGroup` subclass per theme. A tool's return value goes to the model; `publish()` sends data such as sources to a `SideChannel` that the interfaces read. The harness adds the `files` group itself.
+- **Subagents**: `SubagentDef` (light) or `DeepSubagentDef` (with its own team). They are compiled rather than passed to deepagents as dicts, because the model's `HarnessProfile` would otherwise replace their system prompts.
+- **Provider differences** (parameter names, thinking/reasoning) belong in `harness/model/provider_rules.py`. A new model also needs a price in `harness/model/pricing.py`, or its cost is recorded as null.
+- **Filesystem**: the agent sees only `/workspace/` (`local_database/workspace/`) and `/prompts/` (read-only). Rules are in `harness/prompts/workspace.py`; the first match wins and no match means allowed, hence the final deny.
+- **History**: the agent runs without a checkpointer. Each turn resends the conversation as text only, without earlier tool calls and results.
+
+### Streaming, tracing, storage
+
+`AgentStreamer` (`harness/streaming/`) runs a turn in a thread and emits JSON-serializable `StreamEvent`s with a `visibility` level. The CLI renders them, the web server forwards them as SSE, and the `Tracer` (`harness/tracing/`, format documented in its README) records them. The final answer is the one in `run/end`; deltas are provisional.
+
+Persistence goes through the ports in `storage/base.py`, chosen by `storage/factory.py` (only `local`, under `local_database/`, ignored by git). The tracing dashboard only reads `local_database/tracing/`.
+
+### Web frontend
+
+Both UIs are plain JavaScript with no build step, no framework and no CDN, served by stdlib HTTP servers bound to 127.0.0.1.
+
+- Chat (`frontend/web/chat/`): ES modules; CSP is `script-src 'self'`, so no inline scripts. The route list is in the docstring of `frontend/web/server/app.py`.
+- Tracing (`frontend/tracing/src/`): files concatenated in alphabetical order into one HTML page, under the global `TA` namespace (conventions in `frontend/tracing/README.md`).
+
+An application is registered in three places: `applications/catalog.py`, `RUNNERS` in `frontend/web/server/applications.py`, and `frontend/web/chat/apps/registry.js`. `images` and `content` are front-end previews with no runner.
+
+## Conventions
+
+- Comments and docstrings are in Portuguese; identifiers are in English. CLI texts and many user-facing errors are in Italian; the web chat UI is in English. Match the file you are editing.
+- Entry points insert the repo root into `sys.path` before importing (hence `# noqa: E402`), so they also run with the editor's Play button. Keep it.
+
+## Outdated documentation
+
+`src/CLAUDE.md` and parts of the READMEs predate the move into layers (`src.cli`, `src.server`, `src.tracing_app`, `bootstrap.py`, `src/data/`). Trust the code and the commands above.
+
+`src/docs/`, `study/` and the `docs/` folders inside modules are study material and design reports, not runtime code.
