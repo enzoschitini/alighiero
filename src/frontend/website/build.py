@@ -6,6 +6,7 @@ Gera: `index.html` (raiz do repo), `blog.html`, `js/generated/blog.js` e `css/ge
 Os dois últimos copiam o blog do chat (`src/frontend/web/chat/`), para ser igual ao do app.
 """
 
+import hashlib
 import json
 import os
 import posixpath
@@ -67,7 +68,14 @@ def render(template: str, page: Path) -> str:
         "home": "" if page == home else relative(home, page),
         "blog": relative(PAGES["blog.html"], page),
     }
-    return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], text)
+    text = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], text)
+    return re.sub(r"(generated/(?:blog\.js|app\.css))(?=\")", lambda m: f"{m[1]}?v={version(m[1])}", text)
+
+
+def version(asset: str) -> str:
+    """Muda quando o arquivo gerado muda: sem isso o navegador segue usando a cópia antiga do cache."""
+    folder = "js" if asset.endswith(".js") else "css"
+    return hashlib.sha256((WEB / folder / asset).read_bytes()).hexdigest()[:8]
 
 
 def bundle(entry: str) -> str:

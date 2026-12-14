@@ -18,6 +18,7 @@ const TEXTS = {
   "Latest": ["Mais recentes", "Ultimi"],
   "Browse by topic": ["Explore por tema", "Esplora per tema"],
   "Keep reading": ["Continue lendo", "Continua a leggere"],
+  "On this page": ["Neste artigo", "In questo articolo"],
   "Newer": ["Mais novo", "Più recente"],
   "Older": ["Mais antigo", "Meno recente"],
   "More posts": ["Mais artigos", "Altri articoli"],
