@@ -17,7 +17,7 @@ from rich.text import Text
 from src.frontend.cli.theme import AGENT_COLOR, ERROR_COLOR, MUTED
 from src.harness.streaming.events import EventKind, Phase, StreamEvent, Visibility
 
-# Verbosidade (/dettagli): até que visibilidade os eventos aparecem.
+# Verbosidade (/details): até que visibilidade os eventos aparecem.
 VERBOSITY_LEVELS: dict[str, Visibility] = {
     "off": Visibility.PRIMARY,
     "on": Visibility.SECONDARY,
@@ -143,7 +143,7 @@ class LiveTurn:
             if self._live is None:
                 self._set_status()
         elif ev.kind == EventKind.REASONING and self._live is None:
-            self._set_status("Ragiono…")
+            self._set_status("Thinking…")
 
     def _level(self, ev: StreamEvent) -> int:
         """Indentação: um nível abaixo do pai (quando conhecido); senão a profundidade do namespace."""
@@ -170,7 +170,7 @@ class LiveTurn:
         name = ev.name or "?"
         if ev.kind == EventKind.SUBAGENT_DYNAMIC:
             return Text.assemble(
-                ("▶ subagent dinamico: ", f"bold {AGENT_COLOR}"), (name, "bold"), (self._task(ev), MUTED),
+                ("▶ dynamic subagent: ", f"bold {AGENT_COLOR}"), (name, "bold"), (self._task(ev), MUTED),
             )
         return Text.assemble(("◈ subagent: ", f"bold {AGENT_COLOR}"), (name, "bold"), (self._task(ev), MUTED))
 
@@ -186,23 +186,23 @@ class LiveTurn:
             return head.append(self._duration(ev), style=MUTED).append_text(err)
         if ev.kind == EventKind.SUBAGENT_DYNAMIC:
             if failed:
-                head = Text.assemble(("✖ subagent dinamico in errore: ", f"bold {ERROR_COLOR}"), (name, "bold"))
+                head = Text.assemble(("✖ dynamic subagent failed: ", f"bold {ERROR_COLOR}"), (name, "bold"))
             else:
-                head = Text.assemble(("✔ subagent dinamico completato: ", f"bold {AGENT_COLOR}"), (name, "bold"))
+                head = Text.assemble(("✔ dynamic subagent done: ", f"bold {AGENT_COLOR}"), (name, "bold"))
             return head.append(self._duration(ev), style=MUTED).append_text(err)
         if ev.kind == EventKind.SKILL:
             skill = ev.data.get("skill") or name
-            return Text.assemble(("✦ skill in uso: ", f"bold {AGENT_COLOR}"), (str(skill), "bold")).append_text(err)
+            return Text.assemble(("✦ using skill: ", f"bold {AGENT_COLOR}"), (str(skill), "bold")).append_text(err)
         if ev.kind == EventKind.TODOS:
             progress = f" ({ev.data['done']}/{ev.data['total']})" if "done" in ev.data and "total" in ev.data else ""
-            return Text.assemble(("☑ piano aggiornato", f"bold {AGENT_COLOR}"), (progress, MUTED)).append_text(err)
+            return Text.assemble(("☑ plan updated", f"bold {AGENT_COLOR}"), (progress, MUTED)).append_text(err)
         if ev.kind == EventKind.ASYNC_TASK:
             action = ev.data.get("action") or ""
-            head = Text.assemble(("⇄ subagent asincrono: ", f"bold {AGENT_COLOR}"), (f"{name} {action}".strip(), "bold"))
+            head = Text.assemble(("⇄ async subagent: ", f"bold {AGENT_COLOR}"), (f"{name} {action}".strip(), "bold"))
             return head.append(self._duration(ev), style=MUTED).append_text(err)
         # TOOL
         head = Text.assemble(
-            ("✖ strumento: " if failed else "⚙ strumento in uso: ", f"bold {ERROR_COLOR if failed else AGENT_COLOR}"),
+            ("✖ tool: " if failed else "⚙ using tool: ", f"bold {ERROR_COLOR if failed else AGENT_COLOR}"),
             (name, "bold"),
         )
         query = (ev.args or {}).get("query")
@@ -211,7 +211,7 @@ class LiveTurn:
         return head.append(self._duration(ev), style=MUTED).append_text(err)
 
     def _generic_line(self, ev: StreamEvent) -> Text:
-        """Linha esmaecida dos eventos SECONDARY/DEBUG (modo /dettagli on|debug)."""
+        """Linha esmaecida dos eventos SECONDARY/DEBUG (modo /details on|debug)."""
         label = ev.label or ev.name or ev.kind.value
         style = f"bold {ERROR_COLOR}" if ev.phase == Phase.ERROR else MUTED
         line = Text(f"· {_clip(label, 120)}", style=style).append(self._duration(ev), style=MUTED)
@@ -223,7 +223,7 @@ class LiveTurn:
     def _set_status(self, label: str | None = None) -> None:
         if self._live is not None:
             return
-        message = f"[{AGENT_COLOR}]{escape(_clip(label, 100)) if label else f'{self.view.agent_name} sta pensando…'}[/]"
+        message = f"[{AGENT_COLOR}]{escape(_clip(label, 100)) if label else f'{self.view.agent_name} is thinking…'}[/]"
         if self._status is None:
             self._status = self.view.status(None)
             self._status.update(message)

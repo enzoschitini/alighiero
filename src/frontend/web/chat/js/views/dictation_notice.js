@@ -27,7 +27,7 @@ export class DictationNotice {
         this.node.showModal();
         this.node.querySelector(".welcome")?.focus();  // como nas boas-vindas: sem anel ao abrir
       } catch (error) {
-        log.error("avviso di dettatura non aperto", error);
+        log.error("dictation notice not opened", error);
         resolve(true);
       }
     });
@@ -37,7 +37,7 @@ export class DictationNotice {
     try {
       return sessionStorage.getItem(SEEN_KEY) !== null;
     } catch (error) {
-      log.error("sessionStorage non disponibile", error);
+      log.error("sessionStorage unavailable", error);
       return false;
     }
   }
@@ -46,7 +46,7 @@ export class DictationNotice {
     try {
       sessionStorage.setItem(SEEN_KEY, "1");
     } catch (error) {
-      log.error("avviso non registrato", error);
+      log.error("notice not recorded", error);
     }
   }
 

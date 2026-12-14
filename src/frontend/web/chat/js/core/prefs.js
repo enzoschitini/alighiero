@@ -14,7 +14,7 @@ export class Prefs {
     try {
       return globalThis.localStorage ?? null;
     } catch (error) {
-      log.error("storage non disponibile", error);
+      log.error("storage unavailable", error);
       return null;
     }
   }
@@ -25,7 +25,7 @@ export class Prefs {
       const raw = this.storage?.getItem(this.prefix + key);
       return raw == null ? fallback : JSON.parse(raw);
     } catch (error) {
-      log.error(`preferenza ${key} non leggibile`, error);
+      log.error(`preference ${key} not readable`, error);
       return fallback;
     }
   }
@@ -36,7 +36,7 @@ export class Prefs {
       const keys = Object.keys(this.storage ?? {}).filter((key) => key.startsWith(this.prefix));
       for (const key of keys) this.storage.removeItem(key);
     } catch (error) {
-      log.error("preferenze non cancellate", error);
+      log.error("preferences not cleared", error);
     }
   }
 
@@ -45,7 +45,7 @@ export class Prefs {
     try {
       this.storage?.setItem(this.prefix + key, JSON.stringify(value));
     } catch (error) {
-      log.error(`preferenza ${key} non salvata`, error);
+      log.error(`preference ${key} not saved`, error);
     }
   }
 }

@@ -62,7 +62,7 @@ export class TurnView {
       else if (!NOT_ACTIVITY.has(event.kind)) this.timeline?.upsert(event);
       this.onChange();
     } catch (error) {
-      log.error("evento non gestito", event, error);
+      log.error("event not handled", event, error);
     }
   }
 
@@ -191,7 +191,7 @@ export class TurnView {
       if (onRetry) box.append(el("button", { type: "button", class: "btn", text: "Retry", onclick: onRetry }));
       this.extra.append(box);
     } catch (error) {
-      log.error("errore non mostrato", message, error);
+      log.error("error not shown", message, error);
     }
   }
 }

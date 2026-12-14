@@ -32,7 +32,7 @@ export class WelcomeDialog {
     try {
       return sessionStorage.getItem(SEEN_KEY) === null;
     } catch (error) {
-      log.error("sessionStorage non disponibile", error);
+      log.error("sessionStorage unavailable", error);
       return true;
     }
   }
@@ -46,7 +46,7 @@ export class WelcomeDialog {
       this.trackScroll(this.node.querySelector(".welcome-list"));
       this.node.querySelector(".welcome")?.focus();  // foco no painel: Tab chega aos botões sem anel ao abrir
     } catch (error) {
-      log.error("finestra di benvenuto non aperta", error);
+      log.error("welcome dialog not opened", error);
     }
   }
 
@@ -67,7 +67,7 @@ export class WelcomeDialog {
     try {
       sessionStorage.setItem(SEEN_KEY, "1");
     } catch (error) {
-      log.error("benvenuto non registrato", error);
+      log.error("welcome not recorded", error);
     }
   }
 

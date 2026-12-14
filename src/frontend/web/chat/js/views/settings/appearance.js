@@ -28,7 +28,7 @@ export class AppearanceSection {
             el("div", { class: "bubble", text: "What are subagents?" }),
             el("div", { class: "answer" }, el("p", { text: "They are agents the main agent hands a specific task to, each with its own tools." })))));
     } catch (error) {
-      log.error("sezione non disegnata", error);
+      log.error("section not rendered", error);
     }
   }
 }

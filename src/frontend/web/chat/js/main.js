@@ -207,7 +207,7 @@ class App {
     this.conversation.showHome(this.greetingName());
     this.composer.setView("home");
     const catalog = this.loadApplications();
-    this.knowledgeStore.refresh().catch((error) => log.error("bases non caricate", error));
+    this.knowledgeStore.refresh().catch((error) => log.error("bases not loaded", error));
     try {
       const [state] = await Promise.all([this.api.state(), this.agents.load()]);
       this.store.replace(state);
@@ -218,7 +218,7 @@ class App {
       if (!this.settings.isOpen) this.composer.focus();
       this.welcome.showOnEntry();
     } catch (error) {
-      log.error("backend non raggiungibile", error);
+      log.error("backend unreachable", error);
       byId("greetingText").textContent = "Backend unreachable";
       byId("offline").hidden = false;
       this.composer.setDisabled(true);
@@ -229,7 +229,7 @@ class App {
     try {
       return await this.api.applications();
     } catch (error) {
-      log.error("applicazioni non caricate", error);
+      log.error("applications not loaded", error);
       return null;
     }
   }
@@ -365,7 +365,7 @@ class App {
       if (redraw) this.showSession();
       return true;
     } catch (error) {
-      log.error("operazione fallita", error);
+      log.error("operation failed", error);
       this.toast.show(error.message);
       return false;
     }
@@ -510,7 +510,7 @@ class App {
       await this.photo.set(file);
       this.showProfile();
     } catch (error) {
-      log.error("foto non impostata", error);
+      log.error("photo not set", error);
       this.toast.show(error.message);
     }
   }
@@ -535,7 +535,7 @@ class App {
 }
 
 try {
-  new App().start().catch((error) => log.error("avvio fallito", error));
+  new App().start().catch((error) => log.error("startup failed", error));
 } catch (error) {
-  log.error("interfaccia non creata", error);
+  log.error("interface not created", error);
 }

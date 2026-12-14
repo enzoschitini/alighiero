@@ -57,7 +57,7 @@ export class Dictation {
       this.timer = setTimeout(() => this.stop(), MAX_RECORDING_MS);
       this.setState("recording");
     } catch (error) {
-      log.error("registrazione non avviata", error);
+      log.error("recording not started", error);
       this.release(stream);
       if (take !== this.take) return;
       this.cancel();
@@ -91,7 +91,7 @@ export class Dictation {
       this.record(take);
       previous.stop();
     } catch (error) {
-      log.error("frase non separata", error);
+      log.error("sentence not split", error);
     }
   }
 
@@ -109,7 +109,7 @@ export class Dictation {
         this.append(text);
         this.wrote = true;
       } catch (error) {
-        log.error("dettatura non completata", error);
+        log.error("dictation not completed", error);
         if (take !== this.take) return;
         this.cancel();
         this.onNotice(`Dictation failed: ${error.message}`);
@@ -139,7 +139,7 @@ export class Dictation {
       this.setState("transcribing");
       this.recorder.stop();
     } catch (error) {
-      log.error("registrazione non fermata", error);
+      log.error("recording not stopped", error);
       this.cancel();
     }
   }
@@ -152,7 +152,7 @@ export class Dictation {
     try {
       if (this.recorder?.state === "recording") this.recorder.stop();
     } catch (error) {
-      log.error("registrazione non fermata", error);
+      log.error("recording not stopped", error);
     }
     this.release(this.stream);
     this.recorder = this.detector = this.stream = null;
@@ -173,7 +173,7 @@ export class Dictation {
     try {
       stream?.getTracks().forEach((track) => track.stop());
     } catch (error) {
-      log.error("microfono non rilasciato", error);
+      log.error("microphone not released", error);
     }
   }
 

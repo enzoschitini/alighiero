@@ -1,4 +1,4 @@
-"""Entrada de texto com sugestões ao digitar "/" (comandos) e "/modello " (modelos)."""
+"""Entrada de texto com sugestões ao digitar "/" (comandos) e "/model " (modelos)."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class SlashCompleter:
         commands: Callable[[], list[tuple[str, str]]],
         arguments: dict[str, Callable[[], list[str]]],
     ) -> None:
-        """`arguments` mapeia um comando (ex.: "/modello") às sugestões dos seus argumentos."""
+        """`arguments` mapeia um comando (ex.: "/model") às sugestões dos seus argumentos."""
         self._commands = commands
         self._arguments = arguments
 
@@ -97,9 +97,9 @@ class ChatPrompt:
                 selected = i == index[0]
                 lines.append(("class:sel" if selected else "class:opt", f" {'❯' if selected else ' '} {label}"))
                 if i == marked:
-                    lines.append(("class:cur", "  ● attuale"))
+                    lines.append(("class:cur", "  ● current"))
                 lines.append(("", "\n"))
-            lines.append(("class:hint", " ↑/↓ naviga · invio conferma · esc annulla"))
+            lines.append(("class:hint", " ↑/↓ navigate · enter confirm · esc cancel"))
             return lines
 
         kb = KeyBindings()

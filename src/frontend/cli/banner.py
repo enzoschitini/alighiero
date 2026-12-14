@@ -80,23 +80,23 @@ class Banner:
         info.append(self.name, style="bold white")
         info.append(f"  v{self.version}", style=MUTED)
         info.append("   •   ", style=MUTED)
-        info.append("agente: ", style=MUTED)
+        info.append("agent: ", style=MUTED)
         info.append(self.agent_name, style=f"bold {AGENT_COLOR}")
         return info
 
     def _session_line(self) -> Text:
         session_id, count = self.session
         line = Text(justify="center")
-        line.append("sessione: ", style=MUTED)
+        line.append("session: ", style=MUTED)
         line.append(session_id, style=f"bold {AGENT_COLOR}")
         line.append("   •   ", style=MUTED)
-        line.append(f"{count} {'messaggio' if count == 1 else 'messaggi'}", style="bold white")
+        line.append(f"{count} {'message' if count == 1 else 'messages'}", style="bold white")
         return line
 
     @staticmethod
     def _hint() -> Text:
         return Text(
-            "scrivi il tuo messaggio  •  /aiuto per i comandi  •  /sessioni per riprendere una sessione  •  /esci per uscire",
+            "type your message  •  /help for commands  •  /sessions to resume a session  •  /exit to quit",
             style=MUTED,
             justify="center",
         )

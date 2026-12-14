@@ -39,7 +39,7 @@ export class FilePanel {
       this.app.classList.add("file-open-panel");
       this.draw();
     } catch (error) {
-      log.error("allegato non aperto", file, error);
+      log.error("attachment not opened", file, error);
     }
   }
 
@@ -80,7 +80,7 @@ export class FilePanel {
       this.body.replaceChildren(...content);
     } catch (error) {
       if (current !== this.request) return;
-      log.error("contenuto non disponibile", file, error);
+      log.error("content unavailable", file, error);
       this.message(`Can't show the file: ${error.message}`, file);
     }
   }
