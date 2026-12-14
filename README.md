@@ -62,9 +62,21 @@ Agents run on `deepagents` and LangChain, models come from Anthropic and OpenAI,
 
 First, make sure you're on the correct branch and that your code is up to date:
 
+#### **Switch to the main branch**
+
 ```
 git checkout production
+```
+
+#### **Download the latest changes**
+
+```
 git pull
+```
+
+#### **Create your own branch**
+
+```
 git checkout -b your-branch-name
 ```
 
@@ -100,7 +112,7 @@ python -m venv .venv
 After activation, your terminal should look like this:
 
 ```
-(.venv) PS C:\Users\username\deep-agents>
+(.venv) PS C:\Users\username\alighiero>
 ```
 
 > In VS Code, [.vscode/settings.json](.vscode/settings.json) already opens every new terminal with the `.venv` activated and uses it as the Python interpreter.
