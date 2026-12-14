@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Claude Code: configuracao pessoal desta maquina
+.claude/settings.local.json
