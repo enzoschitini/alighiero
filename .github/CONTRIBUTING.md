@@ -2,7 +2,7 @@
 
 Please read the [Code of Conduct](CODE_OF_CONDUCT.md). To report a vulnerability, follow the [Security Policy](SECURITY.md).
 
-[CLAUDE.md](CLAUDE.md) describes the commands and the architecture in more detail. `src/CLAUDE.md` and parts of the READMEs predate the current layout: when they disagree with the code, trust the code.
+[CLAUDE.md](../.claude/CLAUDE.md) describes the commands and the architecture in more detail. `src/CLAUDE.md` and parts of the READMEs predate the current layout: when they disagree with the code, trust the code.
 
 ## Setup
 
@@ -13,7 +13,7 @@ uv sync                  # creates .venv and installs what uv.lock lists
 cp .env.example .env     # CMD: copy .env.example .env
 ```
 
-Fill in `.env`, which git ignores. The default agent needs only `ANTHROPIC_API_KEY`; the [README](README.md#5-set-up-environment-variables) lists the other variables. You don't need any key to run the tests.
+Fill in `.env`, which git ignores. The default agent needs only `ANTHROPIC_API_KEY`; the [README](../README.md#5-set-up-environment-variables) lists the other variables. You don't need any key to run the tests.
 
 ## Tests
 
@@ -105,4 +105,4 @@ What the history shows, as habits rather than enforced rules:
 
 ## License
 
-The project is under the [Apache License 2.0](LICENSE). Section 5 says that a contribution you intentionally submit for inclusion is under the terms of that license, unless you explicitly state otherwise or have a separate agreement with the licensor.
+The project is under the [Apache License 2.0](../LICENSE). Section 5 says that a contribution you intentionally submit for inclusion is under the terms of that license, unless you explicitly state otherwise or have a separate agreement with the licensor.
