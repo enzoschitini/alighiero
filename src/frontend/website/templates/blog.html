@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- Gerado por src/frontend/website/build.py: edite os moldes em src/frontend/website/templates/. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alighiero blog: notes on AI and agents</title>
+<meta name="description" content="Notes on AI, agents and the machinery behind them, from the Alighiero project.">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" href="{{root}}src/frontend/web/chat/icon.svg">
+<link rel="stylesheet" href="{{web}}css/site.css">
+<link rel="stylesheet" href="{{web}}css/generated/app.css">
+</head>
+<body class="on-blog">
+
+{{> icons}}
+{{> header}}
+<main id="main">
+<div class="blog" id="blog" hidden></div>
+</main>
+
+<script src="{{web}}js/generated/blog.js"></script>
+<script src="{{web}}js/dom.js"></script>
+<script src="{{web}}js/i18n.js"></script>
+<script src="{{web}}js/blog-page.js"></script>
+<script src="{{web}}js/glow.js"></script>
+</body>
+</html>

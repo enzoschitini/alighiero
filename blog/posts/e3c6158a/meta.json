@@ -1,0 +1,22 @@
+{
+  "id": "e3c6158a",
+  "category": "models",
+  "image": "ritratto_sommerso_tra_ricci_e_bolle.png",
+  "position": "40% 50%",
+  "date": "2026-12-14",
+  "order": 7,
+  "featured": false,
+  "tags": ["reasoning-models", "effort", "cost", "latency", "chain-of-thought"],
+  "en": {
+    "title": "Reasoning models: what thinking costs, when it helps and how much to ask for",
+    "excerpt": "Thinking tokens are billed even when you never see them. How to decide on an effort level, when more reasoning hurts, and why the visible reasoning is not a full record."
+  },
+  "pt": {
+    "title": "Modelos de raciocínio: quanto custa pensar, quando ajuda e quanto pedir",
+    "excerpt": "Tokens de raciocínio são cobrados mesmo sem aparecer. Como escolher o nível de effort, quando pensar mais atrapalha e por que o raciocínio visível não é um registro completo."
+  },
+  "it": {
+    "title": "Modelli di ragionamento: quanto costa pensare, quando serve e quanto chiederne",
+    "excerpt": "I token di ragionamento si pagano anche se non li vedi. Come scegliere il livello di effort, quando pensare di più peggiora e perché il ragionamento visibile non dice tutto."
+  }
+}

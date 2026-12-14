@@ -1,0 +1,22 @@
+{
+  "id": "41ab9f7d",
+  "category": "models",
+  "image": "collage_classico_di_paesaggi_e_statue_antiche.png",
+  "position": "20% 60%",
+  "date": "2026-12-14",
+  "order": 12,
+  "featured": false,
+  "tags": ["agents", "cost", "prompt-caching", "model-routing"],
+  "en": {
+    "title": "What an AI agent really costs, and how to spend less",
+    "excerpt": "Why agent loops multiply input tokens, and what caching, routing, batching and limits actually save, with a worked example and dated prices."
+  },
+  "pt": {
+    "title": "Quanto um agente de IA realmente custa, e como gastar menos",
+    "excerpt": "Por que o ciclo do agente multiplica os tokens de entrada e quanto se economiza com cache, roteamento, batch e limites, com um exemplo calculado e preços datados."
+  },
+  "it": {
+    "title": "Quanto costa davvero un agente di IA, e come spendere meno",
+    "excerpt": "Perché il ciclo di un agente moltiplica i token di input e quanto fanno risparmiare cache, routing, batch e limiti, con un esempio calcolato e prezzi datati."
+  }
+}

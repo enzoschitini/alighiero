@@ -12,6 +12,8 @@ Chat in the terminal or in the browser, and inspect every run in a local tracing
 
 <br>
 
+### [Visit the website →](https://enzoschitini.github.io/alighiero/)
+
 [![Python](https://img.shields.io/badge/Python-3.14+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![LangChain](https://img.shields.io/badge/LangChain-Deep_Agents-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://docs.langchain.com/oss/python/deepagents/overview)
 [![License](https://img.shields.io/badge/License-Apache_2.0-D22128?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)

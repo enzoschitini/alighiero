@@ -129,11 +129,7 @@ class App {
       onMenu: () => byId("app").classList.add("side-open"),
     });
     this.blog = new BlogView({
-      onNavigate: (route) => this.openBlog(route),
       onNotice: (message) => this.toast.show(message),
-      confirm: (options) => this.dialog.confirm(options),
-      menu: this.menu,
-      loadImages: () => this.api.images(),
       onMenu: () => byId("app").classList.add("side-open"),
     });
     this.settings = new SettingsView({

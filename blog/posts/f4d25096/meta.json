@@ -1,0 +1,22 @@
+{
+  "id": "f4d25096",
+  "category": "retrieval",
+  "image": "volto_con_gigli_e_capelli_dorati.jpeg",
+  "position": "50% 70%",
+  "date": "2026-12-14",
+  "order": 9,
+  "featured": false,
+  "tags": ["agent-memory", "vector-store", "ai-agents", "security", "privacy"],
+  "en": {
+    "title": "Agent memory: plain files or a vector store?",
+    "excerpt": "What agents can remember, how file-based memory works today, where it stops, what vector search adds, the risks of stale or poisoned memory, and a guide to choosing."
+  },
+  "pt": {
+    "title": "Memória de agentes: arquivos simples ou vector store?",
+    "excerpt": "O que um agente pode lembrar, como funciona hoje a memória em arquivos, onde ela para, o que a busca vetorial acrescenta, os riscos de memória velha ou envenenada e um guia de escolha."
+  },
+  "it": {
+    "title": "Memoria degli agenti: semplici file o un vector store?",
+    "excerpt": "Cosa può ricordare un agente, come funziona oggi la memoria su file, dove si ferma, cosa aggiunge la ricerca vettoriale, i rischi di memoria vecchia o avvelenata e una guida alla scelta."
+  }
+}

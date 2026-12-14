@@ -1,0 +1,22 @@
+{
+  "id": "5e9bd1a4",
+  "category": "agents",
+  "image": "occhio_tra_i_fiori_ricamati.png",
+  "position": "50% 62%",
+  "date": "2026-12-14",
+  "order": 8,
+  "featured": false,
+  "tags": ["subagents", "multi-agent", "context-engineering", "agents"],
+  "en": {
+    "title": "Subagents: when splitting the work helps and when it hurts",
+    "excerpt": "Context isolation and parallelism against token cost and coordination failures: what the published evidence says, how to decide, and how to write a delegation brief a subagent can act on."
+  },
+  "pt": {
+    "title": "Subagents: quando dividir o trabalho ajuda e quando atrapalha",
+    "excerpt": "Isolamento de contexto e paralelismo contra custo em tokens e falhas de coordenação: o que dizem as fontes publicadas, como decidir e como escrever um pedido de delegação que o subagent consiga cumprir."
+  },
+  "it": {
+    "title": "Subagent: quando dividere il lavoro aiuta e quando fa danni",
+    "excerpt": "Isolamento del contesto e parallelismo contro costo in token ed errori di coordinamento: cosa dicono le fonti pubblicate, come decidere e come scrivere una delega che il subagent riesca a eseguire."
+  }
+}

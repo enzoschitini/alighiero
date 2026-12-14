@@ -35,7 +35,6 @@ export class ApiClient {
   state() { return this.request("/api/state"); }
   async search(query) { return (await this.request(`/api/search?q=${encodeURIComponent(query)}`)).results ?? []; }
   usage(period) { return this.request(`/api/usage?period=${encodeURIComponent(period)}`); }
-  async images() { return (await this.request("/api/images")).images ?? []; }
   applications() { return this.request("/api/applications"); }
   applicationOptions(id) { return this.applicationCall(`/api/applications/${encodeURIComponent(id)}/options`); }
   runApplication(id, body) { return this.applicationCall(`/api/applications/${encodeURIComponent(id)}/run`, body); }

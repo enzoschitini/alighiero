@@ -1,30 +1,27 @@
 import { logger } from "../js/core/log.js";
 import { byId, el, icon } from "../js/ui/dom.js";
 import { Markdown } from "../js/ui/markdown.js";
-import { CATEGORIES } from "./data.js";
-import { categoryHref, cover, dot, emptyState, kicker, postCard, postHref } from "./cards.js";
-import { Composer } from "./compose.js";
+import { categoryHref, cover, dot, emptyState, postCard, postHref } from "./cards.js";
+import { countLabel, setLanguage, tr } from "./i18n.js";
 import { PostPage } from "./post.js";
-import { BlogStore, categoryOf, formatDate } from "./store.js";
+import { categories, categoryOf, count, featured, formatDate, getPost, loadBlog, loadBody, posts } from "./store.js";
 
 const log = logger("blog");
 
 /**
- * Página do Blog: vitrine (destaque, últimos, tópicos, mais lidos), categoria, post e editor.
- * Só front-end: os posts de exemplo estão em `data.js` e os do usuário no localStorage (`BlogStore`).
- * Rotas (`route` = o que vem depois de `#blog/`): "", "category/<id>", "new", "edit/<id>", "<slug>".
+ * Página do Blog: vitrine (destaque, últimos, tópicos), categoria e post. Só leitura: os artigos vêm de `blog/`.
+ * Rotas (`route` = o que vem depois de `#blog/`): "", "category/<id>", "<id do post>".
  */
 export class BlogView {
-  constructor({ onNavigate, onMenu, onNotice, confirm, menu, loadImages, store = new BlogStore() }) {
-    Object.assign(this, { onNavigate, onMenu, onNotice, confirm, menu, loadImages, store });
+  constructor({ onMenu, onNotice }) {
+    this.onMenu = onMenu;
     this.main = byId("main");
     this.node = byId("blog");
     this.route = null;
     this.query = "";
-    this.markdown = new Markdown();
+    this.turn = 0;
     this.cleanup = null;
-    this.composer = new Composer({ store, loadImages, onNotice, onNavigate });
-    this.page = new PostPage({ store, markdown: this.markdown, onNavigate, onNotice, confirm, menu, menuButton: () => this.menuButton() });
+    this.page = new PostPage({ markdown: new Markdown(), onNotice });
   }
 
   get isOpen() {
@@ -32,20 +29,21 @@ export class BlogView {
   }
 
   open(route = "") {
-    this.cleanup?.();
-    this.cleanup = null;
     const changed = this.route !== route;
     this.route = route;
     this.main.dataset.panel = "blog";
     this.node.hidden = false;
+    if (changed) {
+      this.node.replaceChildren(el("div", { class: "blog-page" }, emptyState(tr("Loading…"), "")));
+      this.node.scrollTop = 0;
+    }
     this.draw();
-    if (changed) this.node.scrollTop = 0;
   }
 
   close() {
     if (!this.isOpen) return;
-    this.cleanup?.();
-    this.cleanup = null;
+    this.turn += 1;
+    this.dispose();
     this.route = null;
     this.query = "";
     if (this.main.dataset.panel === "blog") delete this.main.dataset.panel;
@@ -53,18 +51,38 @@ export class BlogView {
     this.node.replaceChildren();
   }
 
-  draw() {
+  /** Troca o idioma e redesenha o que estiver aberto (o mesmo post, pelo id). */
+  setLanguage(code) {
+    setLanguage(code);
+    if (this.isOpen) this.draw();
+  }
+
+  dispose() {
+    this.cleanup?.();
+    this.cleanup = null;
+  }
+
+  async draw() {
+    const turn = ++this.turn;
+    const [head, rest] = this.route.split("/");
     try {
-      const [head, rest] = this.route.split("/");
+      await loadBlog();
+      const item = head && head !== "category" ? getPost(head) : null;
+      const text = item ? await loadBody(item.id) : "";
+      if (turn !== this.turn) return;   // outra rota ou idioma já pediu o desenho
+      this.dispose();
       let page;
       if (head === "") page = this.home();
       else if (head === "category") page = this.category(rest);
-      else if (head === "new") page = this.composer.page(null);
-      else if (head === "edit") page = this.composer.page(this.store.mine.find((item) => item.id === rest) ?? null);
-      else page = this.post(head);
+      else if (item) page = this.post(getPost(head), text);
+      else page = this.missing(tr("Post not found"), tr("This post does not exist."));
       this.node.replaceChildren(page);
     } catch (error) {
       log.error("página do blog não desenhada", this.route, error);
+      if (turn !== this.turn) return;
+      this.dispose();
+      this.node.replaceChildren(el("div", { class: "blog-page" },
+        emptyState(tr("Could not load the blog"), tr("Check your connection and reload the page."))));
     }
   }
 
@@ -76,8 +94,7 @@ export class BlogView {
   }
 
   topbar(trail) {
-    return el("header", { class: "blog-top" }, this.menuButton(), trail,
-      el("a", { class: "btn btn-primary blog-write", href: "#blog/new" }, icon("pencil", "icon-sm"), el("span", { text: "Write a post" })));
+    return el("header", { class: "blog-top" }, this.menuButton(), trail);
   }
 
   /* ───────────── Vitrine ───────────── */
@@ -85,7 +102,7 @@ export class BlogView {
   home() {
     const results = el("div", { class: "blog-results" });
     const search = el("input", {
-      type: "search", class: "blog-search-input", placeholder: "Search posts", "aria-label": "Search posts", value: this.query,
+      type: "search", class: "blog-search-input", placeholder: tr("Search posts"), "aria-label": tr("Search posts"), value: this.query,
       oninput: (event) => { this.query = event.target.value; fill(); },
     });
     const fill = () => {
@@ -96,7 +113,7 @@ export class BlogView {
     return el("div", { class: "blog-page" },
       this.topbar(el("div", { class: "blog-title" },
         el("p", { class: "blog-eyebrow", text: "Alighiero · Blog" }),
-        el("h1", { text: "Notes on AI, agents and the machinery behind them" }))),
+        el("h1", { text: tr("Notes on AI, agents and the machinery behind them") }))),
       el("div", { class: "blog-toolbar" },
         el("label", { class: "blog-search" }, icon("search", "icon-sm"), search),
         this.topics(null)),
@@ -105,32 +122,28 @@ export class BlogView {
 
   /** Faixa de categorias; `current` é o id da categoria aberta (null = Tudo). */
   topics(current) {
-    const all = this.store.published().length;
-    const link = (href, label, count, color, active) => el("a", {
+    const link = (href, label, total, color, active) => el("a", {
       class: active ? "blog-topic active" : "blog-topic", href, "aria-current": active ? "page" : undefined,
-    }, color ? dot(color) : null, el("span", { text: label }), el("span", { class: "blog-topic-count", text: String(count) }));
-    return el("nav", { class: "blog-topics", "aria-label": "Categories" },
-      link("#blog", "All", all, null, current === null),
-      ...CATEGORIES.map((item) => link(categoryHref(item.id), item.name, this.store.count(item.id), item.color, current === item.id)));
+    }, color ? dot(color) : null, el("span", { text: label }), el("span", { class: "blog-topic-count", text: String(total) }));
+    return el("nav", { class: "blog-topics", "aria-label": tr("Categories") },
+      link("#blog", tr("All"), posts().length, null, current === null),
+      ...categories().map((item) => link(categoryHref(item.id), item.name, count(item.id), item.color, current === item.id)));
   }
 
   found(needle) {
-    const hits = this.store.published().filter((item) =>
+    const hits = posts().filter((item) =>
       `${item.title} ${item.excerpt} ${item.tags.join(" ")} ${categoryOf(item.category).name}`.toLowerCase().includes(needle));
-    if (!hits.length) return [emptyState("No posts found", "Try another word, or pick a category.")];
+    if (!hits.length) return [emptyState(tr("No posts found"), tr("Try another word, or pick a category."))];
     return [el("div", { class: "blog-grid" }, ...hits.map((item) => postCard(item)))];
   }
 
   sections() {
-    const featured = this.store.featured();
-    const rest = this.store.published().filter((item) => item.id !== featured?.id);
-    const drafts = this.store.drafts();
+    const top = featured();
+    const rest = posts().filter((item) => item.id !== top?.id);
     return [
-      featured ? this.hero(featured) : null,
-      drafts.length ? this.block("Your drafts", el("div", { class: "blog-grid" }, ...drafts.map((item) => postCard(item)))) : null,
-      this.block("Latest", this.latest(rest.slice(0, 8))),
-      this.block("Browse by topic", el("div", { class: "blog-tiles" }, ...CATEGORIES.map((item) => this.tile(item)))),
-      this.block("Most read", this.mostRead()),
+      top ? this.hero(top) : null,
+      this.block(tr("Latest"), this.grid(rest.slice(0, 8))),
+      this.block(tr("Browse by topic"), el("div", { class: "blog-tiles" }, ...categories().map((item) => this.tile(item)))),
     ].filter(Boolean);
   }
 
@@ -144,16 +157,15 @@ export class BlogView {
     return el("a", { class: "blog-hero", href: postHref(item) },
       cover(item.image, item.position, category.color, "blog-hero-cover"),
       el("div", { class: "blog-hero-body" },
-        el("p", { class: "blog-hero-tag" }, dot(category.color), el("span", { text: `Featured · ${category.name}` })),
+        el("p", { class: "blog-hero-tag" }, dot(category.color), el("span", { text: `${tr("Featured")} · ${category.name}` })),
         el("h2", { class: "blog-hero-title", text: item.title }),
         el("p", { class: "blog-hero-excerpt", text: item.excerpt }),
-        el("p", { class: "blog-hero-meta" }, el("span", { text: `${formatDate(item.date)} · ${item.minutes} min read` }),
-          el("span", { class: "blog-hero-cta" }, "Read the post", icon("arrow", "icon-sm")))));
+        el("p", { class: "blog-hero-meta" }, el("span", { text: `${formatDate(item.date)} · ${item.minutes} ${tr("min read")}` }),
+          el("span", { class: "blog-hero-cta" }, tr("Read the post"), icon("arrow", "icon-sm")))));
   }
 
   /** Grade de 6 colunas: os dois primeiros ocupam metade, os demais um terço. */
-  latest(list) {
-    if (!list.length) return emptyState("Nothing here yet", "Published posts show up here.");
+  grid(list) {
     return el("div", { class: "blog-grid blog-grid-latest" },
       ...list.map((item, index) => postCard(item, { large: index < 2 })));
   }
@@ -164,54 +176,43 @@ export class BlogView {
       el("div", { class: "blog-tile-body" },
         el("h3", { text: category.name }),
         el("p", { text: category.blurb }),
-        el("span", { class: "blog-tile-count", text: `${this.store.count(category.id)} posts` })));
+        el("span", { class: "blog-tile-count", text: countLabel(count(category.id)) })));
     node.style.setProperty("--tint", category.color);
     return node;
-  }
-
-  mostRead() {
-    const top = [...this.store.published()].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 5);
-    return el("ol", { class: "blog-ranking" }, ...top.map((item, index) =>
-      el("li", {}, el("a", { href: postHref(item) },
-        el("span", { class: "blog-rank", text: String(index + 1).padStart(2, "0") }),
-        el("span", { class: "blog-rank-body" }, el("span", { class: "blog-rank-title", text: item.title }), kicker(item, { date: true }))))));
   }
 
   /* ───────────── Categoria ───────────── */
 
   category(id) {
-    const category = CATEGORIES.find((item) => item.id === id);
-    if (!category) return this.missing("Category not found", "This category does not exist.");
-    const posts = this.store.published().filter((item) => item.category === id);
+    const category = categories().find((item) => item.id === id);
+    if (!category) return this.missing(tr("Category not found"), tr("This category does not exist."));
+    const list = posts().filter((item) => item.category === id);
     const banner = el("header", { class: "blog-banner" },
       cover(category.image, category.position, category.color, "blog-banner-cover"),
       el("div", { class: "blog-banner-body" },
-        el("p", { class: "blog-eyebrow", text: "Topic" }),
+        el("p", { class: "blog-eyebrow", text: tr("Topic") }),
         el("h1", { text: category.name }),
         el("p", { class: "blog-banner-blurb", text: category.blurb }),
-        el("p", { class: "blog-banner-count", text: `${posts.length} ${posts.length === 1 ? "post" : "posts"}` })));
+        el("p", { class: "blog-banner-count", text: countLabel(list.length) })));
     return el("div", { class: "blog-page" },
-      this.topbar(this.back("Blog", "#blog")),
+      this.topbar(this.back()),
       banner,
       el("div", { class: "blog-toolbar" }, this.topics(id)),
-      posts.length ? el("div", { class: "blog-grid blog-grid-latest" }, ...posts.map((item, index) => postCard(item, { large: index < 2 })))
-        : emptyState("No posts in this topic yet", "Write the first one."));
+      list.length ? this.grid(list) : emptyState(tr("No posts in this topic yet"), tr("New ones show up here.")));
   }
 
-  back(label, href) {
-    return el("a", { class: "blog-back", href }, icon("chevron", "icon-sm blog-back-icon"), el("span", { text: label }));
+  back() {
+    return el("a", { class: "blog-back", href: "#blog" }, icon("chevron", "icon-sm blog-back-icon"), el("span", { text: "Blog" }));
   }
 
   missing(title, text) {
-    return el("div", { class: "blog-page" }, this.topbar(this.back("Blog", "#blog")), emptyState(title, text));
+    return el("div", { class: "blog-page" }, this.topbar(this.back()), emptyState(title, text));
   }
 
   /* ───────────── Post ───────────── */
 
-  post(key) {
-    const item = this.store.get(key);
-    if (!item || (item.status === "draft" && item.seed)) return this.missing("Post not found", "This post does not exist or was deleted.");
-    const { page, dispose } = this.page.render(item, this.topbar(this.back("Blog", "#blog")), this.node);
+  post(item, text) {
+    const { page, dispose } = this.page.render(item, text, this.topbar(this.back()), this.node);
     this.cleanup = dispose;
     return page;
   }
