@@ -9,7 +9,7 @@
   GET  /api/agents/<id>    one agent in detail: summary + system_prompt, tools, skills, subagents, limits (read-only)
   POST /api/agent          {"id": "..."} switches the agent: opens a new, empty chat with it (each agent keeps its own
                            chats); 409 while a reply is running. POST /api/chat may carry "agent_id": a mismatch is a 409
-  POST /api/model          {"model": "provider:modello"} cambia il modello (come /modello nella CLI)
+  POST /api/model          {"model": "provider:modello"} cambia il modello (come /model nella CLI)
   GET  /api/usage?period=7d|30d|all   resumo de uso (do rastreamento)
   GET  /api/images         nomes dos arquivos da pasta `image/` (servidos em /image/<nome>; capas do blog)
   GET  /api/export         baixa todas as conversas em JSON
