@@ -1,0 +1,22 @@
+{
+  "id": "1b7a84ef",
+  "category": "retrieval",
+  "image": "ritratto_sommerso_tra_ricci_e_bolle.png",
+  "position": "50% 52%",
+  "date": "2026-12-14",
+  "order": 4,
+  "featured": false,
+  "tags": ["rag", "retrieval", "chunking", "reranking", "evaluation"],
+  "en": {
+    "title": "RAG: what really moves the quality",
+    "excerpt": "Extraction, chunking, hybrid search, reranking, contextual retrieval: what each one fixes, how to measure retrieval on its own, and the order in which to debug a wrong answer."
+  },
+  "pt": {
+    "title": "RAG: o que realmente muda a qualidade",
+    "excerpt": "Extração, chunking, busca híbrida, reranking, contextual retrieval: o que cada um resolve, como medir a recuperação sozinha e em que ordem depurar uma resposta errada."
+  },
+  "it": {
+    "title": "RAG: che cosa sposta davvero la qualità",
+    "excerpt": "Estrazione, chunking, ricerca ibrida, reranking, contextual retrieval: che cosa risolve ciascuno, come misurare il recupero da solo e in che ordine fare il debug di una risposta sbagliata."
+  }
+}

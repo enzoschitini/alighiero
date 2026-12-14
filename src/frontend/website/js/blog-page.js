@@ -4,29 +4,15 @@ function notice(text) {
   document.body.append(toast);
   setTimeout(() => toast.remove(), 2600);
 }
-const menu = {
-  open(anchor, items) {
-    const box = el("div", { className: "post-menu" }, ...items.filter((item) => !item.separator).map((item) =>
-      el("button", { type: "button", textContent: item.label, onclick: () => { box.remove(); item.onSelect(); } })));
-    anchor.parentElement.append(box);
-    setTimeout(() => document.addEventListener("click", () => box.remove(), { once: true }));
-  },
-};
-const blog = new (M["blog/view.js"].BlogView)({
-  onNavigate: (route) => { location.hash = route ? `blog/${route}` : "blog"; },
-  onMenu: () => {},
-  onNotice: notice,
-  confirm: async ({ title, text }) => window.confirm(`${title}\n\n${text}`),
-  menu,
-  loadImages: async () => Object.keys(COVERS),
-});
+const blog = new (M["blog/view.js"].BlogView)({ onMenu: () => {}, onNotice: notice });
 
-/* Rotas: #blog, #blog/category/<id>, #blog/new, #blog/edit/<id> e #blog/<slug> (as mesmas do app). */
+/* Rotas: #blog, #blog/category/<id> e #blog/<id do post> (as mesmas do app). */
 function route() {
   const match = location.hash.match(/^#blog(?:\/([\w\/-]+))?$/);
   blog.open(match?.[1] ?? "");
 }
 window.addEventListener("hashchange", route);
 
-translatePage(() => {});
+// o seletor de idioma troca a página e os artigos
+translatePage(() => blog.setLanguage(lang));
 route();

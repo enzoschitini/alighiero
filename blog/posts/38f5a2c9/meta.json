@@ -1,0 +1,22 @@
+{
+  "id": "38f5a2c9",
+  "category": "reflections",
+  "image": "dante_e_virgilio_nella_nebbia.png",
+  "position": "50% 70%",
+  "date": "2026-12-14",
+  "order": 10,
+  "featured": false,
+  "tags": ["ai", "work", "productivity", "labor-market", "careers"],
+  "en": {
+    "title": "AI and work: what the data shows so far, and what you can do now",
+    "excerpt": "Experiments, payroll records and exposure studies, with dates and contrary results: what AI is doing to work as of December 2026, what nobody knows yet, and practical steps for you."
+  },
+  "pt": {
+    "title": "IA e trabalho: o que os dados mostram até agora e o que dá para fazer",
+    "excerpt": "Experimentos, folhas de pagamento e estudos de exposição, com datas e resultados contrários: o que a IA faz com o trabalho em dezembro de 2026, o que ninguém sabe e passos práticos."
+  },
+  "it": {
+    "title": "IA e lavoro: cosa dicono i dati finora e cosa si può fare adesso",
+    "excerpt": "Esperimenti, buste paga e studi sull'esposizione, con date e risultati contrari: cosa sta facendo l'IA al lavoro a dicembre 2026, cosa non si sa ancora e i passi concreti."
+  }
+}

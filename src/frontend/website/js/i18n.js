@@ -1,5 +1,5 @@
 // Tradução da página. A chave é o texto em inglês do template; o valor é [italiano, português].
-// Texto sem entrada fica em inglês. O blog é o do app e continua em inglês, como lá.
+// Texto sem entrada fica em inglês. Os artigos e os textos do blog vêm traduzidos de `blog/` e do blog do app.
 const TEXTS = {
   // navegação
   "Alighiero blog: notes on AI and agents": ["Il blog di Alighiero: appunti su IA e agenti", "Blog do Alighiero: notas sobre IA e agentes"],

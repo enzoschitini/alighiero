@@ -1,0 +1,22 @@
+{
+  "id": "7c1e4a9b",
+  "category": "mcp",
+  "image": "collage_classico_di_paesaggi_e_statue_antiche.png",
+  "position": "50% 38%",
+  "date": "2026-12-14",
+  "order": 1,
+  "featured": true,
+  "tags": ["mcp", "tool-use", "ai-agents", "protocols"],
+  "en": {
+    "title": "MCP explained: what it solves, how it works and when to skip it",
+    "excerpt": "Hosts, clients, servers, tools and transports, what changed in the 2026-07-28 specification, and how to decide between MCP and plain function calling."
+  },
+  "pt": {
+    "title": "MCP explicado: o que resolve, como funciona e quando dispensar",
+    "excerpt": "Hosts, clients, servers, ferramentas e transportes, o que mudou na especificação 2026-07-28 e como escolher entre MCP e function calling puro."
+  },
+  "it": {
+    "title": "MCP spiegato: che cosa risolve, come funziona e quando farne a meno",
+    "excerpt": "Host, client, server, strumenti e trasporti, cosa cambia con la specifica 2026-07-28 e come scegliere tra MCP e il semplice function calling."
+  }
+}

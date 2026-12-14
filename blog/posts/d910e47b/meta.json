@@ -1,0 +1,22 @@
+{
+  "id": "d910e47b",
+  "category": "reflections",
+  "image": "la_morte_di_socrate.jpeg",
+  "position": "50% 40%",
+  "date": "2026-12-14",
+  "order": 5,
+  "featured": false,
+  "tags": ["cognitive-offloading", "critical-thinking", "learning", "ai-assistants", "research"],
+  "en": {
+    "title": "Using AI without unlearning how to think",
+    "excerpt": "What the research really says about cognitive offloading, critical thinking and learning with AI assistants, where each study falls short, and habits that keep you capable."
+  },
+  "pt": {
+    "title": "Usar IA sem desaprender a pensar",
+    "excerpt": "O que as pesquisas dizem de fato sobre cognitive offloading, pensamento crítico e aprendizagem com assistentes de IA, onde cada estudo falha e que hábitos mantêm você capaz."
+  },
+  "it": {
+    "title": "Usare l'IA senza disimparare a pensare",
+    "excerpt": "Che cosa dice davvero la ricerca su cognitive offloading, pensiero critico e apprendimento con gli assistenti di IA, i limiti degli studi e le abitudini per restare capaci."
+  }
+}

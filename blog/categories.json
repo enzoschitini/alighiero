@@ -1,0 +1,62 @@
+[
+  {
+    "id": "mcp",
+    "color": "#d97757",
+    "image": "collage_classico_di_paesaggi_e_statue_antiche.png",
+    "position": "50% 40%",
+    "name": {"en": "MCP", "pt": "MCP", "it": "MCP"},
+    "blurb": {
+      "en": "The Model Context Protocol: servers, tools, resources and the plumbing that lets a model reach your world.",
+      "pt": "Model Context Protocol: servidores, ferramentas, recursos e o encanamento que leva o modelo até o seu mundo.",
+      "it": "Il Model Context Protocol: server, strumenti, risorse e i collegamenti che portano il modello nel tuo mondo."
+    }
+  },
+  {
+    "id": "models",
+    "color": "#6a9bcc",
+    "image": "volto_con_gigli_e_capelli_dorati.jpeg",
+    "position": "50% 30%",
+    "name": {"en": "Models", "pt": "Modelos", "it": "Modelli"},
+    "blurb": {
+      "en": "Claude, GPT, Gemini and the open ones: what each is good at, what it costs and how to pick.",
+      "pt": "Claude, GPT, Gemini e os abertos: no que cada um é bom, quanto custa e como escolher.",
+      "it": "Claude, GPT, Gemini e quelli aperti: in cosa è bravo ciascuno, quanto costa e come scegliere."
+    }
+  },
+  {
+    "id": "agents",
+    "color": "#7c8f6a",
+    "image": "dante_e_virgilio_nella_nebbia.png",
+    "position": "50% 50%",
+    "name": {"en": "Agents", "pt": "Agentes", "it": "Agenti"},
+    "blurb": {
+      "en": "Planning, delegation, subagents and the harness that keeps an agent making sound decisions.",
+      "pt": "Planejamento, delegação, subagentes e o harness que mantém o agente decidindo bem.",
+      "it": "Pianificazione, delega, subagenti e l'harness che aiuta l'agente a decidere bene."
+    }
+  },
+  {
+    "id": "retrieval",
+    "color": "#a3689b",
+    "image": "ritratto_sommerso_tra_ricci_e_bolle.png",
+    "position": "50% 45%",
+    "name": {"en": "Retrieval & memory", "pt": "RAG e memória", "it": "RAG e memoria"},
+    "blurb": {
+      "en": "RAG, embeddings, vector stores and every way an agent can remember something.",
+      "pt": "RAG, embeddings, vector stores e todas as formas de um agente lembrar de algo.",
+      "it": "RAG, embedding, vector store e tutti i modi in cui un agente può ricordare."
+    }
+  },
+  {
+    "id": "reflections",
+    "color": "#c9a14a",
+    "image": "la_morte_di_socrate.jpeg",
+    "position": "50% 35%",
+    "name": {"en": "Reflections", "pt": "Reflexões", "it": "Riflessioni"},
+    "blurb": {
+      "en": "Slower essays on what these systems change, and what they leave exactly where it was.",
+      "pt": "Ensaios com mais calma sobre o que esses sistemas mudam e o que continua exatamente onde estava.",
+      "it": "Saggi più lenti su ciò che questi sistemi cambiano e su ciò che resta esattamente dov'era."
+    }
+  }
+]

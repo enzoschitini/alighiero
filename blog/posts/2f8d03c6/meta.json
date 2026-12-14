@@ -1,0 +1,22 @@
+{
+  "id": "2f8d03c6",
+  "category": "mcp",
+  "image": "occhio_tra_i_fiori_ricamati.png",
+  "position": "50% 30%",
+  "date": "2026-12-14",
+  "order": 6,
+  "featured": false,
+  "tags": ["mcp", "python", "tool-design", "testing"],
+  "en": {
+    "title": "Build your first MCP server in Python, from empty folder to tested tool",
+    "excerpt": "A step-by-step MCP server with the official Python SDK: two tools, descriptions a model can act on, automated tests, the MCP Inspector, a real host and the mistakes that break it."
+  },
+  "pt": {
+    "title": "Seu primeiro servidor MCP em Python: da pasta vazia à ferramenta testada",
+    "excerpt": "Um servidor MCP passo a passo com o SDK oficial de Python: duas ferramentas, descrições que o modelo entende, testes, MCP Inspector, um host de verdade e os erros que quebram tudo."
+  },
+  "it": {
+    "title": "Il tuo primo server MCP in Python: dalla cartella vuota al tool collaudato",
+    "excerpt": "Un server MCP passo dopo passo con l'SDK ufficiale per Python: due tool, descrizioni che un modello capisce, test, MCP Inspector, un host vero e gli errori che rompono tutto."
+  }
+}

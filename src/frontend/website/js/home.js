@@ -120,16 +120,16 @@ markSlab();
 
 
 /* ───────── Faixa "From the blog" da página ───────── */
-const { SEED_POSTS } = M["blog/data.js"];
-const { categoryOf } = M["blog/store.js"];
-const latest = [...SEED_POSTS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+const blogStore = M["blog/store.js"];
+const { setLanguage } = M["blog/i18n.js"];
 function drawLatest() {
-  const date = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(LOCALES[lang], { day: "numeric", month: "short", year: "numeric" });
-  $("#latest").replaceChildren(...latest.map((post) => el("a", { className: "post-card", href: `${BLOG_PAGE}#blog/${post.slug}` },
+  setLanguage(lang);
+  $("#latest").replaceChildren(...blogStore.posts().slice(0, 4).map((post) => el("a", { className: "post-card", href: `${BLOG_PAGE}#blog/${post.id}` },
     el("img", { src: COVERS[post.image], alt: "", loading: "lazy" }),
-    el("span", { className: "meta", textContent: `${categoryOf(post.category).name}, ${date(post.date)}, ${post.minutes} ${t("min read")}` }),
-    el("h3", { lang: "en", textContent: post.title }))));
+    el("span", { className: "meta", textContent: `${blogStore.categoryOf(post.category).name}, ${blogStore.formatDate(post.date)}, ${post.minutes} ${t("min read")}` }),
+    el("h3", { textContent: post.title }))));
 }
+blogStore.loadBlog().then(drawLatest).catch(() => { $(".notes").hidden = true; });
 
 /* ───────── Idioma ───────── */
 translatePage(() => {

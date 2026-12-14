@@ -8,9 +8,6 @@ body.on-blog .foot{display:none}
 :where(#blog) button{background:none;border:0;padding:0;text-align:inherit}
 :where(#blog) button,:where(#blog) input,:where(#blog) textarea{font:inherit;color:inherit}
 :where(#blog) .btn{display:inline-grid;place-items:center;min-height:0;white-space:nowrap;text-align:center;font-size:14px}
-.post-menu{position:absolute;margin-top:110px;z-index:30;display:flex;flex-direction:column;padding:5px;min-width:130px;background:var(--overlay);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px var(--shadow)}
-.post-menu button{padding:7px 10px;border-radius:7px}
-.post-menu button:hover{background:var(--hover)}
 .toast{position:fixed;left:50%;top:72px;translate:-50% 0;z-index:60;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:10px;background:#2a2a2a;border:1px solid #ffffff29;font-size:.86rem}
 /* sem a barra lateral do app, o botão que a abre não aparece */
 #blog .only-narrow{display:none}

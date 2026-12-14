@@ -1,0 +1,22 @@
+{
+  "id": "b5a92e14",
+  "category": "mcp",
+  "image": "la_morte_di_socrate.jpeg",
+  "position": "50% 55%",
+  "date": "2026-12-14",
+  "order": 11,
+  "featured": false,
+  "tags": ["mcp", "security", "prompt-injection", "ai-agents"],
+  "en": {
+    "title": "MCP security: what to check before you connect a server",
+    "excerpt": "Prompt injection, poisoned tool descriptions, broad permissions and leaked tokens: how MCP setups go wrong, what the official guidance asks for, and a checklist to run before adding a server."
+  },
+  "pt": {
+    "title": "Segurança em MCP: o que checar antes de conectar um servidor",
+    "excerpt": "Prompt injection, descrições de tools envenenadas, permissões amplas e tokens vazados: onde o MCP costuma dar errado, o que a orientação oficial pede e um checklist antes de adicionar um servidor."
+  },
+  "it": {
+    "title": "Sicurezza MCP: cosa controllare prima di collegare un server",
+    "excerpt": "Prompt injection, descrizioni dei tool avvelenate, permessi troppo ampi e token esposti: come si rompe una configurazione MCP, cosa chiede la documentazione ufficiale e una checklist prima di aggiungere un server."
+  }
+}

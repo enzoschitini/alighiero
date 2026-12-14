@@ -25,10 +25,12 @@ PAGES = {
 
 # Trechos do app que dependem do servidor dele, trocados pelo equivalente num site estático.
 BLOG_PATCHES = {
-    "blog/store.js": ('export const imageUrl = (name) => `/image/${encodeURIComponent(name)}`;',
-                      'export const imageUrl = (name) => COVERS[name] ?? "";'),
-    "blog/post.js": ('`${location.origin}${location.pathname}${postHref(item)}`',
-                     '`${location.href.split("#")[0]}${postHref(item)}`'),
+    "blog/store.js": [
+        ('export const imageUrl = (name) => `/image/${encodeURIComponent(name)}`;',
+         'export const imageUrl = (name) => COVERS[name] ?? "";'),
+        ('export const contentUrl = (path) => `/content/${path}`;',
+         'export const contentUrl = (path) => new URL(path, BLOG_BASE).href;'),
+    ],
 }
 IMPORT = re.compile(r'^import\s+(\{[^}]*\}|\w+)\s+from\s+"([^"]+)";[ \t]*$', re.M)
 EXPORT_LIST = re.compile(r"export\s*\{([^}]*)\};?")
@@ -76,8 +78,7 @@ def bundle(entry: str) -> str:
         if name in done:
             return
         code = read(CHAT / name)
-        if name in BLOG_PATCHES:
-            old, new = BLOG_PATCHES[name]
+        for old, new in BLOG_PATCHES.get(name, []):
             assert old in code, f"o trecho trocado mudou em {name}"
             code = code.replace(old, new)
 
@@ -106,8 +107,9 @@ def bundle(entry: str) -> str:
 
 
 def blog_script() -> str:
-    """O blog do app num script comum, com as capas apontando para os arquivos do site."""
-    names = sorted(set(re.findall(r'"([\w]+\.(?:png|jpe?g))"', read(CHAT / "blog" / "data.js") + read(CHAT / "blog" / "compose.js"))))
+    """O blog do app num script comum, lendo os artigos de `blog/` e com as capas apontando para os arquivos do site."""
+    names = sorted(path.name for path in (ROOT / "image").iterdir()
+                   if path.suffix in (".png", ".jpg", ".jpeg") and path.stem != "profile")
     covers = {}
     for name in names:
         light = WEB / "assets" / "img" / "covers" / f"{Path(name).stem}.webp"
@@ -115,6 +117,7 @@ def blog_script() -> str:
         covers[name] = f"../../assets/img/covers/{light.name}" if light.exists() else f"../../../../../image/{name}"
     return "\n".join([
         "/* Gerado por build.py a partir de src/frontend/web/chat/blog/. Não editar. */",
+        "const BLOG_BASE = new URL(\"../../../../../blog/\", document.currentScript.src);",
         "const COVERS = (() => {",
         "  const here = document.currentScript.src;",
         f"  return Object.fromEntries(Object.entries({json.dumps(covers)}).map(([name, path]) => [name, new URL(path, here).href]));",

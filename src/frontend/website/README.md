@@ -9,6 +9,7 @@ Publicado pelo GitHub Pages a partir da raiz do repositório: https://enzoschiti
 | Moldes das páginas | `templates/` (cabeçalho, rodapé e ícones em `templates/partials/`) |
 | Estilos e scripts | `css/` e `js/` |
 | Imagens | `assets/img/` |
+| Artigos do blog (en, pt, it) | pasta `blog/` na raiz, a mesma que a plataforma lê (ver `blog/README.md`) |
 
 ## Montar
 
@@ -18,7 +19,8 @@ uv run python src/frontend/website/build.py
 
 - O texto das páginas se edita em `templates/`, nunca no HTML gerado. Depois, rode o comando acima.
 - `css/` e `js/` (fora de `generated/`) são editados direto, sem montar de novo. A exceção é `css/blog-reset.css`, que entra no `generated/app.css`.
-- `generated/` é uma cópia do blog do chat (`src/frontend/web/chat/`). Mudou o blog lá, rode o comando.
+- `generated/` é uma cópia do blog do chat (`src/frontend/web/chat/`). Mudou o código do blog lá, rode o comando. Artigo novo não precisa: as páginas buscam `blog/` ao abrir.
+- Para ver o site localmente, sirva a raiz do repo (`python -m http.server`): aberto como arquivo, o navegador não deixa buscar os artigos.
 - Tradução (italiano e português): cada texto em inglês novo precisa de uma entrada em `js/i18n.js`.
 
 ## Página nova (por exemplo, de uma aplicação)

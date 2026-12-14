@@ -1,4 +1,5 @@
 /* Gerado por build.py a partir de src/frontend/web/chat/blog/. Não editar. */
+const BLOG_BASE = new URL("../../../../../blog/", document.currentScript.src);
 const COVERS = (() => {
   const here = document.currentScript.src;
   return Object.fromEntries(Object.entries({"collage_classico_di_paesaggi_e_statue_antiche.png": "../../assets/img/covers/collage_classico_di_paesaggi_e_statue_antiche.webp", "dante_e_virgilio_nella_nebbia.png": "../../assets/img/covers/dante_e_virgilio_nella_nebbia.webp", "la_morte_di_socrate.jpeg": "../../assets/img/covers/la_morte_di_socrate.webp", "occhio_tra_i_fiori_ricamati.png": "../../assets/img/covers/occhio_tra_i_fiori_ricamati.webp", "ritratto_sommerso_tra_ricci_e_bolle.png": "../../assets/img/covers/ritratto_sommerso_tra_ricci_e_bolle.webp", "volto_con_gigli_e_capelli_dorati.jpeg": "../../assets/img/covers/volto_con_gigli_e_capelli_dorati.webp"}).map(([name, path]) => [name, new URL(path, here).href]));
@@ -2703,318 +2704,128 @@ class Markdown {
 
 return {"Markdown": Markdown};
 })();
-M["blog/data.js"] = (() => {
-/** Categorias e posts de exemplo do blog (conteúdo de mentira, só para exercitar o layout). Imagens: pasta `image/` da raiz. */
+M["blog/i18n.js"] = (() => {
+/**
+ * Idioma do blog. A plataforma fica em inglês; o site troca com `setLanguage`, conforme o seletor dele.
+ * A chave de `TEXTS` é o texto em inglês; o valor é [português, italiano].
+ */
 
-const CATEGORIES = [
-  {
-    id: "mcp", name: "MCP", color: "#d97757", image: "collage_classico_di_paesaggi_e_statue_antiche.png", position: "50% 40%",
-    blurb: "The Model Context Protocol: servers, tools, resources and the plumbing that lets a model reach your world.",
-  },
-  {
-    id: "models", name: "Models", color: "#6a9bcc", image: "volto_con_gigli_e_capelli_dorati.jpeg", position: "50% 30%",
-    blurb: "Claude, GPT, Gemini and the open ones: what each is good at, what it costs and how to pick.",
-  },
-  {
-    id: "agents", name: "Agents", color: "#7c8f6a", image: "dante_e_virgilio_nella_nebbia.png", position: "50% 50%",
-    blurb: "Planning, delegation, subagents and the harness that keeps an agent making sound decisions.",
-  },
-  {
-    id: "retrieval", name: "Retrieval & memory", color: "#a3689b", image: "ritratto_sommerso_tra_ricci_e_bolle.png", position: "50% 45%",
-    blurb: "RAG, embeddings, vector stores and every way an agent can remember something.",
-  },
-  {
-    id: "reflections", name: "Reflections", color: "#c9a14a", image: "la_morte_di_socrate.jpeg", position: "50% 35%",
-    blurb: "Slower essays on what these systems change, and what they leave exactly where it was.",
-  },
-];
+const TEXTS = {
+  "Notes on AI, agents and the machinery behind them": ["Notas sobre IA, agentes e o que há por trás deles", "Appunti su IA, agenti e ciò che c'è dietro"],
+  "Search posts": ["Buscar artigos", "Cerca articoli"],
+  "All": ["Todos", "Tutti"],
+  "Categories": ["Categorias", "Categorie"],
+  "Topic": ["Tema", "Tema"],
+  "post": ["artigo", "articolo"],
+  "posts": ["artigos", "articoli"],
+  "min read": ["min de leitura", "min di lettura"],
+  "Featured": ["Destaque", "In evidenza"],
+  "Read": ["Ler", "Leggi"],
+  "Read the post": ["Ler o artigo", "Leggi l'articolo"],
+  "Latest": ["Mais recentes", "Ultimi"],
+  "Browse by topic": ["Explore por tema", "Esplora per tema"],
+  "Keep reading": ["Continue lendo", "Continua a leggere"],
+  "Newer": ["Mais novo", "Più recente"],
+  "Older": ["Mais antigo", "Meno recente"],
+  "More posts": ["Mais artigos", "Altri articoli"],
+  "Copy link": ["Copiar link", "Copia link"],
+  "Link copied.": ["Link copiado.", "Link copiato."],
+  "Could not copy the link.": ["Não deu para copiar o link.", "Impossibile copiare il link."],
+  "Loading…": ["Carregando…", "Caricamento…"],
+  "No posts found": ["Nenhum artigo encontrado", "Nessun articolo trovato"],
+  "Try another word, or pick a category.": ["Tente outra palavra ou escolha uma categoria.", "Prova un'altra parola o scegli una categoria."],
+  "No posts in this topic yet": ["Ainda não há artigos neste tema", "Ancora nessun articolo su questo tema"],
+  "New ones show up here.": ["Os novos aparecem aqui.", "I nuovi compariranno qui."],
+  "Category not found": ["Categoria não encontrada", "Categoria non trovata"],
+  "This category does not exist.": ["Essa categoria não existe.", "Questa categoria non esiste."],
+  "Post not found": ["Artigo não encontrado", "Articolo non trovato"],
+  "This post does not exist.": ["Esse artigo não existe.", "Questo articolo non esiste."],
+  "Could not load the blog": ["Não foi possível carregar o blog", "Impossibile caricare il blog"],
+  "Check your connection and reload the page.": ["Confira a conexão e recarregue a página.", "Controlla la connessione e ricarica la pagina."],
+};
 
-const AUTHOR = { name: "Alighiero", role: "Notes on AI, agents and the machinery behind them" };
+const LOCALES = { en: "en-GB", pt: "pt-BR", it: "it-IT" };
 
-const SAMPLE_BODY = `
-Large language models are very good at one thing: continuing text. Everything else, from searching the web to editing a file, has to be **handed to them** from the outside. The Model Context Protocol (MCP) is the standard way of doing that handover.
+let current = "en";
 
-## The problem it solves
+const language = () => current;
+const setLanguage = (code) => { current = code in LOCALES ? code : "en"; };
+const locale = () => LOCALES[current];
+const tr = (text) => (current === "en" ? text : TEXTS[text]?.[current === "pt" ? 0 : 1] ?? text);
+const countLabel = (count) => `${count} ${tr(count === 1 ? "post" : "posts")}`;
 
-Before MCP, every application wired its tools to every model by hand. Ten tools and three models meant thirty integrations, each with its own schema, its own errors and its own quirks.
-
-> A protocol is a promise that two programs who never met can still understand each other.
-
-With MCP the tool is written once, as a *server*, and any *client* that speaks the protocol can use it.
-
-## The three things a server exposes
-
-| Primitive | What it is | Who decides to use it |
-| --- | --- | --- |
-| **Tools** | Functions the model can call | The model |
-| **Resources** | Data the client can read | The application |
-| **Prompts** | Reusable templates | The user |
-
-## A server in a few lines
-
-\`\`\`python
-from mcp.server.fastmcp import FastMCP
-
-mcp = FastMCP("notes")
-
-@mcp.tool()
-def add_note(title: str, text: str) -> str:
-    """Save a note and return its id."""
-    return save(title, text)
-
-if __name__ == "__main__":
-    mcp.run()
-\`\`\`
-
-## What to keep in mind
-
-- Describe each tool for a *model*, not for a human: the description is the prompt.
-- Return small, structured answers. Long outputs eat the context window.
-- Treat every tool call as untrusted input and every result as untrusted output.
-
-### Where this goes next
-
-The next posts in this series build a real server, test it against an agent and look at what happens when two servers disagree.
-`;
-
-const draftBody = (title) => `
-This is a placeholder article for **${title}**. The layout is real; the text is not.
-
-## Why it matters
-
-A few paragraphs would go here, with the reasoning, an example and the trade-offs. For now this block only exercises the typography of the reading page.
-
-- A point worth making
-- Another one, with \`inline code\`
-- And a last one
-
-> The full text is coming soon.
-`;
-
-const post = (id, fields) => ({ id, slug: id, author: AUTHOR.name, status: "published", seed: true, ...fields });
-
-const SEED_POSTS = [
-  post("mcp-explained", {
-    title: "MCP, explained: one protocol between models and your tools",
-    excerpt: "Why the Model Context Protocol exists, what a server exposes and how a single integration can serve every client.",
-    category: "mcp", image: "collage_classico_di_paesaggi_e_statue_antiche.png", position: "50% 38%", date: "2026-12-03", minutes: 8,
-    tags: ["mcp", "tools", "protocol"], featured: true, views: 1840, body: SAMPLE_BODY,
-  }),
-  post("mcp-server-in-40-lines", {
-    title: "Your first MCP server in forty lines",
-    excerpt: "From an empty folder to a server an agent can call: tools, descriptions that models actually understand, and a test loop.",
-    category: "mcp", image: "occhio_tra_i_fiori_ricamati.png", position: "50% 30%", date: "2026-11-28", minutes: 6,
-    tags: ["mcp", "python", "tutorial"], views: 1210,
-  }),
-  post("mcp-vs-function-calling", {
-    title: "MCP or plain function calling? A fair fight",
-    excerpt: "Both let a model use tools. The difference shows up when you have more than one client, more than one team, or a tool you want to keep.",
-    category: "mcp", image: "la_morte_di_socrate.jpeg", position: "50% 55%", date: "2026-11-19", minutes: 7,
-    tags: ["mcp", "function-calling"], views: 960,
-  }),
-  post("choosing-a-model", {
-    title: "How to choose a model: a practical map",
-    excerpt: "Quality, latency, price and context length pull in different directions. A way to decide without reading forty benchmarks.",
-    category: "models", image: "volto_con_gigli_e_capelli_dorati.jpeg", position: "50% 28%", date: "2026-12-01", minutes: 9,
-    tags: ["claude", "gpt", "gemini", "cost"], views: 2210,
-  }),
-  post("reasoning-models-cost", {
-    title: "Reasoning models and the cost of thinking",
-    excerpt: "Extra thinking tokens buy better answers on hard problems and nothing at all on easy ones. How to tell which is which.",
-    category: "models", image: "ritratto_sommerso_tra_ricci_e_bolle.png", position: "40% 50%", date: "2026-11-22", minutes: 7,
-    tags: ["reasoning", "tokens", "cost"], views: 1480,
-  }),
-  post("small-models-big-jobs", {
-    title: "Small models, big jobs",
-    excerpt: "Routing the easy 80% of requests to a cheap model changes the economics of an agent. Where the line usually falls.",
-    category: "models", image: "collage_classico_di_paesaggi_e_statue_antiche.png", position: "20% 60%", date: "2026-11-11", minutes: 5,
-    tags: ["routing", "cost"], views: 730,
-  }),
-  post("anatomy-of-a-harness", {
-    title: "Anatomy of an agent harness",
-    excerpt: "The loop around the model decides more than the model does: planning, tools, limits, memory and when to stop.",
-    category: "agents", image: "dante_e_virgilio_nella_nebbia.png", position: "50% 45%", date: "2026-11-30", minutes: 10,
-    tags: ["harness", "planning", "limits"], views: 2680,
-  }),
-  post("subagents-when-to-split", {
-    title: "Subagents: when splitting the work actually helps",
-    excerpt: "Delegation costs tokens and adds failure modes. Three situations where it pays for itself, and two where it does not.",
-    category: "agents", image: "occhio_tra_i_fiori_ricamati.png", position: "50% 62%", date: "2026-11-15", minutes: 8,
-    tags: ["subagents", "delegation"], views: 1320,
-  }),
-  post("evaluating-agents", {
-    title: "Evaluating an agent without fooling yourself",
-    excerpt: "Traces, small fixed task sets and one honest question: would you trust this run if you had not written the prompt?",
-    category: "agents", image: "ritratto_sommerso_tra_ricci_e_bolle.png", position: "70% 40%", date: "2026-11-05", minutes: 9,
-    tags: ["evals", "tracing"], views: 1090,
-  }),
-  post("rag-what-moves-quality", {
-    title: "RAG: what really moves the quality",
-    excerpt: "Chunking, embeddings and rerankers get the attention. The boring parts, like cleaning the source, usually matter more.",
-    category: "retrieval", image: "ritratto_sommerso_tra_ricci_e_bolle.png", position: "50% 52%", date: "2026-11-26", minutes: 11,
-    tags: ["rag", "embeddings", "chunking"], views: 1960,
-  }),
-  post("vector-store-or-files", {
-    title: "Vector store or plain files for agent memory?",
-    excerpt: "A folder of Markdown files goes surprisingly far. Where it stops, and what a vector store buys you after that.",
-    category: "retrieval", image: "volto_con_gigli_e_capelli_dorati.jpeg", position: "50% 70%", date: "2026-11-09", minutes: 6,
-    tags: ["memory", "pinecone", "files"], views: 870,
-  }),
-  post("going-beyond-the-human", {
-    title: "Trasumanar: going beyond the human",
-    excerpt: "Dante invented a verb for what words cannot describe. A reflection on assistants, understanding and the limits of both.",
-    category: "reflections", image: "dante_e_virgilio_nella_nebbia.png", position: "50% 70%", date: "2026-11-24", minutes: 6,
-    tags: ["essay", "dante"], views: 640,
-  }),
-  post("socrates-and-the-prompt", {
-    title: "Socrates would have asked better prompts",
-    excerpt: "The method of questions is a good way to talk to a model: short, honest, and unafraid to say that you do not know.",
-    category: "reflections", image: "la_morte_di_socrate.jpeg", position: "50% 40%", date: "2026-10-30", minutes: 5,
-    tags: ["essay", "prompting"], views: 520,
-  }),
-].map((item) => ({ ...item, body: item.body ?? draftBody(item.title) }));
-
-return {"CATEGORIES": CATEGORIES, "AUTHOR": AUTHOR, "SEED_POSTS": SEED_POSTS};
+return {"language": language, "setLanguage": setLanguage, "locale": locale, "tr": tr, "countLabel": countLabel};
 })();
 M["blog/store.js"] = (() => {
-const { logger } = M["js/core/log.js"];
-const { CATEGORIES, SEED_POSTS } = M["blog/data.js"];
+const { language, locale } = M["blog/i18n.js"];
 
-const log = logger("blog:store");
-const KEY = "deep-agents:blog";
-const WORDS_PER_MINUTE = 200;
+/**
+ * Leitura dos artigos, que moram na pasta `blog/` da raiz do repo (a mesma para o site e a plataforma).
+ * `index.json` traz categorias e artigos; o texto de cada um é buscado só quando ele é aberto.
+ */
 
+const contentUrl = (path) => new URL(path, BLOG_BASE).href;
 const imageUrl = (name) => COVERS[name] ?? "";
 
-/** "ritratto_sommerso_tra_ricci.png" -> "Ritratto sommerso tra ricci". */
-function imageLabel(name) {
-  const text = name.replace(/\.[^.]+$/, "").replace(/_/g, " ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
+let index = { categories: [], posts: [] };
+let loading = null;
+const bodies = new Map();
+
+async function request(path) {
+  const response = await fetch(contentUrl(path), { cache: "no-cache" });
+  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+  return response;
 }
 
-const categoryOf = (id) => CATEGORIES.find((item) => item.id === id) ?? CATEGORIES[0];
+function loadBlog() {
+  loading ??= request("index.json").then((response) => response.json()).then((data) => { index = data; })
+    .catch((error) => { loading = null; throw error; });
+  return loading;
+}
+
+async function loadBody(id) {
+  const path = `posts/${id}/${language()}.md`;
+  if (!bodies.has(path)) bodies.set(path, await (await request(path)).text());
+  return bodies.get(path);
+}
+
+const localCategory = (item) => ({ ...item, name: item.name[language()], blurb: item.blurb[language()] });
+const localPost = (item) => ({ ...item, ...item[language()] });
+
+const categories = () => index.categories.map(localCategory);
+const categoryOf = (id) => localCategory(index.categories.find((item) => item.id === id) ?? index.categories[0]);
+
+/** Artigos no idioma atual, na ordem do índice (do mais novo ao mais antigo). */
+const posts = () => index.posts.map(localPost);
+const getPost = (id) => posts().find((item) => item.id === id) ?? null;
+const featured = () => posts().find((item) => item.featured) ?? posts()[0] ?? null;
+const count = (category) => index.posts.filter((item) => item.category === category).length;
+
+function related(item, size = 3) {
+  const others = posts().filter((other) => other.id !== item.id);
+  const same = others.filter((other) => other.category === item.category);
+  return [...same, ...others.filter((other) => other.category !== item.category)].slice(0, size);
+}
+
+function neighbours(item) {
+  const list = posts();
+  const at = list.findIndex((other) => other.id === item.id);
+  return { newer: at > 0 ? list[at - 1] : null, older: at >= 0 ? list[at + 1] ?? null : null };
+}
 
 function formatDate(iso) {
   const date = new Date(`${iso}T12:00:00`);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
 }
 
-const readMinutes = (text) => Math.max(1, Math.round(String(text).split(/\s+/).filter(Boolean).length / WORDS_PER_MINUTE));
-
-const slugify = (text) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
-  .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "post";
-
-const today = () => new Date().toISOString().slice(0, 10);
-
-/**
- * Posts do blog: os de exemplo (fixos) mais os publicados pelo usuário, guardados no localStorage.
- * Só front-end: nada sai do navegador.
- */
-class BlogStore {
-  constructor(storage = globalThis.localStorage) {
-    this.storage = storage;
-    this.mine = this.load();
-  }
-
-  load() {
-    try {
-      const data = JSON.parse(this.storage.getItem(KEY) ?? "[]");
-      return Array.isArray(data) ? data : [];
-    } catch (error) {
-      log.error("posts salvos ilegíveis", error);
-      return [];
-    }
-  }
-
-  save() {
-    try {
-      this.storage.setItem(KEY, JSON.stringify(this.mine));
-      return true;
-    } catch (error) {
-      log.error("posts não gravados", error);
-      return false;
-    }
-  }
-
-  all() {
-    return [...this.mine, ...SEED_POSTS];
-  }
-
-  /** Publicados, do mais novo ao mais antigo (os rascunhos só aparecem em `drafts`). */
-  published() {
-    return this.all().filter((item) => item.status === "published").sort((a, b) => b.date.localeCompare(a.date));
-  }
-
-  drafts() {
-    return this.mine.filter((item) => item.status === "draft");
-  }
-
-  get(key) {
-    return this.all().find((item) => item.slug === key || item.id === key) ?? null;
-  }
-
-  featured() {
-    const list = this.published();
-    return list.find((item) => item.featured) ?? list[0] ?? null;
-  }
-
-  related(item, count = 3) {
-    const others = this.published().filter((other) => other.id !== item.id);
-    const same = others.filter((other) => other.category === item.category);
-    return [...same, ...others.filter((other) => other.category !== item.category)].slice(0, count);
-  }
-
-  neighbours(item) {
-    const list = this.published();
-    const index = list.findIndex((other) => other.id === item.id);
-    return { newer: index > 0 ? list[index - 1] : null, older: index >= 0 ? list[index + 1] ?? null : null };
-  }
-
-  count(category) {
-    return this.published().filter((item) => item.category === category).length;
-  }
-
-  /** Cria ou atualiza um post do usuário. Devolve o post gravado, ou null se o navegador recusou. */
-  upsert(fields, id = "") {
-    const body = fields.body.trim();
-    const existing = this.mine.find((item) => item.id === id);
-    const base = existing ?? { id: `u-${Math.random().toString(36).slice(2, 9)}`, date: today(), views: 0, author: "You" };
-    const entry = {
-      ...base, ...fields, body, minutes: readMinutes(`${fields.excerpt} ${body}`),
-      slug: existing?.slug ?? this.uniqueSlug(fields.title),
-      date: existing && existing.status === "published" ? existing.date : today(),
-    };
-    const before = this.mine;
-    this.mine = existing ? this.mine.map((item) => (item.id === id ? entry : item)) : [entry, ...this.mine];
-    if (this.save()) return entry;
-    this.mine = before;
-    return null;
-  }
-
-  uniqueSlug(title) {
-    const base = slugify(title);
-    let slug = base;
-    for (let n = 2; this.get(slug) || ["new", "category", "edit"].includes(slug); n += 1) slug = `${base}-${n}`;
-    return slug;
-  }
-
-  remove(id) {
-    const before = this.mine;
-    this.mine = this.mine.filter((item) => item.id !== id);
-    if (this.mine.length === before.length) return false;
-    if (this.save()) return true;
-    this.mine = before;
-    return false;
-  }
-}
-
-return {"imageUrl": imageUrl, "imageLabel": imageLabel, "categoryOf": categoryOf, "formatDate": formatDate, "readMinutes": readMinutes, "slugify": slugify, "BlogStore": BlogStore};
+return {"contentUrl": contentUrl, "imageUrl": imageUrl, "loadBlog": loadBlog, "loadBody": loadBody, "categories": categories, "categoryOf": categoryOf, "posts": posts, "getPost": getPost, "featured": featured, "count": count, "related": related, "neighbours": neighbours, "formatDate": formatDate};
 })();
 M["blog/cards.js"] = (() => {
 const { el, icon } = M["js/ui/dom.js"];
+const { tr } = M["blog/i18n.js"];
 const { categoryOf, formatDate, imageUrl } = M["blog/store.js"];
 
-const postHref = (item) => `#blog/${item.slug}`;
+const postHref = (item) => `#blog/${item.id}`;
 const categoryHref = (id) => `#blog/category/${id}`;
 
 /** Imagem de capa sobre um fundo da cor da categoria (aparece se a imagem não carregar). */
@@ -3033,11 +2844,10 @@ function dot(color) {
   return node;
 }
 
-function kicker(item, { date = false } = {}) {
+function kicker(item) {
   const category = categoryOf(item.category);
-  const parts = [category.name, `${item.minutes} min read`];
-  if (date) parts.push(formatDate(item.date));
-  return el("div", { class: "blog-kicker" }, dot(category.color), el("span", { text: parts.join(" · ") }));
+  return el("div", { class: "blog-kicker" }, dot(category.color),
+    el("span", { text: `${category.name} · ${item.minutes} ${tr("min read")}` }));
 }
 
 /** Cartão de um post. `large` ocupa metade da grade (capa grande); o padrão ocupa um terço. */
@@ -3051,8 +2861,7 @@ function postCard(item, { large = false } = {}) {
       el("p", { class: "blog-card-excerpt", text: item.excerpt }),
       el("div", { class: "blog-card-foot" },
         el("span", { text: formatDate(item.date) }),
-        item.status === "draft" ? el("span", { class: "blog-badge", text: "Draft" }) : null,
-        el("span", { class: "blog-card-more" }, "Read", icon("arrow", "icon-sm")))));
+        el("span", { class: "blog-card-more" }, tr("Read"), icon("arrow", "icon-sm")))));
 }
 
 function emptyState(title, text) {
@@ -3061,174 +2870,27 @@ function emptyState(title, text) {
 
 return {"postHref": postHref, "categoryHref": categoryHref, "cover": cover, "dot": dot, "kicker": kicker, "postCard": postCard, "emptyState": emptyState};
 })();
-M["blog/compose.js"] = (() => {
-const { logger } = M["js/core/log.js"];
-const { el, icon } = M["js/ui/dom.js"];
-const { Markdown } = M["js/ui/markdown.js"];
-const { CATEGORIES } = M["blog/data.js"];
-const { dot, postCard } = M["blog/cards.js"];
-const { categoryOf, imageLabel, imageUrl, readMinutes } = M["blog/store.js"];
-
-const log = logger("blog:compose");
-const TITLE_MAX = 120;
-const EXCERPT_MAX = 220;
-const FALLBACK_IMAGES = [
-  "collage_classico_di_paesaggi_e_statue_antiche.png", "dante_e_virgilio_nella_nebbia.png", "la_morte_di_socrate.jpeg",
-  "occhio_tra_i_fiori_ricamati.png", "ritratto_sommerso_tra_ricci_e_bolle.png", "volto_con_gigli_e_capelli_dorati.jpeg",
-];
-
-/** Editor de posts: título, categoria, capa (entre as imagens da pasta `image/`), resumo, texto em Markdown e prévia ao vivo. */
-class Composer {
-  constructor({ store, loadImages, onNotice, onNavigate }) {
-    Object.assign(this, { store, loadImages, onNotice, onNavigate });
-    this.markdown = new Markdown();
-  }
-
-  /** `post` é o post do usuário a editar, ou null para um novo. */
-  page(post) {
-    const state = {
-      title: post?.title ?? "", excerpt: post?.excerpt ?? "", body: post?.body ?? "", tags: (post?.tags ?? []).join(", "),
-      category: post?.category ?? CATEGORIES[0].id, image: post?.image ?? FALLBACK_IMAGES[0], position: post?.position ?? "50% 50%",
-    };
-    const preview = el("div", { class: "blog-compose-preview" });
-    const bodyPreview = el("div", { class: "answer blog-prose blog-compose-body", hidden: true });
-    const errors = el("p", { class: "blog-field-error", role: "alert", hidden: true });
-    const pickerBox = el("div", { class: "blog-picker" });
-
-    const redraw = () => {
-      const category = categoryOf(state.category);
-      preview.replaceChildren(postCard({
-        ...state, id: "preview", slug: "", status: "published", category: category.id,
-        title: state.title.trim() || "Your title appears here",
-        excerpt: state.excerpt.trim() || "A short summary that shows on the card and under the title.",
-        minutes: readMinutes(`${state.excerpt} ${state.body}`), date: new Date().toISOString().slice(0, 10),
-        tags: this.tagList(state.tags),
-      }));
-      preview.firstChild.removeAttribute("href");
-      preview.firstChild.setAttribute("tabindex", "-1");
-    };
-    const field = (label, control, hint) => el("label", { class: "blog-field" },
-      el("span", { class: "blog-label", text: label }), control, hint ? el("span", { class: "blog-hint", text: hint }) : null);
-    const bind = (control, key) => {
-      control.addEventListener("input", () => { state[key] = control.value; redraw(); });
-      return control;
-    };
-
-    const title = bind(el("input", { class: "blog-input", type: "text", maxlength: String(TITLE_MAX), value: state.title, placeholder: "A clear, specific title" }), "title");
-    const excerpt = bind(el("textarea", { class: "blog-input blog-textarea-sm", maxlength: String(EXCERPT_MAX), rows: "2", placeholder: "One or two sentences" }), "excerpt");
-    excerpt.value = state.excerpt;
-    const tags = bind(el("input", { class: "blog-input", type: "text", value: state.tags, placeholder: "mcp, agents, tutorial" }), "tags");
-    const body = bind(el("textarea", { class: "blog-input blog-textarea", rows: "14", placeholder: "Write in Markdown: ## headings, lists, `code`, > quotes…" }), "body");
-    body.value = state.body;
-
-    const categories = el("div", { class: "blog-choices", role: "radiogroup", "aria-label": "Category" });
-    const drawCategories = () => categories.replaceChildren(...CATEGORIES.map((item) => {
-      const active = item.id === state.category;
-      return el("button", {
-        type: "button", class: active ? "blog-choice active" : "blog-choice", role: "radio", "aria-checked": String(active),
-        onclick: () => { state.category = item.id; drawCategories(); redraw(); },
-      }, dot(item.color), el("span", { text: item.name }));
-    }));
-    drawCategories();
-
-    const drawPicker = (names) => pickerBox.replaceChildren(...names.map((name) => {
-      const active = name === state.image;
-      const thumb = el("button", {
-        type: "button", class: active ? "blog-thumb active" : "blog-thumb", title: imageLabel(name), "aria-pressed": String(active),
-        onclick: () => { state.image = name; drawPicker(names); redraw(); },
-      }, el("img", { src: imageUrl(name), alt: imageLabel(name), loading: "lazy", decoding: "async" }));
-      return thumb;
-    }));
-    drawPicker(FALLBACK_IMAGES);
-    this.loadImages().then((names) => {
-      if (!names.length) return;
-      if (!names.includes(state.image)) state.image = names[0];
-      drawPicker(names);
-      redraw();
-    }).catch((error) => log.error("imagens não carregadas", error));
-
-    const toggle = el("button", { type: "button", class: "btn blog-toggle", text: "Preview text" });
-    toggle.addEventListener("click", () => {
-      const showing = bodyPreview.hidden;
-      bodyPreview.hidden = !showing;
-      body.hidden = showing;
-      toggle.textContent = showing ? "Back to editing" : "Preview text";
-      if (showing) bodyPreview.replaceChildren(this.markdown.render(state.body || "*Nothing written yet.*"));
-    });
-
-    const publish = (status) => {
-      const problem = this.problem(state);
-      errors.hidden = !problem;
-      errors.textContent = problem;
-      if (problem) return;
-      const saved = this.store.upsert({
-        title: state.title.trim(), excerpt: state.excerpt.trim(), body: state.body, category: state.category,
-        image: state.image, position: state.position, tags: this.tagList(state.tags), status,
-      }, post?.id);
-      if (!saved) return this.onNotice("Could not save the post: the browser storage is full or blocked.");
-      this.onNotice(status === "published" ? "Post published." : "Draft saved.");
-      this.onNavigate(status === "published" ? saved.slug : "");
-    };
-
-    redraw();
-    return el("div", { class: "blog-page" },
-      el("header", { class: "blog-top" },
-        el("a", { class: "blog-back", href: post ? `#blog/${post.slug}` : "#blog" }, icon("chevron", "icon-sm blog-back-icon"), el("span", { text: post ? "Back to the post" : "Blog" }))),
-      el("div", { class: "blog-compose" },
-        el("div", { class: "blog-compose-main" },
-          el("p", { class: "blog-eyebrow", text: post ? "Edit post" : "New post" }),
-          el("h1", { class: "blog-compose-title", text: post ? "Edit your post" : "Write a post" }),
-          el("div", { class: "blog-form" },
-            field("Title", title),
-            field("Category", categories),
-            field("Cover image", pickerBox, "Pictures come from the image folder of the project: add files there and they show up here."),
-            field("Summary", excerpt, `Up to ${EXCERPT_MAX} characters.`),
-            field("Tags", tags, "Separated by commas."),
-            el("div", { class: "blog-field" },
-              el("div", { class: "blog-field-row" }, el("span", { class: "blog-label", text: "Text" }), toggle),
-              body, bodyPreview),
-            errors,
-            el("div", { class: "blog-form-actions" },
-              el("a", { class: "btn", href: post ? `#blog/${post.slug}` : "#blog", text: "Cancel" }),
-              el("button", { type: "button", class: "btn", text: "Save as draft", onclick: () => publish("draft") }),
-              el("button", { type: "button", class: "btn btn-primary", text: "Publish", onclick: () => publish("published") })))),
-        el("aside", { class: "blog-compose-side" },
-          el("p", { class: "blog-label", text: "Card preview" }), preview)));
-  }
-
-  tagList(text) {
-    return [...new Set(text.split(",").map((tag) => tag.trim().toLowerCase().replace(/^#/, "").replace(/\s+/g, "-")).filter(Boolean))].slice(0, 6);
-  }
-
-  problem(state) {
-    if (state.title.trim().length < 4) return "Give the post a title (at least 4 characters).";
-    if (!state.excerpt.trim()) return "Write a short summary: it shows on the card.";
-    if (!state.body.trim()) return "The post has no text yet.";
-    return "";
-  }
-}
-
-return {"Composer": Composer};
-})();
 M["blog/post.js"] = (() => {
 const { el, icon } = M["js/ui/dom.js"];
-const { categoryHref, cover, dot, kicker, postCard, postHref } = M["blog/cards.js"];
-const { AUTHOR } = M["blog/data.js"];
-const { categoryOf, formatDate } = M["blog/store.js"];
+const { categoryHref, cover, dot, postCard, postHref } = M["blog/cards.js"];
+const { tr } = M["blog/i18n.js"];
+const { categoryOf, formatDate, neighbours, related } = M["blog/store.js"];
+
+const AUTHOR = "Alighiero";
 
 /** Página de leitura de um post: capa, título, texto em Markdown, autor, vizinhos e posts relacionados. */
 class PostPage {
-  constructor({ store, markdown, onNavigate, onNotice, confirm, menu }) {
-    Object.assign(this, { store, markdown, onNavigate, onNotice, confirm, menu });
+  constructor({ markdown, onNotice }) {
+    Object.assign(this, { markdown, onNotice });
   }
 
   /** Devolve a página e a função que desfaz o que ela ligou fora dela (o rolar da tela). */
-  render(item, topbar, scroller) {
+  render(item, text, topbar, scroller) {
     const category = categoryOf(item.category);
     const bar = el("div", { class: "blog-progress-bar" });
     const body = el("div", { class: "answer blog-prose" });
-    body.append(this.markdown.render(item.body));
-    const { newer, older } = this.store.neighbours(item);
+    body.append(this.markdown.render(text));
+    const { newer, older } = neighbours(item);
     const page = el("article", { class: "blog-page blog-post" },
       el("div", { class: "blog-progress", "aria-hidden": "true" }, bar),
       topbar,
@@ -3242,8 +2904,8 @@ class PostPage {
       el("footer", { class: "blog-post-foot" },
         el("div", { class: "blog-tags" }, ...item.tags.map((tag) => el("span", { class: "blog-tag", text: `#${tag}` }))),
         this.authorCard(),
-        (newer || older) ? this.neighbours(newer, older) : null,
-        this.related(item)));
+        (newer || older) ? this.neighbourLinks(newer, older) : null,
+        this.relatedPosts(item)));
     const update = () => {
       const room = scroller.scrollHeight - scroller.clientHeight;
       bar.style.transform = `scaleX(${room > 0 ? Math.min(1, scroller.scrollTop / room) : 0})`;
@@ -3254,67 +2916,47 @@ class PostPage {
   }
 
   byline(item) {
-    const actions = el("div", { class: "blog-byline-actions" },
-      el("button", { type: "button", class: "btn blog-copy", onclick: () => this.copyLink(item) }, icon("copy", "icon-sm"), el("span", { text: "Copy link" })));
-    if (!item.seed) {
-      const more = el("button", { type: "button", class: "icon-btn blog-more", "aria-label": "Post options", title: "Post options", "aria-haspopup": "menu" }, icon("dots"));
-      more.addEventListener("click", () => this.menu.open(more, [
-        { label: "Edit", icon: "pencil", onSelect: () => this.onNavigate(`edit/${item.id}`) },
-        { separator: true },
-        { label: "Delete", icon: "trash", danger: true, onSelect: () => this.remove(item) },
-      ]));
-      actions.append(more);
-    }
     return el("div", { class: "blog-byline" },
       el("span", { class: "mark blog-avatar", "aria-hidden": "true" }),
       el("div", { class: "blog-byline-text" },
-        el("strong", { text: item.author }),
-        el("span", { text: `${item.status === "draft" ? "Draft" : formatDate(item.date)} · ${item.minutes} min read` })),
-      actions);
+        el("strong", { text: AUTHOR }),
+        el("span", { text: `${formatDate(item.date)} · ${item.minutes} ${tr("min read")}` })),
+      el("div", { class: "blog-byline-actions" },
+        el("button", { type: "button", class: "btn blog-copy", onclick: () => this.copyLink(item) },
+          icon("copy", "icon-sm"), el("span", { text: tr("Copy link") }))));
   }
 
   authorCard() {
     return el("aside", { class: "blog-author" },
       el("span", { class: "mark mark-lg", "aria-hidden": "true" }),
-      el("div", {}, el("strong", { text: AUTHOR.name }), el("p", { text: AUTHOR.role })));
+      el("div", {}, el("strong", { text: AUTHOR }), el("p", { text: tr("Notes on AI, agents and the machinery behind them") })));
   }
 
-  neighbours(newer, older) {
+  neighbourLinks(newer, older) {
     const link = (item, label, side) => (item
       ? el("a", { class: `blog-next blog-next-${side}`, href: postHref(item) },
         el("span", { class: "blog-next-label", text: label }), el("span", { class: "blog-next-title", text: item.title }))
       : el("span"));
-    return el("nav", { class: "blog-nav", "aria-label": "More posts" }, link(newer, "Newer", "left"), link(older, "Older", "right"));
+    return el("nav", { class: "blog-nav", "aria-label": tr("More posts") },
+      link(newer, tr("Newer"), "left"), link(older, tr("Older"), "right"));
   }
 
-  related(item) {
-    const list = this.store.related(item);
+  relatedPosts(item) {
+    const list = related(item);
     if (!list.length) return null;
     return el("section", { class: "blog-block blog-related" },
-      el("h2", { class: "blog-block-title", text: "Keep reading" }),
+      el("h2", { class: "blog-block-title", text: tr("Keep reading") }),
       el("div", { class: "blog-grid" }, ...list.map((other) => postCard(other))));
   }
 
+  /** O link leva o id do post: abre o mesmo artigo no idioma de quem recebe. */
   async copyLink(item) {
-    const url = `${location.href.split("#")[0]}${postHref(item)}`;
     try {
-      await navigator.clipboard.writeText(url);
-      this.onNotice("Link copied.");
+      await navigator.clipboard.writeText(`${location.origin}${location.pathname}${postHref(item)}`);
+      this.onNotice(tr("Link copied."));
     } catch {
-      this.onNotice("Could not copy the link.");
+      this.onNotice(tr("Could not copy the link."));
     }
-  }
-
-  async remove(item) {
-    const confirmed = await this.confirm({
-      title: "Delete this post?", text: `“${item.title}” will be removed from this browser. This can't be undone.`,
-      okLabel: "Delete", danger: true,
-    });
-    if (!confirmed) return;
-    if (this.store.remove(item.id)) {
-      this.onNotice("Post deleted.");
-      this.onNavigate("");
-    } else this.onNotice("Could not delete the post.");
   }
 }
 
@@ -3324,30 +2966,27 @@ M["blog/view.js"] = (() => {
 const { logger } = M["js/core/log.js"];
 const { byId, el, icon } = M["js/ui/dom.js"];
 const { Markdown } = M["js/ui/markdown.js"];
-const { CATEGORIES } = M["blog/data.js"];
-const { categoryHref, cover, dot, emptyState, kicker, postCard, postHref } = M["blog/cards.js"];
-const { Composer } = M["blog/compose.js"];
+const { categoryHref, cover, dot, emptyState, postCard, postHref } = M["blog/cards.js"];
+const { countLabel, setLanguage, tr } = M["blog/i18n.js"];
 const { PostPage } = M["blog/post.js"];
-const { BlogStore, categoryOf, formatDate } = M["blog/store.js"];
+const { categories, categoryOf, count, featured, formatDate, getPost, loadBlog, loadBody, posts } = M["blog/store.js"];
 
 const log = logger("blog");
 
 /**
- * Página do Blog: vitrine (destaque, últimos, tópicos, mais lidos), categoria, post e editor.
- * Só front-end: os posts de exemplo estão em `data.js` e os do usuário no localStorage (`BlogStore`).
- * Rotas (`route` = o que vem depois de `#blog/`): "", "category/<id>", "new", "edit/<id>", "<slug>".
+ * Página do Blog: vitrine (destaque, últimos, tópicos), categoria e post. Só leitura: os artigos vêm de `blog/`.
+ * Rotas (`route` = o que vem depois de `#blog/`): "", "category/<id>", "<id do post>".
  */
 class BlogView {
-  constructor({ onNavigate, onMenu, onNotice, confirm, menu, loadImages, store = new BlogStore() }) {
-    Object.assign(this, { onNavigate, onMenu, onNotice, confirm, menu, loadImages, store });
+  constructor({ onMenu, onNotice }) {
+    this.onMenu = onMenu;
     this.main = byId("main");
     this.node = byId("blog");
     this.route = null;
     this.query = "";
-    this.markdown = new Markdown();
+    this.turn = 0;
     this.cleanup = null;
-    this.composer = new Composer({ store, loadImages, onNotice, onNavigate });
-    this.page = new PostPage({ store, markdown: this.markdown, onNavigate, onNotice, confirm, menu, menuButton: () => this.menuButton() });
+    this.page = new PostPage({ markdown: new Markdown(), onNotice });
   }
 
   get isOpen() {
@@ -3355,20 +2994,21 @@ class BlogView {
   }
 
   open(route = "") {
-    this.cleanup?.();
-    this.cleanup = null;
     const changed = this.route !== route;
     this.route = route;
     this.main.dataset.panel = "blog";
     this.node.hidden = false;
+    if (changed) {
+      this.node.replaceChildren(el("div", { class: "blog-page" }, emptyState(tr("Loading…"), "")));
+      this.node.scrollTop = 0;
+    }
     this.draw();
-    if (changed) this.node.scrollTop = 0;
   }
 
   close() {
     if (!this.isOpen) return;
-    this.cleanup?.();
-    this.cleanup = null;
+    this.turn += 1;
+    this.dispose();
     this.route = null;
     this.query = "";
     if (this.main.dataset.panel === "blog") delete this.main.dataset.panel;
@@ -3376,18 +3016,38 @@ class BlogView {
     this.node.replaceChildren();
   }
 
-  draw() {
+  /** Troca o idioma e redesenha o que estiver aberto (o mesmo post, pelo id). */
+  setLanguage(code) {
+    setLanguage(code);
+    if (this.isOpen) this.draw();
+  }
+
+  dispose() {
+    this.cleanup?.();
+    this.cleanup = null;
+  }
+
+  async draw() {
+    const turn = ++this.turn;
+    const [head, rest] = this.route.split("/");
     try {
-      const [head, rest] = this.route.split("/");
+      await loadBlog();
+      const item = head && head !== "category" ? getPost(head) : null;
+      const text = item ? await loadBody(item.id) : "";
+      if (turn !== this.turn) return;   // outra rota ou idioma já pediu o desenho
+      this.dispose();
       let page;
       if (head === "") page = this.home();
       else if (head === "category") page = this.category(rest);
-      else if (head === "new") page = this.composer.page(null);
-      else if (head === "edit") page = this.composer.page(this.store.mine.find((item) => item.id === rest) ?? null);
-      else page = this.post(head);
+      else if (item) page = this.post(getPost(head), text);
+      else page = this.missing(tr("Post not found"), tr("This post does not exist."));
       this.node.replaceChildren(page);
     } catch (error) {
       log.error("página do blog não desenhada", this.route, error);
+      if (turn !== this.turn) return;
+      this.dispose();
+      this.node.replaceChildren(el("div", { class: "blog-page" },
+        emptyState(tr("Could not load the blog"), tr("Check your connection and reload the page."))));
     }
   }
 
@@ -3399,8 +3059,7 @@ class BlogView {
   }
 
   topbar(trail) {
-    return el("header", { class: "blog-top" }, this.menuButton(), trail,
-      el("a", { class: "btn btn-primary blog-write", href: "#blog/new" }, icon("pencil", "icon-sm"), el("span", { text: "Write a post" })));
+    return el("header", { class: "blog-top" }, this.menuButton(), trail);
   }
 
   /* ───────────── Vitrine ───────────── */
@@ -3408,7 +3067,7 @@ class BlogView {
   home() {
     const results = el("div", { class: "blog-results" });
     const search = el("input", {
-      type: "search", class: "blog-search-input", placeholder: "Search posts", "aria-label": "Search posts", value: this.query,
+      type: "search", class: "blog-search-input", placeholder: tr("Search posts"), "aria-label": tr("Search posts"), value: this.query,
       oninput: (event) => { this.query = event.target.value; fill(); },
     });
     const fill = () => {
@@ -3419,7 +3078,7 @@ class BlogView {
     return el("div", { class: "blog-page" },
       this.topbar(el("div", { class: "blog-title" },
         el("p", { class: "blog-eyebrow", text: "Alighiero · Blog" }),
-        el("h1", { text: "Notes on AI, agents and the machinery behind them" }))),
+        el("h1", { text: tr("Notes on AI, agents and the machinery behind them") }))),
       el("div", { class: "blog-toolbar" },
         el("label", { class: "blog-search" }, icon("search", "icon-sm"), search),
         this.topics(null)),
@@ -3428,32 +3087,28 @@ class BlogView {
 
   /** Faixa de categorias; `current` é o id da categoria aberta (null = Tudo). */
   topics(current) {
-    const all = this.store.published().length;
-    const link = (href, label, count, color, active) => el("a", {
+    const link = (href, label, total, color, active) => el("a", {
       class: active ? "blog-topic active" : "blog-topic", href, "aria-current": active ? "page" : undefined,
-    }, color ? dot(color) : null, el("span", { text: label }), el("span", { class: "blog-topic-count", text: String(count) }));
-    return el("nav", { class: "blog-topics", "aria-label": "Categories" },
-      link("#blog", "All", all, null, current === null),
-      ...CATEGORIES.map((item) => link(categoryHref(item.id), item.name, this.store.count(item.id), item.color, current === item.id)));
+    }, color ? dot(color) : null, el("span", { text: label }), el("span", { class: "blog-topic-count", text: String(total) }));
+    return el("nav", { class: "blog-topics", "aria-label": tr("Categories") },
+      link("#blog", tr("All"), posts().length, null, current === null),
+      ...categories().map((item) => link(categoryHref(item.id), item.name, count(item.id), item.color, current === item.id)));
   }
 
   found(needle) {
-    const hits = this.store.published().filter((item) =>
+    const hits = posts().filter((item) =>
       `${item.title} ${item.excerpt} ${item.tags.join(" ")} ${categoryOf(item.category).name}`.toLowerCase().includes(needle));
-    if (!hits.length) return [emptyState("No posts found", "Try another word, or pick a category.")];
+    if (!hits.length) return [emptyState(tr("No posts found"), tr("Try another word, or pick a category."))];
     return [el("div", { class: "blog-grid" }, ...hits.map((item) => postCard(item)))];
   }
 
   sections() {
-    const featured = this.store.featured();
-    const rest = this.store.published().filter((item) => item.id !== featured?.id);
-    const drafts = this.store.drafts();
+    const top = featured();
+    const rest = posts().filter((item) => item.id !== top?.id);
     return [
-      featured ? this.hero(featured) : null,
-      drafts.length ? this.block("Your drafts", el("div", { class: "blog-grid" }, ...drafts.map((item) => postCard(item)))) : null,
-      this.block("Latest", this.latest(rest.slice(0, 8))),
-      this.block("Browse by topic", el("div", { class: "blog-tiles" }, ...CATEGORIES.map((item) => this.tile(item)))),
-      this.block("Most read", this.mostRead()),
+      top ? this.hero(top) : null,
+      this.block(tr("Latest"), this.grid(rest.slice(0, 8))),
+      this.block(tr("Browse by topic"), el("div", { class: "blog-tiles" }, ...categories().map((item) => this.tile(item)))),
     ].filter(Boolean);
   }
 
@@ -3467,16 +3122,15 @@ class BlogView {
     return el("a", { class: "blog-hero", href: postHref(item) },
       cover(item.image, item.position, category.color, "blog-hero-cover"),
       el("div", { class: "blog-hero-body" },
-        el("p", { class: "blog-hero-tag" }, dot(category.color), el("span", { text: `Featured · ${category.name}` })),
+        el("p", { class: "blog-hero-tag" }, dot(category.color), el("span", { text: `${tr("Featured")} · ${category.name}` })),
         el("h2", { class: "blog-hero-title", text: item.title }),
         el("p", { class: "blog-hero-excerpt", text: item.excerpt }),
-        el("p", { class: "blog-hero-meta" }, el("span", { text: `${formatDate(item.date)} · ${item.minutes} min read` }),
-          el("span", { class: "blog-hero-cta" }, "Read the post", icon("arrow", "icon-sm")))));
+        el("p", { class: "blog-hero-meta" }, el("span", { text: `${formatDate(item.date)} · ${item.minutes} ${tr("min read")}` }),
+          el("span", { class: "blog-hero-cta" }, tr("Read the post"), icon("arrow", "icon-sm")))));
   }
 
   /** Grade de 6 colunas: os dois primeiros ocupam metade, os demais um terço. */
-  latest(list) {
-    if (!list.length) return emptyState("Nothing here yet", "Published posts show up here.");
+  grid(list) {
     return el("div", { class: "blog-grid blog-grid-latest" },
       ...list.map((item, index) => postCard(item, { large: index < 2 })));
   }
@@ -3487,54 +3141,43 @@ class BlogView {
       el("div", { class: "blog-tile-body" },
         el("h3", { text: category.name }),
         el("p", { text: category.blurb }),
-        el("span", { class: "blog-tile-count", text: `${this.store.count(category.id)} posts` })));
+        el("span", { class: "blog-tile-count", text: countLabel(count(category.id)) })));
     node.style.setProperty("--tint", category.color);
     return node;
-  }
-
-  mostRead() {
-    const top = [...this.store.published()].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 5);
-    return el("ol", { class: "blog-ranking" }, ...top.map((item, index) =>
-      el("li", {}, el("a", { href: postHref(item) },
-        el("span", { class: "blog-rank", text: String(index + 1).padStart(2, "0") }),
-        el("span", { class: "blog-rank-body" }, el("span", { class: "blog-rank-title", text: item.title }), kicker(item, { date: true }))))));
   }
 
   /* ───────────── Categoria ───────────── */
 
   category(id) {
-    const category = CATEGORIES.find((item) => item.id === id);
-    if (!category) return this.missing("Category not found", "This category does not exist.");
-    const posts = this.store.published().filter((item) => item.category === id);
+    const category = categories().find((item) => item.id === id);
+    if (!category) return this.missing(tr("Category not found"), tr("This category does not exist."));
+    const list = posts().filter((item) => item.category === id);
     const banner = el("header", { class: "blog-banner" },
       cover(category.image, category.position, category.color, "blog-banner-cover"),
       el("div", { class: "blog-banner-body" },
-        el("p", { class: "blog-eyebrow", text: "Topic" }),
+        el("p", { class: "blog-eyebrow", text: tr("Topic") }),
         el("h1", { text: category.name }),
         el("p", { class: "blog-banner-blurb", text: category.blurb }),
-        el("p", { class: "blog-banner-count", text: `${posts.length} ${posts.length === 1 ? "post" : "posts"}` })));
+        el("p", { class: "blog-banner-count", text: countLabel(list.length) })));
     return el("div", { class: "blog-page" },
-      this.topbar(this.back("Blog", "#blog")),
+      this.topbar(this.back()),
       banner,
       el("div", { class: "blog-toolbar" }, this.topics(id)),
-      posts.length ? el("div", { class: "blog-grid blog-grid-latest" }, ...posts.map((item, index) => postCard(item, { large: index < 2 })))
-        : emptyState("No posts in this topic yet", "Write the first one."));
+      list.length ? this.grid(list) : emptyState(tr("No posts in this topic yet"), tr("New ones show up here.")));
   }
 
-  back(label, href) {
-    return el("a", { class: "blog-back", href }, icon("chevron", "icon-sm blog-back-icon"), el("span", { text: label }));
+  back() {
+    return el("a", { class: "blog-back", href: "#blog" }, icon("chevron", "icon-sm blog-back-icon"), el("span", { text: "Blog" }));
   }
 
   missing(title, text) {
-    return el("div", { class: "blog-page" }, this.topbar(this.back("Blog", "#blog")), emptyState(title, text));
+    return el("div", { class: "blog-page" }, this.topbar(this.back()), emptyState(title, text));
   }
 
   /* ───────────── Post ───────────── */
 
-  post(key) {
-    const item = this.store.get(key);
-    if (!item || (item.status === "draft" && item.seed)) return this.missing("Post not found", "This post does not exist or was deleted.");
-    const { page, dispose } = this.page.render(item, this.topbar(this.back("Blog", "#blog")), this.node);
+  post(item, text) {
+    const { page, dispose } = this.page.render(item, text, this.topbar(this.back()), this.node);
     this.cleanup = dispose;
     return page;
   }
