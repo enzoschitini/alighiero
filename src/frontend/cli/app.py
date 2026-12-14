@@ -178,7 +178,7 @@ class ChatCLI:
             current = next((i for i, s in enumerate(sessions) if s.id == self.memory.session_id), 0)
             picked = self._pick_setting("Session", labels, current)
             if picked is None:
-                self.view.notice("Nessuna modifica.")
+                self.view.notice("No changes.")
                 return
             chosen = sessions[picked]
         if chosen is None:
@@ -258,7 +258,7 @@ class ChatCLI:
         if not choice:
             choice = self._pick_model(current.spec)
         if not choice:
-            self.view.notice("Nessuna modifica.")
+            self.view.notice("No changes.")
             return
         new_config = resolve_choice(choice, self.models, current)
         if new_config is None:
@@ -284,7 +284,7 @@ class ChatCLI:
                 other="Other… (type a number between 0 and 2)",
             )
             if picked is None:
-                self.view.notice("Nessuna modifica.")
+                self.view.notice("No changes.")
                 return
             if picked < len(TEMPERATURES):
                 value = TEMPERATURES[picked][1]
@@ -310,7 +310,7 @@ class ChatCLI:
                 next((i for i, (_, v) in enumerate(THINKING_LEVELS) if v == current.thinking), 0),
             )
             if picked is None:
-                self.view.notice("Nessuna modifica.")
+                self.view.notice("No changes.")
                 return
             value = THINKING_LEVELS[picked][1]
         self._apply_config(replace(current, thinking=value), f"Thinking set to: {value or 'default'}")
