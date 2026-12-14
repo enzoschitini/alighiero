@@ -22,7 +22,7 @@ export class ProfilePhoto {
     try {
       this.prefs.set("photo", await this.shrink(file));
     } catch (error) {
-      log.error("immagine non leggibile", error);
+      log.error("image not readable", error);
       throw new Error("Can't read this image.");
     }
   }

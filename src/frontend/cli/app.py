@@ -48,15 +48,15 @@ class ChatCLI:
         stream_options: StreamOptions | None = None,
         tracer: Any | None = None,
     ) -> None:
-        """`agent_factory(model_config) -> (agent, gateway)` habilita o comando /modello.
-        `memory` (um `MemoryBuilder`) habilita as sessões: grava cada turno e o comando /sessioni.
+        """`agent_factory(model_config) -> (agent, gateway)` habilita o comando /model.
+        `memory` (um `MemoryBuilder`) habilita as sessões: grava cada turno e o comando /sessions.
         `toolkit` (um `ToolkitBuilder`) dá o canal lateral ao streamer (seção de fontes).
         `stream_options` (`StreamOptions`) configura o streaming da resposta (granularidade etc.).
         `tracer` (um `Tracer`) grava o rastreamento detalhado de cada turno em `data/tracing/`."""
         self.channel = toolkit.channel if toolkit is not None else None
         self.stream_options = stream_options
         self.tracer = tracer
-        self.verbosity = "off"   # /dettagli: off (só o essencial) | on (secundários) | debug
+        self.verbosity = "off"   # /details: off (só o essencial) | on (secundários) | debug
         self.agent = agent
         self.gateway = gateway
         self.agent_factory = agent_factory
@@ -73,11 +73,11 @@ class ChatCLI:
             SlashCompleter(
                 self.commands.listing,
                 {
-                    "/modello": lambda: [m.spec for m in self.models],
-                    "/temperatura": lambda: ["default"] + [f"{v:.1f}" for _, v in TEMPERATURES if v is not None],
+                    "/model": lambda: [m.spec for m in self.models],
+                    "/temperature": lambda: ["default"] + [f"{v:.1f}" for _, v in TEMPERATURES if v is not None],
                     "/thinking": lambda: ["default", "off", "low", "medium", "high"],
-                    "/dettagli": lambda: list(VERBOSITY_LEVELS),
-                    "/sessioni": lambda: [s.id for s in self.memory.sessions()] if self.memory else [],
+                    "/details": lambda: list(VERBOSITY_LEVELS),
+                    "/sessions": lambda: [s.id for s in self.memory.sessions()] if self.memory else [],
                 },
             ),
         )
@@ -121,13 +121,13 @@ class ChatCLI:
         except KeyboardInterrupt:
             handle.cancel()
             self.messages.pop()
-            self.view.notice("\nRisposta interrotta.")
+            self.view.notice("\nResponse interrupted.")
             return
 
         result = handle.result
         if result.error is not None:
             self.messages.pop()  # mantém o histórico consistente
-            self.view.error(result.error, f"chiamata al modello {self.gateway.config.spec}")
+            self.view.error(result.error, f"model call {self.gateway.config.spec}")
             return
 
         manage_result_json(result.state)   # o resultado completo do turno (com as tools) fica no JSON
@@ -143,7 +143,7 @@ class ChatCLI:
         Reenviar `result["messages"]` fazia cada pergunta carregar os resultados brutos de todas as buscas anteriores
         (milhares de tokens por chamada) e, com o resumo de contexto, disparava o resumo do histórico inteiro a cada
         turno: o agente é chamado sem checkpointer, então o resumo anterior se perdia. A resposta já traz o que a
-        busca encontrou, e este é o mesmo formato que /sessioni usa ao retomar uma sessão."""
+        busca encontrou, e este é o mesmo formato que /sessions usa ao retomar uma sessão."""
         if answer.strip():
             self.messages.append({"role": "assistant", "content": answer})
         else:
@@ -163,29 +163,29 @@ class ChatCLI:
             self.memory.record_turn(user_text, answer)
             self._refresh_session()
         except Exception as e:
-            self.view.error(e, f"salvataggio del messaggio nella sessione {self.memory.session_id}")
+            self.view.error(e, f"saving the message to session {self.memory.session_id}")
 
     def _cmd_sessions(self, args: str = "") -> None:
-        """`/sessioni` abre a lista; `/sessioni <id>` retoma direto. A conversa continua com o contexto salvo."""
+        """`/sessions` abre a lista; `/sessions <id>` retoma direto. A conversa continua com o contexto salvo."""
         sessions = self.memory.sessions()
         if not sessions:
-            self.view.notice("Nessuna sessione salvata.")
+            self.view.notice("No saved sessions.")
             return
         if args:
             chosen = next((s for s in sessions if s.id == args.strip()), None)
         else:
             labels = [self.view.session_label(s, s.id == self.memory.session_id) for s in sessions]
             current = next((i for i, s in enumerate(sessions) if s.id == self.memory.session_id), 0)
-            picked = self._pick_setting("Sessione", labels, current)
+            picked = self._pick_setting("Session", labels, current)
             if picked is None:
                 self.view.notice("Nessuna modifica.")
                 return
             chosen = sessions[picked]
         if chosen is None:
-            self.view.notice("Sessione non trovata (usa /sessioni per vedere l'elenco).")
+            self.view.notice("Session not found (use /sessions to see the list).")
             return
         if chosen.id == self.memory.session_id:
-            self.view.notice("È già la sessione in uso.")
+            self.view.notice("That session is already active.")
             return
         self.memory.resume(chosen.id)
         self.messages = self.memory.history()
@@ -195,7 +195,7 @@ class ChatCLI:
                 self.view.user_message(message["content"])
             else:
                 self.view.agent_message(message["content"])
-        self.view.notice(f"Sessione {chosen.id} ripresa: {len(self.messages)} messaggi (la conversazione continua)")
+        self.view.notice(f"Session {chosen.id} resumed: {len(self.messages)} messages (the conversation continues)")
 
     def _redraw(self) -> None:
         """Limpa a tela e redesenha o banner (com a sessão atual)."""
@@ -206,25 +206,25 @@ class ChatCLI:
     # --------------------------------------------------------------- comandos
     def _build_commands(self) -> CommandRegistry:
         registry = CommandRegistry()
-        registry.register(Command("/aiuto", "mostra questo aiuto", self._cmd_help, ("/help",)))
+        registry.register(Command("/help", "show this help", self._cmd_help))
         registry.register(
-            Command("/pulisci", "inizia una nuova sessione vuota (e pulisce lo schermo)", self._cmd_clear, ("/clear",))
+            Command("/clear", "start a new empty session (and clear the screen)", self._cmd_clear)
         )
         if self.memory is not None:
             registry.register(
-                Command("/sessioni", "riprendi una sessione precedente (anche: /sessioni <id>)", self._cmd_sessions, ("/sessions",))
+                Command("/sessions", "resume a previous session (also: /sessions <id>)", self._cmd_sessions)
             )
         registry.register(
-            Command("/dettagli", "dettagli dei passi dell'agente: off, on o debug (senza argomento mostra lo stato)", self._cmd_details)
+            Command("/details", "agent step details: off, on or debug (no argument shows the current level)", self._cmd_details)
         )
-        registry.register(Command("/metriche", "totali accumulati della sessione", self._cmd_metrics, ("/metrics",)))
+        registry.register(Command("/metrics", "accumulated session totals", self._cmd_metrics))
         registry.register(
-            Command("/esci", "termina la chat (anche: /exit, /quit)", self._cmd_exit, ("/exit", "/quit", "exit", "quit"))
+            Command("/exit", "quit the chat (also: /quit)", self._cmd_exit, ("/quit", "exit", "quit"))
         )
         if self.agent_factory is not None:
-            registry.register(Command("/modello", "scegli il modello (anche: /modello provider:modello)", self._cmd_model))
-            registry.register(Command("/temperatura", "imposta la temperatura (anche: /temperatura 0.7)", self._cmd_temperature))
-            registry.register(Command("/thinking", "imposta il thinking (anche: /thinking high)", self._cmd_thinking))
+            registry.register(Command("/model", "choose the model (also: /model provider:model)", self._cmd_model))
+            registry.register(Command("/temperature", "set the temperature (also: /temperature 0.7)", self._cmd_temperature))
+            registry.register(Command("/thinking", "set the thinking level (also: /thinking high)", self._cmd_thinking))
         return registry
 
     def _cmd_help(self, args: str = "") -> None:
@@ -233,26 +233,26 @@ class ChatCLI:
     def _cmd_clear(self, args: str = "") -> None:
         self.messages = []
         if self.memory is not None:
-            self.memory.new_session()  # a sessão anterior continua salva e pode ser retomada com /sessioni
+            self.memory.new_session()  # a sessão anterior continua salva e pode ser retomada com /sessions
         self._redraw()
-        self.view.notice("Nuova sessione iniziata." if self.memory is not None else "Cronologia cancellata.")
+        self.view.notice("New session started." if self.memory is not None else "History cleared.")
 
     def _cmd_details(self, args: str = "") -> None:
-        """`/dettagli [off|on|debug]`: quanto mostrare dei passi dell'agente (on = anche i secondari, debug = tutto)."""
+        """`/details [off|on|debug]`: quanto mostrar dos passos do agente (on = também os secundários, debug = tudo)."""
         level = args.strip().lower()
         if not level:
-            self.view.notice(f"Dettagli: {self.verbosity} (usa /dettagli off|on|debug)")
+            self.view.notice(f"Details: {self.verbosity} (use /details off|on|debug)")
         elif level in VERBOSITY_LEVELS:
             self.verbosity = level
-            self.view.notice(f"Dettagli impostati: {level}")
+            self.view.notice(f"Details set to: {level}")
         else:
-            self.view.notice("Livello non valido (usa: off, on, debug).")
+            self.view.notice("Invalid level (use: off, on, debug).")
 
     def _cmd_metrics(self, args: str = "") -> None:
         self.view.totals_table(self.gateway.totals())
 
     def _cmd_model(self, args: str = "") -> None:
-        """`/modello` abre o menu; `/modello provider:modello` (ou número) troca direto."""
+        """`/model` abre o menu; `/model provider:modelo` (ou número) troca direto."""
         current = self.gateway.config
         choice = args
         if not choice:
@@ -262,26 +262,26 @@ class ChatCLI:
             return
         new_config = resolve_choice(choice, self.models, current)
         if new_config is None:
-            self.view.notice("Scelta non valida.")
+            self.view.notice("Invalid choice.")
             return
         if new_config.spec == current.spec:
-            self.view.notice("È già il modello in uso.")
+            self.view.notice("That model is already active.")
             return
-        self._apply_config(new_config, f"Modello impostato: {new_config.spec}")
+        self._apply_config(new_config, f"Model set to: {new_config.spec}")
 
     def _cmd_temperature(self, args: str = "") -> None:
-        """`/temperatura` abre o seletor; `/temperatura 0.7` (ou `default`) aplica direto."""
+        """`/temperature` abre o seletor; `/temperature 0.7` (ou `default`) aplica direto."""
         current = self.gateway.config
         if args:
             ok, value = parse_temperature(args)
             if not ok:
-                self.view.notice("Temperatura non valida (usa un numero tra 0 e 2, oppure 'default').")
+                self.view.notice("Invalid temperature (use a number between 0 and 2, or 'default').")
                 return
         else:
             picked = self._pick_setting(
-                "Temperatura", [label for label, _ in TEMPERATURES],
+                "Temperature", [label for label, _ in TEMPERATURES],
                 next((i for i, (_, v) in enumerate(TEMPERATURES) if v == current.temperature), 0),
-                other="Altro… (digita un numero tra 0 e 2)",
+                other="Other… (type a number between 0 and 2)",
             )
             if picked is None:
                 self.view.notice("Nessuna modifica.")
@@ -291,10 +291,10 @@ class ChatCLI:
             else:
                 ok, value = parse_temperature(self._ask_free("0-2"))
                 if not ok:
-                    self.view.notice("Temperatura non valida.")
+                    self.view.notice("Invalid temperature.")
                     return
         label = "default" if value is None else f"{value:g}"
-        self._apply_config(replace(current, temperature=value), f"Temperatura impostata: {label}")
+        self._apply_config(replace(current, temperature=value), f"Temperature set to: {label}")
 
     def _cmd_thinking(self, args: str = "") -> None:
         """`/thinking` abre o seletor; `/thinking high` (off/low/medium/high/default) aplica direto."""
@@ -302,7 +302,7 @@ class ChatCLI:
         if args:
             ok, value = parse_thinking(args)
             if not ok:
-                self.view.notice("Livello non valido (usa: default, off, low, medium, high).")
+                self.view.notice("Invalid level (use: default, off, low, medium, high).")
                 return
         else:
             picked = self._pick_setting(
@@ -313,7 +313,7 @@ class ChatCLI:
                 self.view.notice("Nessuna modifica.")
                 return
             value = THINKING_LEVELS[picked][1]
-        self._apply_config(replace(current, thinking=value), f"Thinking impostato: {value or 'default'}")
+        self._apply_config(replace(current, thinking=value), f"Thinking set to: {value or 'default'}")
 
     # ------------------------------------------------------------ auxiliares
     def _ask_free(self, hint: str) -> str:
@@ -328,10 +328,10 @@ class ChatCLI:
         options = labels + ([other] if other else [])
         try:
             if self.prompt.interactive:
-                return self.prompt.select(options, current, title=f"Scegli: {title}")
+                return self.prompt.select(options, current, title=f"Choose: {title}")
             for i, label in enumerate(options, start=1):
                 self.console.print(f"  [bold]{i}[/]  {label}")
-            choice = self._ask_free("numero (invio per annullare)")
+            choice = self._ask_free("number (enter to cancel)")
             if choice.isdigit() and 1 <= int(choice) <= len(options):
                 return int(choice) - 1
         except (EOFError, KeyboardInterrupt):
@@ -341,29 +341,29 @@ class ChatCLI:
     def _apply_config(self, new_config: Any, message: str) -> None:
         """Reconstrói agente/gateway com a nova configuração; em caso de erro mantém a anterior."""
         try:
-            with self.view.status(f"applico {new_config.spec}…"):
+            with self.view.status(f"applying {new_config.spec}…"):
                 agent, gateway = self.agent_factory(new_config)
         except Exception as e:
-            self.view.error(e, f"configurazione di {new_config.spec} (modello precedente mantenuto)")
+            self.view.error(e, f"configuring {new_config.spec} (previous model kept)")
             return
         self.agent, self.gateway = agent, gateway
         self.agent_name = new_config.model_id
         self.banner.agent_name = self.view.agent_name = self.agent_name
-        self.view.notice(f"{message} (la conversazione continua)")
+        self.view.notice(f"{message} (the conversation continues)")
 
     def _pick_model(self, current_spec: str) -> str:
         """Pede o modelo ao usuário: seletor com setas (terminal) ou menu numerado (fallback)."""
-        other = "Altro… (digita provider:modello)"
+        other = "Other… (type provider:model)"
         try:
             if self.prompt.interactive:
                 options = [m.spec for m in self.models] + [other]
                 current = next((i for i, m in enumerate(self.models) if m.spec == current_spec), 0)
-                picked = self.prompt.select(options, current, title="Scegli il modello")
+                picked = self.prompt.select(options, current, title="Choose a model")
                 if picked is None:
                     return ""
                 if picked < len(self.models):
                     return self.models[picked].spec
-                return self.view.model_prompt().strip()  # "Altro…": texto livre
+                return self.view.model_prompt().strip()  # "Other…": texto livre
             self.view.model_menu(self.models, current_spec)
             return self.view.model_prompt().strip()
         except (EOFError, KeyboardInterrupt):

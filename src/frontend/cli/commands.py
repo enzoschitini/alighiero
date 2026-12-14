@@ -1,4 +1,4 @@
-"""Registro de comandos (/aiuto, /esci, ...): nomes, aliases e despacho."""
+"""Registro de comandos (/help, /exit, ...): nomes, aliases e despacho."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Callable
 
 @dataclass
 class Command:
-    name: str                              # ex.: "/aiuto"
+    name: str                              # ex.: "/help"
     description: str
     handler: Callable[[str], None]         # recebe os argumentos digitados após o nome
     aliases: tuple[str, ...] = field(default_factory=tuple)
@@ -32,7 +32,7 @@ class CommandRegistry:
         return key.startswith("/") or key in self._lookup
 
     def dispatch(self, text: str) -> bool:
-        """Executa o comando (`/modello openai:gpt-5` -> args="openai:gpt-5").
+        """Executa o comando (`/model openai:gpt-5` -> args="openai:gpt-5").
 
         Devolve False se o texto não corresponde a nenhum comando."""
         name, _, args = text.strip().partition(" ")

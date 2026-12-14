@@ -19,7 +19,7 @@ export class Toast {
       clearTimeout(this.timer);
       this.timer = setTimeout(() => { this.node.hidden = true; }, this.duration);
     } catch (error) {
-      log.error("avviso non mostrato", message, error);
+      log.error("notice not shown", message, error);
     }
   }
 }

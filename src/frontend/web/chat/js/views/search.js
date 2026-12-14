@@ -44,7 +44,7 @@ export class SearchDialog {
       this.node.showModal();
       this.input.focus();
     } catch (error) {
-      log.error("ricerca non aperta", error);
+      log.error("search not opened", error);
     }
   }
 
@@ -61,7 +61,7 @@ export class SearchDialog {
       this.show(this.sessions.filter((session) => !query || fold(sessionName(session)).includes(fold(query))));
       if (query) this.timer = setTimeout(() => this.searchMessages(query, ticket), DELAY_MS);
     } catch (error) {
-      log.error("filtro fallito", error);
+      log.error("filter failed", error);
     }
   }
 
@@ -72,7 +72,7 @@ export class SearchDialog {
       this.snippets = new Map(results.map((result) => [result.id, result.snippet]));
       this.show(this.sessions.filter((session) => this.snippets.has(session.id)));
     } catch (error) {
-      log.error("ricerca nei messaggi fallita", error);
+      log.error("message search failed", error);
     }
   }
 

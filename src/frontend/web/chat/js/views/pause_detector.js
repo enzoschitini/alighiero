@@ -27,14 +27,14 @@ export class PauseDetector {
   start() {
     try {
       this.context = new this.Context();
-      this.context.resume().catch((error) => log.error("audio non ripreso", error));
+      this.context.resume().catch((error) => log.error("audio not resumed", error));
       this.analyser = this.context.createAnalyser();
       this.analyser.fftSize = 1024;
       this.samples = new Float32Array(this.analyser.fftSize);
       this.context.createMediaStreamSource(this.stream).connect(this.analyser);
       this.timer = setInterval(() => this.read(), INTERVAL_MS);
     } catch (error) {
-      log.error("pause non rilevabili: il testo arriva solo alla fine", error);
+      log.error("pauses not detectable: the text arrives only at the end", error);
       this.stop();
     }
   }
@@ -46,7 +46,7 @@ export class PauseDetector {
       const volume = Math.sqrt(this.samples.reduce((sum, value) => sum + value * value, 0) / this.samples.length);
       this.feed(volume);
     } catch (error) {
-      log.error("volume non letto", error);
+      log.error("volume not read", error);
     }
   }
 
@@ -74,10 +74,10 @@ export class PauseDetector {
   stop() {
     try {
       clearInterval(this.timer);
-      this.context?.close().catch((error) => log.error("audio non chiuso", error));
+      this.context?.close().catch((error) => log.error("audio not closed", error));
       this.context = null;
     } catch (error) {
-      log.error("rilevatore non fermato", error);
+      log.error("detector not stopped", error);
     }
   }
 }

@@ -68,7 +68,7 @@ export class Composer {
   async openPlus() {
     if (!this.menu.node.hidden && this.menu.anchor === this.plusButton) return this.menu.close();
     const results = await Promise.allSettled([this.knowledge.load(), this.skills.load(), this.modes.load()]);
-    for (const { status, reason } of results) if (status === "rejected") log.error("menu incompleto", reason);
+    for (const { status, reason } of results) if (status === "rejected") log.error("menu incomplete", reason);
     this.showPlus();
   }
 
@@ -202,7 +202,7 @@ export class Composer {
       this.plusButton.disabled = this.modelButton.disabled = disabled;
       this.updateSend();
     } catch (error) {
-      log.error("composer non aggiornato", error);
+      log.error("composer not updated", error);
     }
   }
 

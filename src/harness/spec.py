@@ -51,10 +51,10 @@ class PromptSpec:
     def __post_init__(self) -> None:
         """Confere a pasta e os marcadores `{today}` e `{messages}`."""
         if not Path(self.root).is_dir():
-            reject(f"prompts.root non è una cartella: {self.root}")
+            reject(f"prompts.root is not a folder: {self.root}")
         for name, marker in (("today_prompt", "{today}"), ("summary_prompt", "{messages}")):
             if marker not in getattr(self, name):
-                reject(f"prompts.{name} deve contenere {marker}")
+                reject(f"prompts.{name} must contain {marker}")
 
 
 @dataclass(frozen=True)
@@ -80,9 +80,9 @@ class TurnMode:
     def __post_init__(self) -> None:
         """Confere o identificador e o texto."""
         if not _AGENT_ID.match(self.id):
-            reject(f"modo non valido: {self.id!r} (usa a-z, 0-9, _ e -)")
+            reject(f"invalid mode: {self.id!r} (use a-z, 0-9, _ and -)")
         if not self.prompt.strip():
-            reject(f"il modo {self.id!r} non ha prompt")
+            reject(f"mode {self.id!r} has no prompt")
 
 
 @dataclass(frozen=True)
@@ -115,17 +115,17 @@ class AgentSpec:
     def __post_init__(self) -> None:
         """Valida identificador, workspace, subagents e o nome de grupo reservado."""
         if not _AGENT_ID.match(self.id):
-            reject(f"id non valido: {self.id!r} (usa a-z, 0-9, _ e -)")
+            reject(f"invalid id: {self.id!r} (use a-z, 0-9, _ and -)")
         if not Path(self.workspace).is_dir():
-            reject(f"workspace non è una cartella: {self.workspace}")
+            reject(f"workspace is not a folder: {self.workspace}")
         names = [definition.name for definition in self.subagents]
         if len(names) != len(set(names)):
-            reject(f"subagent ripetuto: {names}")
+            reject(f"duplicate subagent: {names}")
         if FILES_GROUP in self.tool_groups:
-            reject(f"il gruppo {FILES_GROUP!r} è riservato al harness")
+            reject(f"group {FILES_GROUP!r} is reserved for the harness")
         modes = [mode.id for mode in self.modes]
         if len(modes) != len(set(modes)):
-            reject(f"modo ripetuto: {modes}")
+            reject(f"duplicate mode: {modes}")
 
     def group_factories(self) -> dict[str, ToolFactory]:
         """Os grupos do agente mais o `files`, preso ao workspace dele."""

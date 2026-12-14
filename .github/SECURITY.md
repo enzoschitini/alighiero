@@ -27,7 +27,7 @@ Flaws in third-party services or libraries should be reported to their maintaine
 
 ## Using Alighiero safely
 
-- The web chat and the tracing dashboard are meant for local use. They listen on `127.0.0.1` by default and have no login. Do not expose them to a network, for example with the web chat's `--host` option or through a proxy or tunnel.
+- The web chat and the tracing dashboard are meant for local use. They listen on `localhost` by default and have no login. Do not expose them to a network, for example with the web chat's `--host` option or through a proxy or tunnel.
 - Keep API keys in `.env`, which git ignores. Do not commit it.
 - Conversations, attachments and traces are stored on your machine under `local_database/`. Traces include full prompts and replies, so treat that folder as sensitive.
 - What you send to an agent goes to the external services it uses, such as the model provider, web search and the vector database.

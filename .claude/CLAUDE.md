@@ -13,6 +13,7 @@ uv run python -m pytest tests                      # all tests (offline, no API 
 uv run python -m pytest tests/test_agents.py       # one file
 uv run python -m pytest tests/test_agents.py -k laura   # tests matching a name
 
+uv run alighiero [web tracing cli] [--agent NAME]       # launcher: menu (or names) to start several interfaces in one terminal
 uv run python -m src.frontend.cli [--agent laura|laura-deep]
 uv run python -m src.frontend.web.server [--port 8000]
 uv run python -m src.frontend.tracing [--port 8100]     # --check validates the JS/CSS, --smoke tests the UI without a browser
@@ -63,7 +64,7 @@ Persistence goes through the ports in `storage/base.py`, chosen by `storage/fact
 
 ### Web frontend
 
-Both UIs are plain JavaScript with no build step, no framework and no CDN, served by stdlib HTTP servers bound to 127.0.0.1.
+Both UIs are plain JavaScript with no build step, no framework and no CDN, served by stdlib HTTP servers bound to localhost.
 
 - Chat (`frontend/web/chat/`): ES modules; CSP is `script-src 'self'`, so no inline scripts. The route list is in the docstring of `frontend/web/server/app.py`.
 - Tracing (`frontend/tracing/src/`): files concatenated in alphabetical order into one HTML page, under the global `TA` namespace (conventions in `frontend/tracing/README.md`).
@@ -72,7 +73,7 @@ An application is registered in three places: `applications/catalog.py`, `RUNNER
 
 ## Conventions
 
-- Comments and docstrings are in Portuguese; identifiers are in English. CLI texts and many user-facing errors are in Italian; the web chat UI is in English. Match the file you are editing.
+- Comments and docstrings are in Portuguese; identifiers are in English. Every user-facing text (CLI, web chat, launcher, errors, logs, argparse help) is in English. The agents' prompts (`prompts/**/*.md`) are in Portuguese.
 - Entry points insert the repo root into `sys.path` before importing (hence `# noqa: E402`), so they also run with the editor's Play button. Keep it.
 
 ## Outdated documentation

@@ -1,22 +1,22 @@
-"""Opções dos seletores /temperatura e /thinking e interpretação do que foi digitado."""
+"""Opções dos seletores /temperature e /thinking e interpretação do que foi digitado."""
 
 from __future__ import annotations
 
-# Opções dos seletores /temperatura e /thinking: (rótulo, valor). None = padrão do modelo.
+# Opções dos seletores /temperature e /thinking: (rótulo, valor). None = padrão do modelo.
 TEMPERATURES: list[tuple[str, float | None]] = [
-    ("Padrão del modello", None),
-    ("0.0  · preciso, deterministico", 0.0),
-    ("0.3  · equilibrato", 0.3),
-    ("0.7  · creativo", 0.7),
-    ("1.0  · molto creativo", 1.0),
+    ("Model default", None),
+    ("0.0  · precise, deterministic", 0.0),
+    ("0.3  · balanced", 0.3),
+    ("0.7  · creative", 0.7),
+    ("1.0  · very creative", 1.0),
 ]
 
 THINKING_LEVELS: list[tuple[str, str | None]] = [
-    ("Padrão del modello", None),
-    ("Disattivato", "off"),
-    ("Basso", "low"),
-    ("Medio", "medium"),
-    ("Alto", "high"),
+    ("Model default", None),
+    ("Off", "off"),
+    ("Low", "low"),
+    ("Medium", "medium"),
+    ("High", "high"),
 ]
 
 _THINKING_ALIASES = {

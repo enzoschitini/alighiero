@@ -5,7 +5,7 @@
                    configs[/<hash>|/diff], llm_calls, tool_calls
   erros            `{"error": "mensagem"}` com 400/403/404/405/500 (o 500 não leva stacktrace no corpo; ele vai ao stderr)
 
-Escuta só em 127.0.0.1/localhost/::1 e rejeita `Origin`/`Host` de outro host (como o servidor da interface web)."""
+Escuta só em localhost/127.0.0.1/::1 e rejeita `Origin`/`Host` de outro host (como o servidor da interface web)."""
 
 from __future__ import annotations
 
@@ -130,10 +130,10 @@ class _Server6(_Server):
     address_family = socket.AF_INET6
 
 
-def make_server(data_dir: Path | str, host: str = "127.0.0.1", port: int = 8100) -> ThreadingHTTPServer:
+def make_server(data_dir: Path | str, host: str = "localhost", port: int = 8100) -> ThreadingHTTPServer:
     """Servidor pronto (ainda sem `serve_forever`). `port=0` escolhe uma porta livre (`server.server_address[1]`)."""
     if host not in LOCAL_HOSTS:
-        raise ValueError(f"host {host!r} não permitido: use 127.0.0.1, localhost ou ::1 (os dados são locais)")
+        raise ValueError(f"host {host!r} não permitido: use localhost, 127.0.0.1 ou ::1 (os dados são locais)")
     handler = type("BoundHandler", (Handler,), {"repository": TraceRepository(Path(data_dir))})
     server = (_Server6 if host == "::1" else _Server)((host, port), handler)
     server.repository = handler.repository   # type: ignore[attr-defined]

@@ -37,7 +37,7 @@
   POST /api/session/new    começa uma sessão vazia
   POST /api/session/resume {"id": "..."} retoma uma sessão salva
 
-Escuta só em 127.0.0.1: o agente gasta crédito de API e tem acesso à pasta do pacote."""
+Escuta só em localhost: o agente gasta crédito de API e tem acesso à pasta do pacote."""
 
 from __future__ import annotations
 
@@ -448,7 +448,7 @@ class Handler(SimpleHTTPRequestHandler):
         self._stream(events, "the turn will finish and be saved anyway")
 
 
-def make_server(service: ChatService, host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:
+def make_server(service: ChatService, host: str = "localhost", port: int = 8000) -> ThreadingHTTPServer:
     handler = type("BoundHandler", (Handler,), {"service": service})
     server = _Server((host, port), handler)
     server.daemon_threads = True

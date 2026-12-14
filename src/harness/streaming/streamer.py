@@ -327,7 +327,7 @@ class _Run:
         res.documents = self._safe(self._collect_documents, [])
         if res.sources or res.documents:
             bus.emit(bus.make(
-                EventKind.SOURCES, Phase.INFO, id=f"sources-{self.run_id}", label="Fonti consultate",
+                EventKind.SOURCES, Phase.INFO, id=f"sources-{self.run_id}", label="Sources consulted",
                 visibility=Visibility.PRIMARY, data={"sources": res.sources, "documents": res.documents},
             ))
         data: dict[str, Any] = {

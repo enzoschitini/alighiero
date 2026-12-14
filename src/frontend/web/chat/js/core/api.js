@@ -18,7 +18,7 @@ export class ApiClient {
       if (!response.ok) throw new Error(data.error || `error ${response.status}`);
       return data;
     } catch (error) {
-      log.error(`richiesta ${path} fallita`, error);
+      log.error(`request ${path} failed`, error);
       throw error;
     }
   }
@@ -27,7 +27,7 @@ export class ApiClient {
     try {
       return await response.json();
     } catch (error) {
-      log.info("risposta senza JSON", error);
+      log.info("response without JSON", error);
       return {};
     }
   }
@@ -60,7 +60,7 @@ export class ApiClient {
       if (!response.ok) throw new Error(data.error || `error ${response.status}`);
       return data.text || "";
     } catch (error) {
-      log.error("trascrizione fallita", error);
+      log.error("transcription failed", error);
       throw error;
     }
   }
@@ -132,7 +132,7 @@ export class ApiClient {
     try {
       return JSON.parse(block.replace(/^data: /, ""));
     } catch (error) {
-      log.error("evento illeggibile", block, error);
+      log.error("unreadable event", block, error);
       return null;
     }
   }

@@ -26,6 +26,9 @@ dependencies = [
     "xlrd>=2.0.2",
 ]
 
+[project.scripts]
+alighiero = "src.frontend.launcher.__main__:main"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

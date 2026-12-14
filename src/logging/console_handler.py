@@ -167,7 +167,7 @@ if __name__ == "__main__":
     demo.setLevel(logging.DEBUG)
     demo.addHandler(ConsoleHandler(Console(stderr=True), DEFAULT_THEME))
     demo.debug("internal detail, only with DEBUG")
-    demo.info("agent ready at %s", "http://127.0.0.1:8000")
+    demo.info("agent ready at %s", "http://localhost:8000")
     demo.warning("slow response: %.1f s", 12.4)
     demo.error("failed to save the conversation [attempt 1]")
     demo.critical("database unavailable")

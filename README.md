@@ -165,6 +165,19 @@ Variables used only by the scripts in `src/docs/` and `study/prototypes/`, never
 
 All commands are run from the repository root, with the virtual environment active (no `uv run` needed). Every interface accepts `--agent NAME` to choose the agent (default: `laura`).
 
+### **Launcher (one command for everything)**
+
+```
+uv run alighiero
+```
+
+Shows a list of what can be started (web chat, tracing, CLI): move with the arrow keys, mark with `space` (`a` marks all), start with `enter`. Pressing `enter` with nothing marked starts only the highlighted item. Everything runs in the same terminal:
+
+- **Servers only**: the output of each one appears with a prefix (`[web]`, `[tracing]`), and `Ctrl+C` stops all of them.
+- **With the CLI**: the CLI takes the terminal, and the servers write to `local_database/launcher/<name>.log`. Leaving the CLI stops the servers too.
+
+Skip the menu by naming what to start, for example `uv run alighiero web tracing`. `--agent laura-deep` applies to the web chat and the CLI, and `--list` shows the names. Each interface below can still be started on its own.
+
 ### **CLI**
 
 ```
@@ -179,7 +192,7 @@ Interactive chat in the terminal. Set `DEEP_AGENTS_DEBUG=1` to show full traceba
 python -m src.frontend.web.server --port 5000
 ```
 
-A chat interface laid out like claude.ai: pinned and recent conversations, search (`Ctrl+K`), new chat (`Ctrl+Shift+O`), light and dark themes, live subagent steps, stop, retry and edit of the last message. The interface texts are in Italian. Default port: `8000`; default host: `127.0.0.1` (this computer only, change with `--host`).
+A chat interface laid out like claude.ai: pinned and recent conversations, search (`Ctrl+K`), new chat (`Ctrl+Shift+O`), light and dark themes, live subagent steps, stop, retry and edit of the last message. Default port: `8000`; default host: `localhost` (this computer only, change with `--host`).
 
 ### **Tracing dashboard**
 
