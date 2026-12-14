@@ -53,7 +53,7 @@ export class ConversationView {
       this.refreshActions();
       this.toBottom(true);
     } catch (error) {
-      log.error("cronologia non disegnata", error);
+      log.error("history not rendered", error);
     }
   }
 
@@ -167,7 +167,7 @@ export class ConversationView {
       void node.offsetWidth;
       node.classList.add("revealed");
     } catch (error) {
-      log.error("messaggio non raggiunto", error);
+      log.error("message not reached", error);
     }
   }
 

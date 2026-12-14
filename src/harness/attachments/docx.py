@@ -23,7 +23,7 @@ def docx_to_html(data: bytes) -> str:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             if archive.getinfo(DOCUMENT).file_size > MAX_XML:
-                raise ValueError("documento troppo grande per l'anteprima")
+                raise ValueError("document too large to preview")
             xml = archive.read(DOCUMENT)
         if b"<!DOCTYPE" in xml:
             raise ValueError("invalid document")

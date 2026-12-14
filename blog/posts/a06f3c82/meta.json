@@ -1,0 +1,22 @@
+{
+  "id": "a06f3c82",
+  "category": "agents",
+  "image": "ritratto_sommerso_tra_ricci_e_bolle.png",
+  "position": "70% 40%",
+  "date": "2026-12-14",
+  "order": 13,
+  "featured": false,
+  "tags": ["agents", "evals", "testing", "llm-judge"],
+  "en": {
+    "title": "How to evaluate an agent without fooling yourself",
+    "excerpt": "Task sets, traces, graders, repeated runs and regression checks: what makes an agent eval trustworthy, and how to start with 20 cases."
+  },
+  "pt": {
+    "title": "Como avaliar um agente sem se enganar",
+    "excerpt": "Casos de teste, traces, corretores, execuções repetidas e regressão: o que torna um eval de agente confiável e como começar com 20 casos."
+  },
+  "it": {
+    "title": "Come valutare un agente senza ingannarsi",
+    "excerpt": "Task, trace, grader, esecuzioni ripetute e regressioni: cosa rende affidabile l'eval di un agente e come cominciare con 20 casi."
+  }
+}

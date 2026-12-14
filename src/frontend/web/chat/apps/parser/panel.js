@@ -50,7 +50,7 @@ export class Panel {
       const views = { testo: () => this.textTab(), modello: () => this.modelTab(), campo: () => this.fieldTab() };
       this.body.replaceChildren(views[this.tab]());
     } catch (error) {
-      log.error("pannello non disegnato", this.tab, error);
+      log.error("panel not rendered", this.tab, error);
     }
   }
 

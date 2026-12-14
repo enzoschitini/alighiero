@@ -4,7 +4,7 @@ Lê os JSONs gravados pelo `tracing/` (`src/data/tracing/`) e os mostra num **ú
 por um servidor Python (só biblioteca padrão). Só leitura: nada aqui escreve nos dados.
 
 ```
-python -m src.tracing_app [--port 8100] [--data-dir PASTA] [--no-browser] [--host 127.0.0.1]
+python -m src.tracing_app [--port 8100] [--data-dir PASTA] [--no-browser] [--host localhost]
 python -m src.tracing_app --build saida.html      # só grava o HTML único (sem dados)
 python -m src.tracing_app --check                 # valida a sintaxe de todo o JS/CSS (usa quickjs_rs)
 ```
@@ -15,7 +15,7 @@ python -m src.tracing_app --check                 # valida a sintaxe de todo o J
 tracing_app/
   __main__.py     CLI (argparse)
   build.py        monta o HTML único: src/index.template.html + css/*.css + js/*.js (ordem alfabética)
-  server.py       ThreadingHTTPServer: GET / (HTML montado a cada request), GET /api/*, só 127.0.0.1
+  server.py       ThreadingHTTPServer: GET / (HTML montado a cada request), GET /api/*, só localhost
   repository.py   TraceRepository: lê/cacheia (por mtime) os JSONs e calcula listas, filtros, agregados
   src/
     index.template.html

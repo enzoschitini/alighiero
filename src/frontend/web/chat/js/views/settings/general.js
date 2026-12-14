@@ -28,7 +28,7 @@ export class GeneralSection {
       this.profileChanged();
       this.update(this.store.state, this.store.busy);
     } catch (error) {
-      log.error("sezione non disegnata", error);
+      log.error("section not rendered", error);
     }
   }
 

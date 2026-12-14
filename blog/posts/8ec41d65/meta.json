@@ -1,0 +1,22 @@
+{
+  "id": "8ec41d65",
+  "category": "reflections",
+  "image": "volto_con_gigli_e_capelli_dorati.jpeg",
+  "position": "30% 45%",
+  "date": "2026-12-14",
+  "order": 15,
+  "featured": false,
+  "tags": ["hallucinations", "verification", "rag", "fact-checking"],
+  "en": {
+    "title": "How to check what a model tells you",
+    "excerpt": "Why language models make things up, what it has already cost, what lowers the error rate without removing it, and a verification routine anyone can use."
+  },
+  "pt": {
+    "title": "Como conferir o que um modelo diz a você",
+    "excerpt": "Por que modelos de linguagem inventam, o que isso já custou, o que reduz os erros sem acabar com eles e uma rotina de verificação que qualquer pessoa pode usar."
+  },
+  "it": {
+    "title": "Come controllare quello che ti dice un modello",
+    "excerpt": "Perché i modelli linguistici inventano, quanto è già costato, che cosa riduce gli errori senza eliminarli e una routine di verifica alla portata di tutti."
+  }
+}

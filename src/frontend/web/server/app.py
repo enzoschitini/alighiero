@@ -9,9 +9,9 @@
   GET  /api/agents/<id>    one agent in detail: summary + system_prompt, tools, skills, subagents, limits (read-only)
   POST /api/agent          {"id": "..."} switches the agent: opens a new, empty chat with it (each agent keeps its own
                            chats); 409 while a reply is running. POST /api/chat may carry "agent_id": a mismatch is a 409
-  POST /api/model          {"model": "provider:modello"} cambia il modello (come /modello nella CLI)
+  POST /api/model          {"model": "provider:modello"} cambia il modello (come /model nella CLI)
   GET  /api/usage?period=7d|30d|all   resumo de uso (do rastreamento)
-  GET  /api/images         nomes dos arquivos da pasta `image/` (servidos em /image/<nome>; capas do blog)
+  GET  /content/<arquivo>  artigos do blog (pasta `blog/` da raiz; só .json e .md); capas em /image/<nome>
   GET  /api/export         baixa todas as conversas em JSON
   GET  /api/search?q=      conversas que têm o termo no nome ou nas mensagens, com o trecho encontrado
   GET  /api/applications/<id>/options   o que a tela da aplicação precisa (modelos, padrões)
@@ -37,7 +37,7 @@
   POST /api/session/new    começa uma sessão vazia
   POST /api/session/resume {"id": "..."} retoma uma sessão salva
 
-Escuta só em 127.0.0.1: o agente gasta crédito de API e tem acesso à pasta do pacote."""
+Escuta só em localhost: o agente gasta crédito de API e tem acesso à pasta do pacote."""
 
 from __future__ import annotations
 
@@ -62,6 +62,7 @@ from src.frontend.web.server import knowledge
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "chat"
 IMAGE_DIR = Path(__file__).resolve().parents[4] / "image"
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".gif")
+BLOG_DIR = Path(__file__).resolve().parents[4] / "blog"
 MAX_BODY = 64 * 1024
 MAX_APP_BODY = 1024 * 1024
 CONTENT_SECURITY_POLICY = (
@@ -95,18 +96,24 @@ class Handler(SimpleHTTPRequestHandler):
     extensions_map = {
         **SimpleHTTPRequestHandler.extensions_map,
         ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".svg": "image/svg+xml",
+        ".md": "text/markdown; charset=utf-8", ".json": "application/json; charset=utf-8",
     }
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, directory=str(FRONTEND_DIR), **kwargs)
 
     def translate_path(self, path: str) -> str:
-        """`/image/<arquivo>` vem da pasta `image/` da raiz do repo (só imagens, sem subpastas); o resto, do front."""
+        """`/image/<arquivo>` vem da pasta `image/` da raiz do repo (só imagens, sem subpastas); `/content/...` vem da pasta `blog/`; o resto, do front."""
         route = unquote(urlsplit(path).path)
         if route.startswith("/image/"):
             name = route.removeprefix("/image/")
             if name and "/" not in name and "\\" not in name and not name.startswith(".") and name.lower().endswith(IMAGE_SUFFIXES):
                 return str(IMAGE_DIR / name)
+            return str(FRONTEND_DIR / "__not_found__")
+        if route.startswith("/content/"):
+            target = (BLOG_DIR / route.removeprefix("/content/")).resolve()
+            if target.is_relative_to(BLOG_DIR) and target.suffix in (".json", ".md") and target.is_file():
+                return str(target)
             return str(FRONTEND_DIR / "__not_found__")
         return super().translate_path(path)
 
@@ -196,8 +203,6 @@ class Handler(SimpleHTTPRequestHandler):
             return self._applications()
         if url.path == "/api/agents":
             return self._agents(list_agents)
-        if url.path == "/api/images":
-            return self._images()
         if url.path == "/api/knowledge/bases":
             return self._knowledge_call(knowledge.list_bases)
         parts = url.path.strip("/").split("/")
@@ -357,16 +362,6 @@ class Handler(SimpleHTTPRequestHandler):
                 pass
         self.close_connection = True
 
-    def _images(self) -> None:
-        """Lista as imagens da pasta `image/` (o blog escolhe capas entre elas); pasta ausente = lista vazia."""
-        try:
-            names = sorted(f.name for f in IMAGE_DIR.iterdir()
-                           if f.is_file() and f.suffix.lower() in IMAGE_SUFFIXES and not f.name.startswith((".", "profile"))) if IMAGE_DIR.is_dir() else []
-            self._json({"images": names})
-        except Exception:
-            logger.exception("failed to list the images")
-            self._json({"error": "images unavailable"}, HTTPStatus.INTERNAL_SERVER_ERROR)
-
     def _export(self) -> None:
         """Envia as conversas como arquivo para baixar."""
         try:
@@ -448,7 +443,7 @@ class Handler(SimpleHTTPRequestHandler):
         self._stream(events, "the turn will finish and be saved anyway")
 
 
-def make_server(service: ChatService, host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:
+def make_server(service: ChatService, host: str = "localhost", port: int = 8000) -> ThreadingHTTPServer:
     handler = type("BoundHandler", (Handler,), {"service": service})
     server = _Server((host, port), handler)
     server.daemon_threads = True

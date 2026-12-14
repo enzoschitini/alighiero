@@ -33,7 +33,7 @@ export class MessageRail {
       this.hidePreview();
       this.queueMark();
     } catch (error) {
-      log.error("indice non disegnato", error);
+      log.error("index not rendered", error);
     }
   }
 
@@ -76,7 +76,7 @@ export class MessageRail {
       });
       this.keepVisible(this.ticks[current]);
     } catch (error) {
-      log.error("posizione non segnata", error);
+      log.error("position not marked", error);
     }
   }
 

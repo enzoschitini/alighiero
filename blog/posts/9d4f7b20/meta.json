@@ -1,0 +1,22 @@
+{
+  "id": "9d4f7b20",
+  "category": "models",
+  "image": "volto_con_gigli_e_capelli_dorati.jpeg",
+  "position": "50% 28%",
+  "date": "2026-12-14",
+  "order": 2,
+  "featured": false,
+  "tags": ["model-selection", "evals", "benchmarks", "pricing", "open-weights"],
+  "en": {
+    "title": "How to choose a model: requirements first, leaderboards last",
+    "excerpt": "Quality, latency, price, context, privacy and open weights: how to rule models out, read benchmarks with caution and settle the choice with a small eval of your own."
+  },
+  "pt": {
+    "title": "Como escolher um modelo: requisitos primeiro, rankings por último",
+    "excerpt": "Qualidade, latência, preço, contexto, privacidade e pesos abertos: como descartar modelos, ler benchmarks com cautela e decidir com uma pequena eval sua."
+  },
+  "it": {
+    "title": "Come scegliere un modello: prima i requisiti, poi le classifiche",
+    "excerpt": "Qualità, latenza, prezzo, contesto, privacy e pesi aperti: come escludere i modelli, leggere con cautela i benchmark e decidere con una piccola eval tua."
+  }
+}

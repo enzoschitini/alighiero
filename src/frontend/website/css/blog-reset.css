@@ -1,0 +1,13 @@
+/* Entre o CSS do site e o do app: desfaz o que o site aplica a títulos, seções e botões dentro do blog. */
+#blog{color-scheme:dark;--sans:"Inter",system-ui,"Segoe UI",sans-serif;position:fixed;z-index:20;inset:64px 0 0;overflow-y:auto;background:var(--bg);color:var(--text);font:400 14px/1.5 var(--sans)}
+body.on-blog{overflow:hidden}
+body.on-blog .foot{display:none}
+#blog[hidden],#blog [hidden]{display:none!important}
+:where(#blog) h1,:where(#blog) h2,:where(#blog) h3{letter-spacing:normal;line-height:1.2;text-wrap:balance}
+:where(#blog) section{padding:0}
+:where(#blog) button{background:none;border:0;padding:0;text-align:inherit}
+:where(#blog) button,:where(#blog) input,:where(#blog) textarea{font:inherit;color:inherit}
+:where(#blog) .btn{display:inline-grid;place-items:center;min-height:0;white-space:nowrap;text-align:center;font-size:14px}
+.toast{position:fixed;left:50%;top:72px;translate:-50% 0;z-index:60;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:10px;background:#2a2a2a;border:1px solid #ffffff29;font-size:.86rem}
+/* sem a barra lateral do app, o botão que a abre não aparece */
+#blog .only-narrow{display:none}

@@ -51,15 +51,15 @@ def _hint(error: BaseException) -> str | None:
     names = " ".join(type(e).__name__ for e in [error, *_cause_chain(error)])
     text = " ".join(str(e) for e in [error, *_cause_chain(error)]).lower()
     if "AuthenticationError" in names or "api key" in text or "api_key" in text or "401" in text:
-        return "Controlla la chiave API del provider (variabile d'ambiente / .env)."
+        return "Check the provider's API key (environment variable / .env)."
     if "NotFoundError" in names or "model_not_found" in text or "does not exist" in text:
-        return "Il modello potrebbe non esistere o non essere accessibile: cambia con /modello."
+        return "The model may not exist or may not be accessible: switch with /model."
     if "RateLimitError" in names or "429" in text:
-        return "Limite di richieste/quota raggiunto: riprova tra poco o cambia modello."
+        return "Rate limit or quota reached: try again shortly or switch models."
     if "Timeout" in names or "timed out" in text:
-        return "Timeout: riprova, oppure aumenta `timeout` in ModelConfig."
+        return "Timeout: try again, or increase `timeout` in ModelConfig."
     if "Connection" in names or "connect" in text:
-        return "Problema di rete: controlla la connessione/proxy."
+        return "Network problem: check your connection/proxy."
     return None
 
 
@@ -75,8 +75,8 @@ class Renderer:
         self.console.print(Rule(style=MUTED))
 
     def user_message(self, text: str) -> None:
-        """Mostra un messaggio dell'utente (utile per rivedere la cronologia)."""
-        self._panel(Text(text), f"[bold {USER_COLOR}]Tu[/]", USER_COLOR)
+        """Mostra uma mensagem do usuário (útil para rever o histórico)."""
+        self._panel(Text(text), f"[bold {USER_COLOR}]You[/]", USER_COLOR)
 
     def agent_panel(self, text: str) -> Panel:
         """Painel da resposta do agente (também usado ao vivo, durante o streaming)."""
@@ -94,7 +94,7 @@ class Renderer:
         return LiveTurn(self, verbosity)
 
     def sources(self, sources: list[dict[str, Any]]) -> None:
-        """Seção "Fonti": sites do turno (canal lateral, já deduplicados; repetições de URL são ignoradas mesmo assim)."""
+        """Seção "Sources": sites do turno (canal lateral, já deduplicados; repetições de URL são ignoradas mesmo assim)."""
         seen: set[str] = set()
         rows: list[dict[str, str]] = []
         for item in sources:
@@ -111,7 +111,7 @@ class Renderer:
             cell.append(f"\n{row['domain']}  ", style=AGENT_COLOR)
             cell.append(row["url"], style=MUTED)
             table.add_row(str(i), cell)
-        self._panel(table, f"[bold {AGENT_COLOR}]Fonti[/] [{MUTED}]({len(rows)})[/]", MUTED)
+        self._panel(table, f"[bold {AGENT_COLOR}]Sources[/] [{MUTED}]({len(rows)})[/]", MUTED)
 
     def metrics(self, report: Any, stats: Any = None) -> None:
         self.metrics_line(format_metrics(report, stats))
@@ -123,7 +123,7 @@ class Renderer:
     def status(self, message: str | None = None):
         """Spinner de espera (context manager)."""
         return self.console.status(
-            f"[{AGENT_COLOR}]{message or f'{self.agent_name} sta pensando…'}[/]",
+            f"[{AGENT_COLOR}]{message or f'{self.agent_name} is thinking…'}[/]",
             spinner="dots",
             spinner_style=AGENT_COLOR,
         )
@@ -134,44 +134,44 @@ class Renderer:
         Com DEEP_AGENTS_DEBUG=1 mostra também o traceback completo."""
         body = Text()
         if context:
-            body.append("Dove: ", style=f"bold {ERROR_COLOR}")
+            body.append("Where: ", style=f"bold {ERROR_COLOR}")
             body.append(f"{context}\n")
-        body.append("Tipo: ", style=f"bold {ERROR_COLOR}")
+        body.append("Type: ", style=f"bold {ERROR_COLOR}")
         body.append(f"{type(error).__module__}.{type(error).__qualname__}\n")
-        body.append("Messaggio: ", style=f"bold {ERROR_COLOR}")
-        body.append(f"{str(error).strip() or '(nessun messaggio)'}\n")
+        body.append("Message: ", style=f"bold {ERROR_COLOR}")
+        body.append(f"{str(error).strip() or '(no message)'}\n")
 
         for cause in _cause_chain(error):
-            body.append("Causa: ", style=f"bold {ERROR_COLOR}")
-            body.append(f"{type(cause).__qualname__}: {str(cause).strip() or '(nessun messaggio)'}\n")
+            body.append("Cause: ", style=f"bold {ERROR_COLOR}")
+            body.append(f"{type(cause).__qualname__}: {str(cause).strip() or '(no message)'}\n")
 
         origin = _origin(error)
         if origin:
-            body.append("Origine: ", style=f"bold {ERROR_COLOR}")
+            body.append("Origin: ", style=f"bold {ERROR_COLOR}")
             body.append(origin, style=MUTED)
             body.append("\n")
 
         hint = _hint(error)
         if hint:
-            body.append("\nSuggerimento: ", style="bold yellow")
+            body.append("\nHint: ", style="bold yellow")
             body.append(hint)
 
         body.rstrip()
-        self._panel(body, f"[bold {ERROR_COLOR}]✖ Errore[/]", ERROR_COLOR)
+        self._panel(body, f"[bold {ERROR_COLOR}]✖ Error[/]", ERROR_COLOR)
         if os.environ.get("DEEP_AGENTS_DEBUG"):
             self.console.print_exception(show_locals=False)
         else:
-            self.console.print(f"  [{MUTED}]traceback completo: DEEP_AGENTS_DEBUG=1[/]")
+            self.console.print(f"  [{MUTED}]full traceback: DEEP_AGENTS_DEBUG=1[/]")
         self.console.print()
 
     def notice(self, message: str) -> None:
         self.console.print(f"[{MUTED}]{message}[/]\n")
 
     def unknown_command(self, text: str) -> None:
-        self.console.print(f"[{ERROR_COLOR}]Comando sconosciuto:[/] {text}  [{MUTED}](usa /aiuto)[/]\n")
+        self.console.print(f"[{ERROR_COLOR}]Unknown command:[/] {text}  [{MUTED}](try /help)[/]\n")
 
     def goodbye(self) -> None:
-        self.console.print(f"\n[{MUTED}]A presto! 👋[/]\n")
+        self.console.print(f"\n[{MUTED}]See you soon! 👋[/]\n")
 
     # -- tabelas
     def commands_table(self, rows: list[tuple[str, str]]) -> None:
@@ -180,7 +180,7 @@ class Renderer:
         table.add_column(style=MUTED)
         for name, description in rows:
             table.add_row(name, description)
-        self._panel(table, "Comandi", MUTED)
+        self._panel(table, "Commands", MUTED)
 
     def totals_table(self, totals: dict[str, Any]) -> None:
         table = Table(box=None, show_header=False, padding=(0, 2))
@@ -188,7 +188,7 @@ class Renderer:
         table.add_column(style="bold")
         for key, value in totals.items():
             table.add_row(str(key), f"{value:.4f}" if isinstance(value, float) else str(value))
-        self._panel(table, "Sessione", MUTED)
+        self._panel(table, "Session", MUTED)
 
     def model_menu(self, models: list, current_spec: str) -> None:
         table = Table(box=None, show_header=False, padding=(0, 2))
@@ -197,8 +197,8 @@ class Renderer:
         table.add_column(style=AGENT_COLOR)
         for i, m in enumerate(models, start=1):
             is_current = m.spec == current_spec
-            table.add_row(str(i), m.spec, "● attuale" if is_current else "")
-        self._panel(table, "Scegli il modello", AGENT_COLOR)
+            table.add_row(str(i), m.spec, "● current" if is_current else "")
+        self._panel(table, "Choose a model", AGENT_COLOR)
 
     @staticmethod
     def session_label(info: Any, is_current: bool) -> str:
@@ -206,11 +206,11 @@ class Renderer:
         preview = " ".join((getattr(info, "title", "") or info.preview).split())
         if len(preview) > 50:
             preview = preview[:49] + "…"
-        mark = "  ● attuale" if is_current else ""
+        mark = "  ● current" if is_current else ""
         return f"{info.id}  ·  {info.count} msg  ·  {info.updated_at[:10]}  ·  {preview}{mark}"
 
     def model_prompt(self) -> str:
-        return self.console.input(f"[{MUTED}]numero o provider:modello (invio per annullare)[/] [bold {USER_COLOR}]❯[/] ")
+        return self.console.input(f"[{MUTED}]number or provider:model (enter to cancel)[/] [bold {USER_COLOR}]❯[/] ")
 
     # -- interno
     def _panel(self, content: Any, title: str, color: str, *, padding: tuple[int, int] = (0, 1)) -> None:

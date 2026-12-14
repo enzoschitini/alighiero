@@ -1,7 +1,8 @@
 import { el, icon } from "../js/ui/dom.js";
+import { tr } from "./i18n.js";
 import { categoryOf, formatDate, imageUrl } from "./store.js";
 
-export const postHref = (item) => `#blog/${item.slug}`;
+export const postHref = (item) => `#blog/${item.id}`;
 export const categoryHref = (id) => `#blog/category/${id}`;
 
 /** Imagem de capa sobre um fundo da cor da categoria (aparece se a imagem não carregar). */
@@ -20,11 +21,10 @@ export function dot(color) {
   return node;
 }
 
-export function kicker(item, { date = false } = {}) {
+export function kicker(item) {
   const category = categoryOf(item.category);
-  const parts = [category.name, `${item.minutes} min read`];
-  if (date) parts.push(formatDate(item.date));
-  return el("div", { class: "blog-kicker" }, dot(category.color), el("span", { text: parts.join(" · ") }));
+  return el("div", { class: "blog-kicker" }, dot(category.color),
+    el("span", { text: `${category.name} · ${item.minutes} ${tr("min read")}` }));
 }
 
 /** Cartão de um post. `large` ocupa metade da grade (capa grande); o padrão ocupa um terço. */
@@ -38,8 +38,7 @@ export function postCard(item, { large = false } = {}) {
       el("p", { class: "blog-card-excerpt", text: item.excerpt }),
       el("div", { class: "blog-card-foot" },
         el("span", { text: formatDate(item.date) }),
-        item.status === "draft" ? el("span", { class: "blog-badge", text: "Draft" }) : null,
-        el("span", { class: "blog-card-more" }, "Read", icon("arrow", "icon-sm")))));
+        el("span", { class: "blog-card-more" }, tr("Read"), icon("arrow", "icon-sm")))));
 }
 
 export function emptyState(title, text) {

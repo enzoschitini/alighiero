@@ -18,7 +18,7 @@ from src.frontend.tracing.build import build_html, check_syntax  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m src.frontend.tracing", description="Interface do rastreamento (HTML único + API local).")
-    ap.add_argument("--host", default="127.0.0.1", help="só 127.0.0.1/localhost são aceitos (dados locais)")
+    ap.add_argument("--host", default="localhost", help="só localhost/127.0.0.1/::1 são aceitos (dados locais)")
     ap.add_argument("--port", type=int, default=8100)
     ap.add_argument("--data-dir", type=Path, default=DEFAULT_DIR, help=f"pasta dos JSONs do tracing (padrão: {DEFAULT_DIR})")
     ap.add_argument("--no-browser", action="store_true", help="não abre o navegador")

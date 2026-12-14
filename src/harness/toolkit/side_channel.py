@@ -25,7 +25,7 @@ class SideChannel:
     """Coleção thread-safe de publicações (subagentes podem rodar tools em paralelo)."""
 
     def __init__(self, session_provider: Callable[[], str] | None = None) -> None:
-        """`session_provider` devolve o ID da sessão atual (acompanha /pulisci e /sessioni)."""
+        """`session_provider` devolve o ID da sessão atual (acompanha /clear e /sessions)."""
         self._session_provider = session_provider or (lambda: "default")
         self._publications: list[Publication] = []
         self._subscribers: list[Callable[[Publication], None]] = []

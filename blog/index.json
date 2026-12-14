@@ -1,0 +1,544 @@
+{
+ "categories": [
+  {
+   "id": "mcp",
+   "color": "#d97757",
+   "image": "collage_classico_di_paesaggi_e_statue_antiche.png",
+   "position": "50% 40%",
+   "name": {
+    "en": "MCP",
+    "pt": "MCP",
+    "it": "MCP"
+   },
+   "blurb": {
+    "en": "The Model Context Protocol: servers, tools, resources and the plumbing that lets a model reach your world.",
+    "pt": "Model Context Protocol: servidores, ferramentas, recursos e o encanamento que leva o modelo até o seu mundo.",
+    "it": "Il Model Context Protocol: server, strumenti, risorse e i collegamenti che portano il modello nel tuo mondo."
+   }
+  },
+  {
+   "id": "models",
+   "color": "#6a9bcc",
+   "image": "volto_con_gigli_e_capelli_dorati.jpeg",
+   "position": "50% 30%",
+   "name": {
+    "en": "Models",
+    "pt": "Modelos",
+    "it": "Modelli"
+   },
+   "blurb": {
+    "en": "Claude, GPT, Gemini and the open ones: what each is good at, what it costs and how to pick.",
+    "pt": "Claude, GPT, Gemini e os abertos: no que cada um é bom, quanto custa e como escolher.",
+    "it": "Claude, GPT, Gemini e quelli aperti: in cosa è bravo ciascuno, quanto costa e come scegliere."
+   }
+  },
+  {
+   "id": "agents",
+   "color": "#7c8f6a",
+   "image": "dante_e_virgilio_nella_nebbia.png",
+   "position": "50% 50%",
+   "name": {
+    "en": "Agents",
+    "pt": "Agentes",
+    "it": "Agenti"
+   },
+   "blurb": {
+    "en": "Planning, delegation, subagents and the harness that keeps an agent making sound decisions.",
+    "pt": "Planejamento, delegação, subagentes e o harness que mantém o agente decidindo bem.",
+    "it": "Pianificazione, delega, subagenti e l'harness che aiuta l'agente a decidere bene."
+   }
+  },
+  {
+   "id": "retrieval",
+   "color": "#a3689b",
+   "image": "ritratto_sommerso_tra_ricci_e_bolle.png",
+   "position": "50% 45%",
+   "name": {
+    "en": "Retrieval & memory",
+    "pt": "RAG e memória",
+    "it": "RAG e memoria"
+   },
+   "blurb": {
+    "en": "RAG, embeddings, vector stores and every way an agent can remember something.",
+    "pt": "RAG, embeddings, vector stores e todas as formas de um agente lembrar de algo.",
+    "it": "RAG, embedding, vector store e tutti i modi in cui un agente può ricordare."
+   }
+  },
+  {
+   "id": "reflections",
+   "color": "#c9a14a",
+   "image": "la_morte_di_socrate.jpeg",
+   "position": "50% 35%",
+   "name": {
+    "en": "Reflections",
+    "pt": "Reflexões",
+    "it": "Riflessioni"
+   },
+   "blurb": {
+    "en": "Slower essays on what these systems change, and what they leave exactly where it was.",
+    "pt": "Ensaios com mais calma sobre o que esses sistemas mudam e o que continua exatamente onde estava.",
+    "it": "Saggi più lenti su ciò che questi sistemi cambiano e su ciò che resta esattamente dov'era."
+   }
+  }
+ ],
+ "posts": [
+  {
+   "id": "7c1e4a9b",
+   "category": "mcp",
+   "image": "collage_classico_di_paesaggi_e_statue_antiche.png",
+   "position": "50% 38%",
+   "date": "2026-12-14",
+   "order": 1,
+   "featured": true,
+   "tags": [
+    "mcp",
+    "tool-use",
+    "ai-agents",
+    "protocols"
+   ],
+   "en": {
+    "title": "MCP explained: what it solves, how it works and when to skip it",
+    "excerpt": "Hosts, clients, servers, tools and transports, what changed in the 2026-07-28 specification, and how to decide between MCP and plain function calling.",
+    "minutes": 13
+   },
+   "pt": {
+    "title": "MCP explicado: o que resolve, como funciona e quando dispensar",
+    "excerpt": "Hosts, clients, servers, ferramentas e transportes, o que mudou na especificação 2026-07-28 e como escolher entre MCP e function calling puro.",
+    "minutes": 14
+   },
+   "it": {
+    "title": "MCP spiegato: che cosa risolve, come funziona e quando farne a meno",
+    "excerpt": "Host, client, server, strumenti e trasporti, cosa cambia con la specifica 2026-07-28 e come scegliere tra MCP e il semplice function calling.",
+    "minutes": 13
+   }
+  },
+  {
+   "id": "9d4f7b20",
+   "category": "models",
+   "image": "volto_con_gigli_e_capelli_dorati.jpeg",
+   "position": "50% 28%",
+   "date": "2026-12-14",
+   "order": 2,
+   "featured": false,
+   "tags": [
+    "model-selection",
+    "evals",
+    "benchmarks",
+    "pricing",
+    "open-weights"
+   ],
+   "en": {
+    "title": "How to choose a model: requirements first, leaderboards last",
+    "excerpt": "Quality, latency, price, context, privacy and open weights: how to rule models out, read benchmarks with caution and settle the choice with a small eval of your own.",
+    "minutes": 14
+   },
+   "pt": {
+    "title": "Como escolher um modelo: requisitos primeiro, rankings por último",
+    "excerpt": "Qualidade, latência, preço, contexto, privacidade e pesos abertos: como descartar modelos, ler benchmarks com cautela e decidir com uma pequena eval sua.",
+    "minutes": 15
+   },
+   "it": {
+    "title": "Come scegliere un modello: prima i requisiti, poi le classifiche",
+    "excerpt": "Qualità, latenza, prezzo, contesto, privacy e pesi aperti: come escludere i modelli, leggere con cautela i benchmark e decidere con una piccola eval tua.",
+    "minutes": 15
+   }
+  },
+  {
+   "id": "c8027e53",
+   "category": "agents",
+   "image": "dante_e_virgilio_nella_nebbia.png",
+   "position": "50% 45%",
+   "date": "2026-12-14",
+   "order": 3,
+   "featured": false,
+   "tags": [
+    "agents",
+    "agent-harness",
+    "context-engineering",
+    "permissions",
+    "tracing"
+   ],
+   "en": {
+    "title": "Anatomy of an agent harness: what the model does not decide",
+    "excerpt": "Loop, tools, planning, context, memory, permissions, limits and tracing: how the code around a model shapes what an agent does, and how to audit it.",
+    "minutes": 13
+   },
+   "pt": {
+    "title": "Anatomia do harness de um agente: o que o modelo não decide",
+    "excerpt": "Loop, ferramentas, planejamento, contexto, memória, permissões, limites e tracing: como o código em volta do modelo molda o agente, e como auditá-lo.",
+    "minutes": 15
+   },
+   "it": {
+    "title": "Anatomia dell'harness di un agente: ciò che il modello non decide",
+    "excerpt": "Loop, strumenti, pianificazione, contesto, memoria, permessi, limiti e tracing: come il codice intorno al modello plasma l'agente, e come esaminarlo.",
+    "minutes": 14
+   }
+  },
+  {
+   "id": "1b7a84ef",
+   "category": "retrieval",
+   "image": "ritratto_sommerso_tra_ricci_e_bolle.png",
+   "position": "50% 52%",
+   "date": "2026-12-14",
+   "order": 4,
+   "featured": false,
+   "tags": [
+    "rag",
+    "retrieval",
+    "chunking",
+    "reranking",
+    "evaluation"
+   ],
+   "en": {
+    "title": "RAG: what really moves the quality",
+    "excerpt": "Extraction, chunking, hybrid search, reranking, contextual retrieval: what each one fixes, how to measure retrieval on its own, and the order in which to debug a wrong answer.",
+    "minutes": 13
+   },
+   "pt": {
+    "title": "RAG: o que realmente muda a qualidade",
+    "excerpt": "Extração, chunking, busca híbrida, reranking, contextual retrieval: o que cada um resolve, como medir a recuperação sozinha e em que ordem depurar uma resposta errada.",
+    "minutes": 14
+   },
+   "it": {
+    "title": "RAG: che cosa sposta davvero la qualità",
+    "excerpt": "Estrazione, chunking, ricerca ibrida, reranking, contextual retrieval: che cosa risolve ciascuno, come misurare il recupero da solo e in che ordine fare il debug di una risposta sbagliata.",
+    "minutes": 14
+   }
+  },
+  {
+   "id": "d910e47b",
+   "category": "reflections",
+   "image": "la_morte_di_socrate.jpeg",
+   "position": "50% 40%",
+   "date": "2026-12-14",
+   "order": 5,
+   "featured": false,
+   "tags": [
+    "cognitive-offloading",
+    "critical-thinking",
+    "learning",
+    "ai-assistants",
+    "research"
+   ],
+   "en": {
+    "title": "Using AI without unlearning how to think",
+    "excerpt": "What the research really says about cognitive offloading, critical thinking and learning with AI assistants, where each study falls short, and habits that keep you capable.",
+    "minutes": 12
+   },
+   "pt": {
+    "title": "Usar IA sem desaprender a pensar",
+    "excerpt": "O que as pesquisas dizem de fato sobre cognitive offloading, pensamento crítico e aprendizagem com assistentes de IA, onde cada estudo falha e que hábitos mantêm você capaz.",
+    "minutes": 13
+   },
+   "it": {
+    "title": "Usare l'IA senza disimparare a pensare",
+    "excerpt": "Che cosa dice davvero la ricerca su cognitive offloading, pensiero critico e apprendimento con gli assistenti di IA, i limiti degli studi e le abitudini per restare capaci.",
+    "minutes": 13
+   }
+  },
+  {
+   "id": "2f8d03c6",
+   "category": "mcp",
+   "image": "occhio_tra_i_fiori_ricamati.png",
+   "position": "50% 30%",
+   "date": "2026-12-14",
+   "order": 6,
+   "featured": false,
+   "tags": [
+    "mcp",
+    "python",
+    "tool-design",
+    "testing"
+   ],
+   "en": {
+    "title": "Build your first MCP server in Python, from empty folder to tested tool",
+    "excerpt": "A step-by-step MCP server with the official Python SDK: two tools, descriptions a model can act on, automated tests, the MCP Inspector, a real host and the mistakes that break it.",
+    "minutes": 12
+   },
+   "pt": {
+    "title": "Seu primeiro servidor MCP em Python: da pasta vazia à ferramenta testada",
+    "excerpt": "Um servidor MCP passo a passo com o SDK oficial de Python: duas ferramentas, descrições que o modelo entende, testes, MCP Inspector, um host de verdade e os erros que quebram tudo.",
+    "minutes": 12
+   },
+   "it": {
+    "title": "Il tuo primo server MCP in Python: dalla cartella vuota al tool collaudato",
+    "excerpt": "Un server MCP passo dopo passo con l'SDK ufficiale per Python: due tool, descrizioni che un modello capisce, test, MCP Inspector, un host vero e gli errori che rompono tutto.",
+    "minutes": 12
+   }
+  },
+  {
+   "id": "e3c6158a",
+   "category": "models",
+   "image": "ritratto_sommerso_tra_ricci_e_bolle.png",
+   "position": "40% 50%",
+   "date": "2026-12-14",
+   "order": 7,
+   "featured": false,
+   "tags": [
+    "reasoning-models",
+    "effort",
+    "cost",
+    "latency",
+    "chain-of-thought"
+   ],
+   "en": {
+    "title": "Reasoning models: what thinking costs, when it helps and how much to ask for",
+    "excerpt": "Thinking tokens are billed even when you never see them. How to decide on an effort level, when more reasoning hurts, and why the visible reasoning is not a full record.",
+    "minutes": 14
+   },
+   "pt": {
+    "title": "Modelos de raciocínio: quanto custa pensar, quando ajuda e quanto pedir",
+    "excerpt": "Tokens de raciocínio são cobrados mesmo sem aparecer. Como escolher o nível de effort, quando pensar mais atrapalha e por que o raciocínio visível não é um registro completo.",
+    "minutes": 14
+   },
+   "it": {
+    "title": "Modelli di ragionamento: quanto costa pensare, quando serve e quanto chiederne",
+    "excerpt": "I token di ragionamento si pagano anche se non li vedi. Come scegliere il livello di effort, quando pensare di più peggiora e perché il ragionamento visibile non dice tutto.",
+    "minutes": 14
+   }
+  },
+  {
+   "id": "5e9bd1a4",
+   "category": "agents",
+   "image": "occhio_tra_i_fiori_ricamati.png",
+   "position": "50% 62%",
+   "date": "2026-12-14",
+   "order": 8,
+   "featured": false,
+   "tags": [
+    "subagents",
+    "multi-agent",
+    "context-engineering",
+    "agents"
+   ],
+   "en": {
+    "title": "Subagents: when splitting the work helps and when it hurts",
+    "excerpt": "Context isolation and parallelism against token cost and coordination failures: what the published evidence says, how to decide, and how to write a delegation brief a subagent can act on.",
+    "minutes": 14
+   },
+   "pt": {
+    "title": "Subagents: quando dividir o trabalho ajuda e quando atrapalha",
+    "excerpt": "Isolamento de contexto e paralelismo contra custo em tokens e falhas de coordenação: o que dizem as fontes publicadas, como decidir e como escrever um pedido de delegação que o subagent consiga cumprir.",
+    "minutes": 15
+   },
+   "it": {
+    "title": "Subagent: quando dividere il lavoro aiuta e quando fa danni",
+    "excerpt": "Isolamento del contesto e parallelismo contro costo in token ed errori di coordinamento: cosa dicono le fonti pubblicate, come decidere e come scrivere una delega che il subagent riesca a eseguire.",
+    "minutes": 15
+   }
+  },
+  {
+   "id": "f4d25096",
+   "category": "retrieval",
+   "image": "volto_con_gigli_e_capelli_dorati.jpeg",
+   "position": "50% 70%",
+   "date": "2026-12-14",
+   "order": 9,
+   "featured": false,
+   "tags": [
+    "agent-memory",
+    "vector-store",
+    "ai-agents",
+    "security",
+    "privacy"
+   ],
+   "en": {
+    "title": "Agent memory: plain files or a vector store?",
+    "excerpt": "What agents can remember, how file-based memory works today, where it stops, what vector search adds, the risks of stale or poisoned memory, and a guide to choosing.",
+    "minutes": 13
+   },
+   "pt": {
+    "title": "Memória de agentes: arquivos simples ou vector store?",
+    "excerpt": "O que um agente pode lembrar, como funciona hoje a memória em arquivos, onde ela para, o que a busca vetorial acrescenta, os riscos de memória velha ou envenenada e um guia de escolha.",
+    "minutes": 15
+   },
+   "it": {
+    "title": "Memoria degli agenti: semplici file o un vector store?",
+    "excerpt": "Cosa può ricordare un agente, come funziona oggi la memoria su file, dove si ferma, cosa aggiunge la ricerca vettoriale, i rischi di memoria vecchia o avvelenata e una guida alla scelta.",
+    "minutes": 14
+   }
+  },
+  {
+   "id": "38f5a2c9",
+   "category": "reflections",
+   "image": "dante_e_virgilio_nella_nebbia.png",
+   "position": "50% 70%",
+   "date": "2026-12-14",
+   "order": 10,
+   "featured": false,
+   "tags": [
+    "ai",
+    "work",
+    "productivity",
+    "labor-market",
+    "careers"
+   ],
+   "en": {
+    "title": "AI and work: what the data shows so far, and what you can do now",
+    "excerpt": "Experiments, payroll records and exposure studies, with dates and contrary results: what AI is doing to work as of December 2026, what nobody knows yet, and practical steps for you.",
+    "minutes": 14
+   },
+   "pt": {
+    "title": "IA e trabalho: o que os dados mostram até agora e o que dá para fazer",
+    "excerpt": "Experimentos, folhas de pagamento e estudos de exposição, com datas e resultados contrários: o que a IA faz com o trabalho em dezembro de 2026, o que ninguém sabe e passos práticos.",
+    "minutes": 15
+   },
+   "it": {
+    "title": "IA e lavoro: cosa dicono i dati finora e cosa si può fare adesso",
+    "excerpt": "Esperimenti, buste paga e studi sull'esposizione, con date e risultati contrari: cosa sta facendo l'IA al lavoro a dicembre 2026, cosa non si sa ancora e i passi concreti.",
+    "minutes": 15
+   }
+  },
+  {
+   "id": "b5a92e14",
+   "category": "mcp",
+   "image": "la_morte_di_socrate.jpeg",
+   "position": "50% 55%",
+   "date": "2026-12-14",
+   "order": 11,
+   "featured": false,
+   "tags": [
+    "mcp",
+    "security",
+    "prompt-injection",
+    "ai-agents"
+   ],
+   "en": {
+    "title": "MCP security: what to check before you connect a server",
+    "excerpt": "Prompt injection, poisoned tool descriptions, broad permissions and leaked tokens: how MCP setups go wrong, what the official guidance asks for, and a checklist to run before adding a server.",
+    "minutes": 14
+   },
+   "pt": {
+    "title": "Segurança em MCP: o que checar antes de conectar um servidor",
+    "excerpt": "Prompt injection, descrições de tools envenenadas, permissões amplas e tokens vazados: onde o MCP costuma dar errado, o que a orientação oficial pede e um checklist antes de adicionar um servidor.",
+    "minutes": 15
+   },
+   "it": {
+    "title": "Sicurezza MCP: cosa controllare prima di collegare un server",
+    "excerpt": "Prompt injection, descrizioni dei tool avvelenate, permessi troppo ampi e token esposti: come si rompe una configurazione MCP, cosa chiede la documentazione ufficiale e una checklist prima di aggiungere un server.",
+    "minutes": 15
+   }
+  },
+  {
+   "id": "41ab9f7d",
+   "category": "models",
+   "image": "collage_classico_di_paesaggi_e_statue_antiche.png",
+   "position": "20% 60%",
+   "date": "2026-12-14",
+   "order": 12,
+   "featured": false,
+   "tags": [
+    "agents",
+    "cost",
+    "prompt-caching",
+    "model-routing"
+   ],
+   "en": {
+    "title": "What an AI agent really costs, and how to spend less",
+    "excerpt": "Why agent loops multiply input tokens, and what caching, routing, batching and limits actually save, with a worked example and dated prices.",
+    "minutes": 12
+   },
+   "pt": {
+    "title": "Quanto um agente de IA realmente custa, e como gastar menos",
+    "excerpt": "Por que o ciclo do agente multiplica os tokens de entrada e quanto se economiza com cache, roteamento, batch e limites, com um exemplo calculado e preços datados.",
+    "minutes": 13
+   },
+   "it": {
+    "title": "Quanto costa davvero un agente di IA, e come spendere meno",
+    "excerpt": "Perché il ciclo di un agente moltiplica i token di input e quanto fanno risparmiare cache, routing, batch e limiti, con un esempio calcolato e prezzi datati.",
+    "minutes": 13
+   }
+  },
+  {
+   "id": "a06f3c82",
+   "category": "agents",
+   "image": "ritratto_sommerso_tra_ricci_e_bolle.png",
+   "position": "70% 40%",
+   "date": "2026-12-14",
+   "order": 13,
+   "featured": false,
+   "tags": [
+    "agents",
+    "evals",
+    "testing",
+    "llm-judge"
+   ],
+   "en": {
+    "title": "How to evaluate an agent without fooling yourself",
+    "excerpt": "Task sets, traces, graders, repeated runs and regression checks: what makes an agent eval trustworthy, and how to start with 20 cases.",
+    "minutes": 13
+   },
+   "pt": {
+    "title": "Como avaliar um agente sem se enganar",
+    "excerpt": "Casos de teste, traces, corretores, execuções repetidas e regressão: o que torna um eval de agente confiável e como começar com 20 casos.",
+    "minutes": 14
+   },
+   "it": {
+    "title": "Come valutare un agente senza ingannarsi",
+    "excerpt": "Task, trace, grader, esecuzioni ripetute e regressioni: cosa rende affidabile l'eval di un agente e come cominciare con 20 casi.",
+    "minutes": 14
+   }
+  },
+  {
+   "id": "6a3cb8d1",
+   "category": "retrieval",
+   "image": "occhio_tra_i_fiori_ricamati.png",
+   "position": "60% 40%",
+   "date": "2026-12-14",
+   "order": 14,
+   "featured": false,
+   "tags": [
+    "context-engineering",
+    "agents",
+    "agent-memory",
+    "compaction",
+    "tool-design"
+   ],
+   "en": {
+    "title": "Context engineering: what goes into the window and what stays out",
+    "excerpt": "A bigger context window does not mean a better answer. What the research shows about long inputs, and how to use compaction, notes, just-in-time retrieval and smaller tool outputs.",
+    "minutes": 13
+   },
+   "pt": {
+    "title": "Engenharia de contexto: o que entra na janela e o que fica de fora",
+    "excerpt": "Uma janela de contexto maior não garante resposta melhor. O que a pesquisa mostra sobre entradas longas e como usar compactação, anotações, busca sob demanda e saídas menores.",
+    "minutes": 15
+   },
+   "it": {
+    "title": "Context engineering: cosa mettere nella finestra e cosa lasciare fuori",
+    "excerpt": "Una finestra di contesto più grande non garantisce risposte migliori. Cosa dice la ricerca sugli input lunghi e come usare compattazione, appunti, recupero al bisogno e output più brevi.",
+    "minutes": 15
+   }
+  },
+  {
+   "id": "8ec41d65",
+   "category": "reflections",
+   "image": "volto_con_gigli_e_capelli_dorati.jpeg",
+   "position": "30% 45%",
+   "date": "2026-12-14",
+   "order": 15,
+   "featured": false,
+   "tags": [
+    "hallucinations",
+    "verification",
+    "rag",
+    "fact-checking"
+   ],
+   "en": {
+    "title": "How to check what a model tells you",
+    "excerpt": "Why language models make things up, what it has already cost, what lowers the error rate without removing it, and a verification routine anyone can use.",
+    "minutes": 13
+   },
+   "pt": {
+    "title": "Como conferir o que um modelo diz a você",
+    "excerpt": "Por que modelos de linguagem inventam, o que isso já custou, o que reduz os erros sem acabar com eles e uma rotina de verificação que qualquer pessoa pode usar.",
+    "minutes": 13
+   },
+   "it": {
+    "title": "Come controllare quello che ti dice un modello",
+    "excerpt": "Perché i modelli linguistici inventano, quanto è già costato, che cosa riduce gli errori senza eliminarli e una routine di verifica alla portata di tutti.",
+    "minutes": 13
+   }
+  }
+ ]
+}

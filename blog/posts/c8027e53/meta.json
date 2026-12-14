@@ -1,0 +1,22 @@
+{
+  "id": "c8027e53",
+  "category": "agents",
+  "image": "dante_e_virgilio_nella_nebbia.png",
+  "position": "50% 45%",
+  "date": "2026-12-14",
+  "order": 3,
+  "featured": false,
+  "tags": ["agents", "agent-harness", "context-engineering", "permissions", "tracing"],
+  "en": {
+    "title": "Anatomy of an agent harness: what the model does not decide",
+    "excerpt": "Loop, tools, planning, context, memory, permissions, limits and tracing: how the code around a model shapes what an agent does, and how to audit it."
+  },
+  "pt": {
+    "title": "Anatomia do harness de um agente: o que o modelo não decide",
+    "excerpt": "Loop, ferramentas, planejamento, contexto, memória, permissões, limites e tracing: como o código em volta do modelo molda o agente, e como auditá-lo."
+  },
+  "it": {
+    "title": "Anatomia dell'harness di un agente: ciò che il modello non decide",
+    "excerpt": "Loop, strumenti, pianificazione, contesto, memoria, permessi, limiti e tracing: come il codice intorno al modello plasma l'agente, e come esaminarlo."
+  }
+}

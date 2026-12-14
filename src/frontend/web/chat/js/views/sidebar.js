@@ -98,7 +98,7 @@ export class Sidebar {
       ];
       this.history.replaceChildren(...(nodes.length ? nodes : [el("p", { class: "side-empty", text: "No conversations" })]));
     } catch (error) {
-      log.error("elenco non disegnato", error);
+      log.error("list not rendered", error);
     }
   }
 

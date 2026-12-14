@@ -18,7 +18,7 @@ export class ApiClient {
       if (!response.ok) throw new Error(data.error || `error ${response.status}`);
       return data;
     } catch (error) {
-      log.error(`richiesta ${path} fallita`, error);
+      log.error(`request ${path} failed`, error);
       throw error;
     }
   }
@@ -27,7 +27,7 @@ export class ApiClient {
     try {
       return await response.json();
     } catch (error) {
-      log.info("risposta senza JSON", error);
+      log.info("response without JSON", error);
       return {};
     }
   }
@@ -35,7 +35,6 @@ export class ApiClient {
   state() { return this.request("/api/state"); }
   async search(query) { return (await this.request(`/api/search?q=${encodeURIComponent(query)}`)).results ?? []; }
   usage(period) { return this.request(`/api/usage?period=${encodeURIComponent(period)}`); }
-  async images() { return (await this.request("/api/images")).images ?? []; }
   applications() { return this.request("/api/applications"); }
   applicationOptions(id) { return this.applicationCall(`/api/applications/${encodeURIComponent(id)}/options`); }
   runApplication(id, body) { return this.applicationCall(`/api/applications/${encodeURIComponent(id)}/run`, body); }
@@ -60,7 +59,7 @@ export class ApiClient {
       if (!response.ok) throw new Error(data.error || `error ${response.status}`);
       return data.text || "";
     } catch (error) {
-      log.error("trascrizione fallita", error);
+      log.error("transcription failed", error);
       throw error;
     }
   }
@@ -132,7 +131,7 @@ export class ApiClient {
     try {
       return JSON.parse(block.replace(/^data: /, ""));
     } catch (error) {
-      log.error("evento illeggibile", block, error);
+      log.error("unreadable event", block, error);
       return null;
     }
   }

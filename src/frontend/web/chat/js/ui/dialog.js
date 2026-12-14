@@ -51,7 +51,7 @@ export class Dialog {
         if (asksText) this.input.select();
         else this.cancel.focus();
       } catch (error) {
-        log.error("finestra non aperta", error);
+        log.error("dialog not opened", error);
         finish(null);
       }
     });

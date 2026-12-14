@@ -63,7 +63,7 @@ export class ActivityTimeline {
       if (event.phase === "error") this.finish(item, event, event.error || "error");
       else if (event.phase === "end" || event.phase === "info") this.finish(item, event, null);
     } catch (error) {
-      log.error("passaggio non disegnato", event, error);
+      log.error("step not rendered", event, error);
     }
   }
 
@@ -104,7 +104,7 @@ export class ActivityTimeline {
       this.fold("Interim note", "sparkle", "primary").append(this.markdown.render(text));
       this.counts.notes += 1;
     } catch (error) {
-      log.error("nota intermedia non disegnata", error);
+      log.error("interim note not rendered", error);
     }
   }
 
@@ -117,7 +117,7 @@ export class ActivityTimeline {
       }
       this.reasoningBlock.body.textContent += delta;
     } catch (error) {
-      log.error("ragionamento non disegnato", error);
+      log.error("reasoning not rendered", error);
     }
   }
 
@@ -140,7 +140,7 @@ export class ActivityTimeline {
       this.title.textContent = this.summary();
       this.toggle(false);
     } catch (error) {
-      log.error("passaggi non chiusi", error);
+      log.error("steps not closed", error);
     }
   }
 }

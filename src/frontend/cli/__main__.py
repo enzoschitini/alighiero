@@ -30,12 +30,12 @@ def chat_loop(agent_id: str) -> None:
     try:
         spec = load_agent(agent_id)
     except Exception as e:
-        view.error(e, f"avvio: definizione dell'agente {agent_id}")
+        view.error(e, f"startup: agent definition {agent_id}")
         sys.exit(1)
     try:
         runtime = AgentRuntime.start(spec)
     except Exception as e:
-        view.error(e, f"avvio: creazione dell'agente con {spec.model.spec}")
+        view.error(e, f"startup: creating the agent with {spec.model.spec}")
         sys.exit(1)
     ChatCLI(
         runtime.agent, runtime.gateway, agent_factory=runtime.create_agent, memory=runtime.memory,
@@ -45,8 +45,8 @@ def chat_loop(agent_id: str) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     """Lê `--agent` e abre o chat."""
-    parser = argparse.ArgumentParser(prog="python -m src.frontend.cli", description="Chat nel terminale con un agente.")
-    parser.add_argument("--agent", default=DEFAULT_AGENT, help=f"agente da usare (predefinito: {DEFAULT_AGENT})")
+    parser = argparse.ArgumentParser(prog="python -m src.frontend.cli", description="Chat with an agent in the terminal.")
+    parser.add_argument("--agent", default=DEFAULT_AGENT, help=f"agent to use (default: {DEFAULT_AGENT})")
     chat_loop(parser.parse_args(argv).agent)
 
 

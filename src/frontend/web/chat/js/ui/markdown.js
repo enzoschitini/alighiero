@@ -44,7 +44,7 @@ export class Markdown {
       this.decorate(fragment);
       return fragment;
     } catch (error) {
-      log.error("Markdown non interpretato", error);
+      log.error("Markdown not parsed", error);
       const fallback = document.createDocumentFragment();
       fallback.append(el("p", { text: String(source ?? "") }));
       return fallback;
@@ -58,7 +58,7 @@ export class Markdown {
         ALLOW_DATA_ATTR: false,
       });
     } catch (error) {
-      log.error("HTML non ripulito", error);
+      log.error("HTML not sanitized", error);
       return document.createDocumentFragment();
     }
   }

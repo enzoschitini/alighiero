@@ -133,10 +133,10 @@ def format_metrics(report: Any, stats: Any = None) -> str:
     parts = [
         f"token in: {report.input_tokens}",
         f"out: {report.output_tokens}",
-        f"tempo: {report.wall_time_s or 0:.1f}s",
+        f"time: {report.wall_time_s or 0:.1f}s",
     ]
     if report.n_calls > 1:
-        parts.append(f"chiamate LLM: {report.n_calls}")
+        parts.append(f"LLM calls: {report.n_calls}")
     if report.reasoning_tokens:
         parts.append(f"reasoning: {report.reasoning_tokens}")
     if report.cache_read_tokens:
@@ -148,11 +148,11 @@ def format_metrics(report: Any, stats: Any = None) -> str:
         n_tools = len(report.tool_runs)
         n_subagents = sum(1 for run in report.tool_runs if run.get("name") == "task")
     if n_tools:
-        parts.append(f"strumenti: {n_tools}")
+        parts.append(f"tools: {n_tools}")
     if n_subagents:
         parts.append(f"subagent: {n_subagents}")
     if report.cost_usd is not None:
-        parts.append(f"costo: ${report.cost_usd:.4f}")
+        parts.append(f"cost: ${report.cost_usd:.4f}")
     if report.n_errors:
-        parts.append(f"errori: {report.n_errors}")
+        parts.append(f"errors: {report.n_errors}")
     return "[" + " | ".join(parts) + "]"

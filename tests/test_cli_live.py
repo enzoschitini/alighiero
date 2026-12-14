@@ -64,11 +64,11 @@ def scenario(s: Seq, *, final_text: str = "Ecco la risposta finale.", sources: b
 
 def test_full_turn_output():
     live, out = play(scenario(Seq()))
-    assert "strumento in uso: internet_search" in out and "«ia news»" in out and "(1.2s)" in out
+    assert "using tool: internet_search" in out and "«ia news»" in out and "(1.2s)" in out
     assert "subagent: pesquisador" in out and "«cercare notizie»" in out
-    assert "skill in uso: simple-research" in out
+    assert "using skill: simple-research" in out
     assert "Vediamo i risultati." in out            # texto intermediário
-    assert "Fonti" in out and "example.com" in out
+    assert "Sources" in out and "example.com" in out
     assert "[token in: 1 | out: 2]" in out and live.metrics_printed
 
 
@@ -103,9 +103,9 @@ def test_dynamic_subagent_lines():
         s.ev(E.SUBAGENT_DYNAMIC, P.START, "dyn-2", name="redator"),
         s.ev(E.SUBAGENT_DYNAMIC, P.ERROR, "dyn-2", name="redator", error="boom", visibility=Visibility.PRIMARY),
     ])
-    assert "subagent dinamico: redator" in out
-    assert "subagent dinamico completato: redator" in out and "(3.0s)" in out
-    assert "subagent dinamico in errore: redator" in out and "boom" in out
+    assert "dynamic subagent: redator" in out
+    assert "dynamic subagent done: redator" in out and "(3.0s)" in out
+    assert "dynamic subagent failed: redator" in out and "boom" in out
 
 
 def test_answer_without_deltas_is_printed_once():
@@ -142,7 +142,7 @@ def test_format_metrics_backward_compatible_and_with_stats():
         tool_runs=[{"name": "task"}, {"name": "internet_search"}], cost_usd=None, n_errors=0,
     )
     old = format_metrics(report)
-    assert "strumenti: 2" in old and "subagent: 1" in old
+    assert "tools: 2" in old and "subagent: 1" in old
     new = format_metrics(report, RunStats(n_tools=3, n_subagents=1, n_dynamic_subagents=2))
-    assert "strumenti: 3" in new and "subagent: 3" in new
-    assert "strumenti: 3" in format_metrics(report, {"n_tools": 3})
+    assert "tools: 3" in new and "subagent: 3" in new
+    assert "tools: 3" in format_metrics(report, {"n_tools": 3})

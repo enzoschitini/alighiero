@@ -50,7 +50,7 @@ export class SettingsView {
       this.section.render(body);
       this.node.scrollTop = 0;
     } catch (error) {
-      log.error("impostazioni non aperte", id, error);
+      log.error("settings not opened", id, error);
     }
   }
 
@@ -70,7 +70,7 @@ export class SettingsView {
     try {
       this.section?.update?.(state, busy);
     } catch (error) {
-      log.error("sezione non aggiornata", error);
+      log.error("section not updated", error);
     }
   }
 }

@@ -34,7 +34,7 @@ export class Menu {
       this.place(anchor);
       this.node.querySelector("button")?.focus({ preventScroll: true });
     } catch (error) {
-      log.error("menu non aperto", error);
+      log.error("menu not opened", error);
     }
   }
 
@@ -86,7 +86,7 @@ export class Menu {
       this.placeBeside(row);
       this.sub.querySelector("button")?.focus({ preventScroll: true });
     } catch (error) {
-      log.error("sottomenu non aperto", error);
+      log.error("submenu not opened", error);
     }
   }
 

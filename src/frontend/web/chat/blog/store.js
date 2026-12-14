@@ -1,130 +1,60 @@
-import { logger } from "../js/core/log.js";
-import { CATEGORIES, SEED_POSTS } from "./data.js";
+import { language, locale } from "./i18n.js";
 
-const log = logger("blog:store");
-const KEY = "deep-agents:blog";
-const WORDS_PER_MINUTE = 200;
+/**
+ * Leitura dos artigos, que moram na pasta `blog/` da raiz do repo (a mesma para o site e a plataforma).
+ * `index.json` traz categorias e artigos; o texto de cada um é buscado só quando ele é aberto.
+ */
 
+export const contentUrl = (path) => `/content/${path}`;
 export const imageUrl = (name) => `/image/${encodeURIComponent(name)}`;
 
-/** "ritratto_sommerso_tra_ricci.png" -> "Ritratto sommerso tra ricci". */
-export function imageLabel(name) {
-  const text = name.replace(/\.[^.]+$/, "").replace(/_/g, " ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
+let index = { categories: [], posts: [] };
+let loading = null;
+const bodies = new Map();
+
+async function request(path) {
+  const response = await fetch(contentUrl(path), { cache: "no-cache" });
+  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+  return response;
 }
 
-export const categoryOf = (id) => CATEGORIES.find((item) => item.id === id) ?? CATEGORIES[0];
+export function loadBlog() {
+  loading ??= request("index.json").then((response) => response.json()).then((data) => { index = data; })
+    .catch((error) => { loading = null; throw error; });
+  return loading;
+}
+
+export async function loadBody(id) {
+  const path = `posts/${id}/${language()}.md`;
+  if (!bodies.has(path)) bodies.set(path, await (await request(path)).text());
+  return bodies.get(path);
+}
+
+const localCategory = (item) => ({ ...item, name: item.name[language()], blurb: item.blurb[language()] });
+const localPost = (item) => ({ ...item, ...item[language()] });
+
+export const categories = () => index.categories.map(localCategory);
+export const categoryOf = (id) => localCategory(index.categories.find((item) => item.id === id) ?? index.categories[0]);
+
+/** Artigos no idioma atual, na ordem do índice (do mais novo ao mais antigo). */
+export const posts = () => index.posts.map(localPost);
+export const getPost = (id) => posts().find((item) => item.id === id) ?? null;
+export const featured = () => posts().find((item) => item.featured) ?? posts()[0] ?? null;
+export const count = (category) => index.posts.filter((item) => item.category === category).length;
+
+export function related(item, size = 3) {
+  const others = posts().filter((other) => other.id !== item.id);
+  const same = others.filter((other) => other.category === item.category);
+  return [...same, ...others.filter((other) => other.category !== item.category)].slice(0, size);
+}
+
+export function neighbours(item) {
+  const list = posts();
+  const at = list.findIndex((other) => other.id === item.id);
+  return { newer: at > 0 ? list[at - 1] : null, older: at >= 0 ? list[at + 1] ?? null : null };
+}
 
 export function formatDate(iso) {
   const date = new Date(`${iso}T12:00:00`);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
-export const readMinutes = (text) => Math.max(1, Math.round(String(text).split(/\s+/).filter(Boolean).length / WORDS_PER_MINUTE));
-
-export const slugify = (text) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
-  .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "post";
-
-const today = () => new Date().toISOString().slice(0, 10);
-
-/**
- * Posts do blog: os de exemplo (fixos) mais os publicados pelo usuário, guardados no localStorage.
- * Só front-end: nada sai do navegador.
- */
-export class BlogStore {
-  constructor(storage = globalThis.localStorage) {
-    this.storage = storage;
-    this.mine = this.load();
-  }
-
-  load() {
-    try {
-      const data = JSON.parse(this.storage.getItem(KEY) ?? "[]");
-      return Array.isArray(data) ? data : [];
-    } catch (error) {
-      log.error("posts salvos ilegíveis", error);
-      return [];
-    }
-  }
-
-  save() {
-    try {
-      this.storage.setItem(KEY, JSON.stringify(this.mine));
-      return true;
-    } catch (error) {
-      log.error("posts não gravados", error);
-      return false;
-    }
-  }
-
-  all() {
-    return [...this.mine, ...SEED_POSTS];
-  }
-
-  /** Publicados, do mais novo ao mais antigo (os rascunhos só aparecem em `drafts`). */
-  published() {
-    return this.all().filter((item) => item.status === "published").sort((a, b) => b.date.localeCompare(a.date));
-  }
-
-  drafts() {
-    return this.mine.filter((item) => item.status === "draft");
-  }
-
-  get(key) {
-    return this.all().find((item) => item.slug === key || item.id === key) ?? null;
-  }
-
-  featured() {
-    const list = this.published();
-    return list.find((item) => item.featured) ?? list[0] ?? null;
-  }
-
-  related(item, count = 3) {
-    const others = this.published().filter((other) => other.id !== item.id);
-    const same = others.filter((other) => other.category === item.category);
-    return [...same, ...others.filter((other) => other.category !== item.category)].slice(0, count);
-  }
-
-  neighbours(item) {
-    const list = this.published();
-    const index = list.findIndex((other) => other.id === item.id);
-    return { newer: index > 0 ? list[index - 1] : null, older: index >= 0 ? list[index + 1] ?? null : null };
-  }
-
-  count(category) {
-    return this.published().filter((item) => item.category === category).length;
-  }
-
-  /** Cria ou atualiza um post do usuário. Devolve o post gravado, ou null se o navegador recusou. */
-  upsert(fields, id = "") {
-    const body = fields.body.trim();
-    const existing = this.mine.find((item) => item.id === id);
-    const base = existing ?? { id: `u-${Math.random().toString(36).slice(2, 9)}`, date: today(), views: 0, author: "You" };
-    const entry = {
-      ...base, ...fields, body, minutes: readMinutes(`${fields.excerpt} ${body}`),
-      slug: existing?.slug ?? this.uniqueSlug(fields.title),
-      date: existing && existing.status === "published" ? existing.date : today(),
-    };
-    const before = this.mine;
-    this.mine = existing ? this.mine.map((item) => (item.id === id ? entry : item)) : [entry, ...this.mine];
-    if (this.save()) return entry;
-    this.mine = before;
-    return null;
-  }
-
-  uniqueSlug(title) {
-    const base = slugify(title);
-    let slug = base;
-    for (let n = 2; this.get(slug) || ["new", "category", "edit"].includes(slug); n += 1) slug = `${base}-${n}`;
-    return slug;
-  }
-
-  remove(id) {
-    const before = this.mine;
-    this.mine = this.mine.filter((item) => item.id !== id);
-    if (this.mine.length === before.length) return false;
-    if (this.save()) return true;
-    this.mine = before;
-    return false;
-  }
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
 }

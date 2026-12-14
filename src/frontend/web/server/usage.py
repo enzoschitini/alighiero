@@ -118,7 +118,7 @@ class UsageReport:
     def _by_model(rows: list[dict]) -> list[dict]:
         groups: dict[str, list[dict]] = {}
         for row in rows:
-            groups.setdefault(row.get("model") or "sconosciuto", []).append(row)
+            groups.setdefault(row.get("model") or "unknown", []).append(row)
         result = [{"model": model, "runs": len(items), "total_tokens": _total(items, "total_tokens"),
                    "cost_usd": _cost(items)} for model, items in groups.items()]
         return sorted(result, key=lambda item: (-(item["cost_usd"] or 0), -item["total_tokens"]))

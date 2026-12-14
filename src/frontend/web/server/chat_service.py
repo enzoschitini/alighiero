@@ -123,13 +123,13 @@ class ChatService:
             logger.exception("failed to clean up the files of removed messages")
 
     def model_specs(self) -> list[str]:
-        """Modelos oferecidos (os mesmos do /modello da CLI); o atual entra na lista mesmo se não for um deles."""
+        """Modelos oferecidos (os mesmos do /model da CLI); o atual entra na lista mesmo se não for um deles."""
         specs = [m.spec for m in AVAILABLE_MODELS]
         current = self.backend.gateway.config.spec
         return specs if current in specs else [current, *specs]
 
     def set_model(self, choice: str) -> str | None:
-        """Troca o modelo como o /modello da CLI: reconstrói agente e gateway; em caso de erro mantém o anterior.
+        """Troca o modelo como o /model da CLI: reconstrói agente e gateway; em caso de erro mantém o anterior.
         Devolve None se deu certo, ou a mensagem de erro."""
         if not self._busy.acquire(blocking=False):
             return "a response is in progress: wait for it to finish"

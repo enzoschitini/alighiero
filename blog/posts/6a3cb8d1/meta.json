@@ -1,0 +1,22 @@
+{
+  "id": "6a3cb8d1",
+  "category": "retrieval",
+  "image": "occhio_tra_i_fiori_ricamati.png",
+  "position": "60% 40%",
+  "date": "2026-12-14",
+  "order": 14,
+  "featured": false,
+  "tags": ["context-engineering", "agents", "agent-memory", "compaction", "tool-design"],
+  "en": {
+    "title": "Context engineering: what goes into the window and what stays out",
+    "excerpt": "A bigger context window does not mean a better answer. What the research shows about long inputs, and how to use compaction, notes, just-in-time retrieval and smaller tool outputs."
+  },
+  "pt": {
+    "title": "Engenharia de contexto: o que entra na janela e o que fica de fora",
+    "excerpt": "Uma janela de contexto maior não garante resposta melhor. O que a pesquisa mostra sobre entradas longas e como usar compactação, anotações, busca sob demanda e saídas menores."
+  },
+  "it": {
+    "title": "Context engineering: cosa mettere nella finestra e cosa lasciare fuori",
+    "excerpt": "Una finestra di contesto più grande non garantisce risposte migliori. Cosa dice la ricerca sugli input lunghi e come usare compattazione, appunti, recupero al bisogno e output più brevi."
+  }
+}
