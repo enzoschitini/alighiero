@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<!-- Gerado por src/frontend/website/build.py: edite os moldes em src/frontend/website/templates/. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alighiero: an ecosystem of AI agents on your computer</title>
+<meta name="description" content="Alighiero is an open-source ecosystem of AI agents and focused apps. Agents plan, delegate and use tools on your computer, and you can follow every step.">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" href="{{root}}src/frontend/web/chat/icon.svg">
+<script>if (/^#blog(\/|$)/.test(location.hash)) location.replace("{{blog}}" + location.search + location.hash);</script>
+<link rel="stylesheet" href="{{web}}css/site.css">
+<link rel="stylesheet" href="{{web}}css/generated/app.css">
+</head>
+<body>
+
+{{> icons}}
+{{> header}}
+<main id="main">
+<div id="home">
+
+<section class="hero" id="top">
+  <p class="badge"><b>Open source</b><span>Web chat</span><span>Terminal</span><span>Tracing dashboard</span><span>Apps</span></p>
+  <h1>Meet <img src="{{root}}image/logo_blink.svg" alt=""> Alighiero</h1>
+  <p class="sub">Run <b class="m m-openai">GPT</b>, <b class="m m-anthropic">Claude</b>, <b class="m m-google">Gemini</b> and <b class="m m-groq">Groq</b> models in one ecosystem of AI agents on your computer. Agents plan, hand off work, use tools and show you every step.</p>
+  <div class="actions">
+    <a class="btn btn-white" href="{{repo}}" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#i-github"/></svg>Get it on GitHub</a>
+    <a class="btn btn-dark" href="#run">How to run it</a>
+  </div>
+
+  <div class="stage">
+    <div class="wall" id="wall" aria-label="Mosaic of illustrations"></div>
+    <figure class="window">
+      <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span id="screen-name"></span></div>
+      <button type="button" class="screen-open" id="screen-open" aria-label="Enlarge this screenshot"><img id="screen" alt="" width="1600" height="1000"></button>
+    </figure>
+    <div class="tabs" role="tablist" aria-label="Screens of the app" id="tabs"></div>
+    <button class="wall-toggle" id="wall-toggle" type="button" aria-pressed="false">Pause the mosaic</button>
+  </div>
+  <p class="screen-text" id="screen-text" aria-live="polite"></p>
+  <p class="fine">Screens captured from the code in the repository. The conversation and trace data are samples.</p>
+</section>
+
+<section class="trasumanar" id="trasumanar">
+  <div class="wrap center">
+    <h2 lang="it">Trasumanar</h2>
+    <p>Dante's word for going beyond the human. It is the idea behind Alighiero: reach further with AI agents than you would alone, and keep every step where you can read it.</p>
+  </div>
+  <figure class="dante">
+    <img src="{{web}}assets/img/dante_e_virgilio_nella_nebbia.webp" alt="Dante and Virgil in the mist" width="1598" height="984">
+    <figcaption><span lang="it">«Trasumanar significar per verba non si poria»</span><cite>Paradiso I, 70</cite></figcaption>
+  </figure>
+</section>
+
+<section class="handoff">
+  <div class="wrap">
+    <div class="wire" aria-label="Laura hands a task to a researcher">
+      <div class="node"><p class="bubble">Research dynamic subagents. Researcher, can you take it?</p><img src="{{root}}src/frontend/web/chat/icon.svg" alt=""><span>Laura</span></div>
+      <div class="dots" aria-hidden="true"></div>
+      <div class="node"><img class="round" src="{{web}}assets/img/15_estatua_com_louros.webp" alt=""><span>researcher</span></div>
+    </div>
+    <p class="statement">One ecosystem for AI agents and focused apps. It runs on your computer, with your keys, and you can read everything it did.</p>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="wrap bento">
+
+    <article class="card c-team">
+      <div class="panel">
+        <div class="panel-head"><b># Explain dynamic subagents</b><span class="avatars"><i class="a-lilac">L</i><i class="a-green">R</i></span></div>
+        <div class="msg"><i class="a-lilac">L</i><p><b>Laura Quick</b>Researcher, find how Deep Agents defines dynamic subagents.</p></div>
+        <p class="event">Laura gave the task to researcher</p>
+        <div class="msg"><i class="a-green">R</i><p><b>researcher</b>Searching the web with internet_search. Subagents can be dispatched from code with task().</p></div>
+        <div class="msg"><i class="a-lilac">L</i><p><b>Laura Quick</b>A dynamic subagent is one the main agent starts from code. Sources below.</p></div>
+      </div>
+      <h3>Agents work as a team</h3>
+      <p>The main agent has its own prompts and tools, and delegates to subagents with theirs. Each one has a cap on model calls, so a stuck agent cannot run up the bill.</p>
+    </article>
+
+    <article class="card c-models">
+      <div class="chips" aria-hidden="true">
+        <div class="row"><span class="m m-openai">OpenAI</span><span class="m m-anthropic">Anthropic</span><span class="m m-google">Google Gemini</span><span class="m m-groq">Groq</span><span class="m m-openai">OpenAI</span><span class="m m-anthropic">Anthropic</span><span class="m m-google">Google Gemini</span><span class="m m-groq">Groq</span></div>
+        <div class="row back"><span class="m m-openai">gpt-6.1-sol</span><span class="m m-anthropic">claude-sonnet-5-5</span><span class="m m-openai">gpt-5.4-mini</span><span class="m m-anthropic">claude-opus-5-5</span><span class="m m-openai">gpt-6.1-sol</span><span class="m m-anthropic">claude-sonnet-5-5</span><span class="m m-openai">gpt-5.4-mini</span><span class="m m-anthropic">claude-opus-5-5</span></div>
+      </div>
+      <h3>Use the models you have</h3>
+      <p>OpenAI, Anthropic, Gemini and Groq, written as <code>provider:model</code>.</p>
+    </article>
+
+    <article class="card c-local">
+      <div>
+        <h3>Stored on your computer</h3>
+        <p>Chats, files and traces stay in a local folder. Prompts go to your model provider, knowledge bases to Pinecone.</p>
+      </div>
+      <ul><li class="top">local_database/</li><li>collections</li><li>files</li><li>tracing</li><li>workspace</li></ul>
+    </article>
+
+    <article class="card c-switch">
+      <div class="panel">
+        <div class="panel-head"><b>Laura Quick</b><span class="select">claude-sonnet-5-5</span></div>
+        <p class="said">Now compare the two approaches in a table.</p>
+        <p class="answer">Done. Same conversation, same files, new model.</p>
+      </div>
+      <h3>Change the model, keep the conversation</h3>
+      <p>Switch in the middle of a chat. Memory, attachments and the trace carry on.</p>
+    </article>
+
+    <article class="card c-flow">
+      <div class="flow">
+        <div class="step wide"><b>Your question</b>Deep research mode</div>
+        <div class="line"></div>
+        <div class="step wide"><b>deep-research</b>Splits it into up to 3 parts</div>
+        <div class="line fork"></div>
+        <div class="pair"><div class="step"><b>web-researcher</b>Opens the pages</div><div class="step"><b>base-researcher</b>Reads your files</div></div>
+        <div class="line join"></div>
+        <div class="step wide"><b>Report</b>With sources and gaps</div>
+      </div>
+      <h3>Research workflows</h3>
+      <p>Laura Deep plans, sends researchers out in parallel and writes a sourced report. It takes a few minutes and costs more.</p>
+    </article>
+
+    <article class="card c-knowledge">
+      <div class="files" aria-hidden="true"><span>PDF</span><span>DOCX</span><span>CSV</span><span>TXT</span></div>
+      <h3>Your files as knowledge</h3>
+      <p>Group documents into bases and tick the ones an agent may search. Needs a Pinecone account.</p>
+    </article>
+
+    <article class="card c-term">
+      <pre><code><b>$</b> uv run python -m src.frontend.cli --agent laura-deep
+<b>$</b> uv run python -m src.frontend.events "your question"
+<b>$</b> uv run python -m src.frontend.tracing</code></pre>
+      <h3>Also in the terminal</h3>
+      <p>Chat, watch the event stream, or open the tracing dashboard.</p>
+    </article>
+  </div>
+</section>
+
+<section class="price">
+  <p>Free and open source</p>
+  <p class="chrome" aria-label="0 dollars">$0</p>
+  <ul><li>Apache 2.0</li><li>Runs on your computer</li><li>You only pay your model provider</li></ul>
+  <div class="actions">
+    <a class="btn btn-white btn-small" href="{{repo}}" target="_blank" rel="noopener">Get the code</a>
+    <a class="btn btn-dark btn-small" href="#run">Run it</a>
+  </div>
+</section>
+
+<section class="eco" id="ecosystem">
+  <div class="wrap eco-grid">
+    <div class="eco-side">
+      <h2>The Alighiero ecosystem</h2>
+      <p class="lead-strong">Agents, a dashboard and apps that share one base.</p>
+      <p>Three work today, two are interface previews, and more will come.</p>
+      <ol id="eco-list"></ol>
+    </div>
+    <div class="stack" id="stack">
+      <article class="slab s-lilac" data-name="Chat and agents">
+        <header><span>Works today</span><span>01 / 06</span></header>
+        <svg><use href="#i-chat"/></svg>
+        <h3>Chat with<br>your agents</h3>
+        <p>Laura Quick for everyday questions, Laura Deep for research. In the browser or the terminal.</p>
+      </article>
+      <article class="slab s-green" data-name="Tracing dashboard">
+        <header><span>Works today</span><span>02 / 06</span></header>
+        <svg><use href="#i-trace"/></svg>
+        <h3>See every<br>run</h3>
+        <p>Model calls, tool calls, time, tokens and cost, on a local dashboard. Its screens are in Portuguese for now.</p>
+      </article>
+      <article class="slab s-amber" data-name="Parser">
+        <header><span>Works today</span><span>03 / 06</span></header>
+        <svg><use href="#i-parser"/></svg>
+        <h3>Parser: text<br>into JSON</h3>
+        <p>Draw the fields you want, paste the text and get JSON checked against your schema.</p>
+      </article>
+      <article class="slab s-blue" data-name="Image Studio">
+        <header><span>Interface preview</span><span>04 / 06</span></header>
+        <svg><use href="#i-image"/></svg>
+        <h3>Image<br>Studio</h3>
+        <p>The screen is built, with size, style and quality controls. It does not call an image model yet.</p>
+      </article>
+      <article class="slab s-pink" data-name="Content Studio">
+        <header><span>Interface preview</span><span>05 / 06</span></header>
+        <svg><use href="#i-pen"/></svg>
+        <h3>Content<br>Studio</h3>
+        <p>One idea, a draft for each channel. The screen is built; the writing behind it is not connected yet.</p>
+      </article>
+      <article class="slab s-ghost" data-name="The next app">
+        <header><span>Coming</span><span>06 / 06</span></header>
+        <svg><use href="#i-plus"/></svg>
+        <h3>The next<br>application</h3>
+        <p>The project is built to grow: a new app is registered in three small places.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="run" id="run">
+  <div class="wrap">
+    <div class="center">
+      <h2>Run Alighiero</h2>
+      <p>You need Python 3.14 or newer, <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a> and an OpenAI API key, used by the default model.</p>
+    </div>
+    <div class="timeline">
+    <span class="tl-line" aria-hidden="true"><span class="tl-fill"></span><span class="tl-spark"></span></span>
+    <ol class="steps">
+      <li class="s-lilac">
+        <span class="tl-node" aria-hidden="true"><svg><use href="#i-clone"/></svg></span>
+        <span class="tl-num" aria-hidden="true">01</span>
+        <h3>Clone the repository</h3>
+        <div class="cmd"><pre><code>git clone https://github.com/enzoschitini/<wbr>alighiero.git
+cd alighiero</code></pre><button type="button">Copy</button></div>
+      </li>
+      <li class="s-green">
+        <span class="tl-node" aria-hidden="true"><svg><use href="#i-install"/></svg></span>
+        <span class="tl-num" aria-hidden="true">02</span>
+        <h3>Install the dependencies</h3>
+        <div class="cmd"><pre><code>uv sync</code></pre><button type="button">Copy</button></div>
+      </li>
+      <li class="s-amber">
+        <span class="tl-node" aria-hidden="true"><svg><use href="#i-key"/></svg></span>
+        <span class="tl-num" aria-hidden="true">03</span>
+        <h3>Add your keys</h3>
+        <div class="cmd"><pre><code>cp .env.example .env</code></pre><button type="button">Copy</button></div>
+        <p>Fill in <code>OPENAI_API_KEY</code>. Add <code>TAVILY_API_KEY</code> for web search and <code>PINECONE_API_KEY</code> for knowledge bases.</p>
+      </li>
+      <li class="s-blue">
+        <span class="tl-node" aria-hidden="true"><svg><use href="#i-talk"/></svg></span>
+        <span class="tl-num" aria-hidden="true">04</span>
+        <h3>Open the chat</h3>
+        <div class="cmd"><pre><code>uv run python -m src.frontend.web.server</code></pre><button type="button">Copy</button></div>
+        <p>It opens at <code>127.0.0.1:8000</code> and listens only to your computer.</p>
+      </li>
+    </ol>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="questions">
+  <div class="wrap faq-grid">
+    <div>
+      <h2>Questions</h2>
+      <p>Short answers about price, setup, models and your data.</p>
+      <p><a href="{{repo}}/issues" target="_blank" rel="noopener">Ask something else on GitHub</a></p>
+    </div>
+    <div>
+      <details name="q"><summary>Is it free?</summary><p>The code is open source under Apache 2.0. Model calls, web search and Pinecone are billed by those services, according to what you use.</p></details>
+      <details name="q"><summary>Which keys do I need?</summary><p>An OpenAI key is enough to start, because the default model is from OpenAI. Tavily adds web search and Pinecone adds knowledge bases. Other providers need their own key.</p></details>
+      <details name="q"><summary>Where does my data go?</summary><p>Conversations, attachments and traces are saved under <code>local_database/</code> on your machine. Your prompts are sent to the model provider you chose, and knowledge base content to Pinecone.</p></details>
+      <details name="q"><summary>What can the agents touch?</summary><p>For files, the agent sees a workspace folder and its own prompts, which are read only. The web chat and the dashboard listen only to your computer.</p></details>
+      <details name="q"><summary>What works today?</summary><p>The two agents, the web chat, the terminal, the tracing dashboard and the Parser. Image Studio and Content Studio are interface previews with simulated results.</p></details>
+      <details name="q"><summary>Is it in English?</summary><p>The web chat is in English. The terminal interface is in Italian, and the tracing dashboard and code comments are in Portuguese.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="notes">
+  <div class="wrap">
+    <div class="notes-head"><span>From the blog</span><a href="{{blog}}">All posts</a></div>
+    <div class="cards four" id="latest"></div>
+  </div>
+</section>
+
+<section class="maker" id="about">
+  <div class="wrap maker-card">
+    <img class="maker-photo" src="{{web}}assets/img/profile.webp" alt="Enzo Schitini" width="240" height="240">
+    <div>
+      <h2>Made by Enzo Schitini</h2>
+      <p class="maker-role">AI Engineer · Project developer</p>
+      <p>I started Alighiero in September 2026 and I build it in the open. I want agents that plan, hand off work and use tools on your own computer, with every step written down where you can read it.</p>
+      <div class="maker-links">
+        <a class="btn btn-white" href="https://www.linkedin.com/in/enzoschitini/" target="_blank" rel="noopener">Connect on LinkedIn</a>
+        <a class="btn btn-dark" href="https://github.com/enzoschitini" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#i-github"/></svg>Follow my work on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <h2>Clone it and watch <span>your AI agents</span> work</h2>
+  <a class="btn btn-white glow" href="{{repo}}" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#i-github"/></svg>Get it on GitHub</a>
+</section>
+</div>
+
+</main>
+
+{{> footer}}
+
+<dialog id="zoom" aria-label="Enlarged picture">
+  <button type="button" class="zoom-close">Close</button>
+  <button type="button" class="zoom-prev">Previous</button>
+  <img alt="">
+  <button type="button" class="zoom-next">Next</button>
+</dialog>
+
+<script src="{{web}}js/home-data.js"></script>
+<script src="{{web}}js/generated/blog.js"></script>
+<script src="{{web}}js/dom.js"></script>
+<script src="{{web}}js/i18n.js"></script>
+<script src="{{web}}js/reveal.js"></script>
+<script src="{{web}}js/home.js"></script>
+<script src="{{web}}js/timeline.js"></script>
+<script src="{{web}}js/glow.js"></script>
+</body>
+</html>
