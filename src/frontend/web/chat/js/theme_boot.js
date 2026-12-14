@@ -6,7 +6,7 @@
       const value = JSON.parse(localStorage.getItem(`deep-agents:${name}`));
       if (values.includes(value)) document.documentElement.dataset[name] = value;
     } catch (error) {
-      console.error(`[deep-agents:theme] preferenza ${name} non leggibile`, error);
+      console.error(`[deep-agents:theme] preference ${name} not readable`, error);
     }
   }
 })();

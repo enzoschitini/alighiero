@@ -147,19 +147,19 @@ class LocalDatabaseMigration:
 
 def main(argv: list[str] | None = None) -> int:
     """Linha de comando: `--dry-run` só conta; sem ele, migra."""
-    parser = argparse.ArgumentParser(description="Migra src/data per local_database.")
-    parser.add_argument("--dry-run", action="store_true", help="conta soltanto, senza scrivere")
-    parser.add_argument("--source", type=Path, default=SOURCE_DIR, help=f"cartella di origine (default: {SOURCE_DIR})")
+    parser = argparse.ArgumentParser(description="Migrates src/data to local_database.")
+    parser.add_argument("--dry-run", action="store_true", help="count only, without writing")
+    parser.add_argument("--source", type=Path, default=SOURCE_DIR, help=f"source folder (default: {SOURCE_DIR})")
     parser.add_argument("--target", type=Path, default=LOCAL_DATABASE_DIR,
-                        help=f"cartella di destinazione (default: {LOCAL_DATABASE_DIR})")
+                        help=f"destination folder (default: {LOCAL_DATABASE_DIR})")
     args = parser.parse_args(argv)
     try:
         migration = LocalDatabaseMigration(args.source, args.target, Storage.open(StorageSettings(root=args.target)))
         counts = migration.plan() if args.dry_run else migration.apply()
     except StorageError as error:
-        print(f"errore: {error}")
+        print(f"error: {error}")
         return 1
-    print(f"{'da migrare' if args.dry_run else 'migrato'}: {args.source} -> {args.target}")
+    print(f"{'to migrate' if args.dry_run else 'migrated'}: {args.source} -> {args.target}")
     for name, count in counts.items():
         print(f"  {name}: {count}")
     return 0

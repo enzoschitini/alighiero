@@ -37,8 +37,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m src.frontend.web.server",
                                      description="Web interface for an agent (same memory as the CLI).")
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--host", default="127.0.0.1", help="default: this computer only")
-    parser.add_argument("--agent", default=DEFAULT_AGENT, help=f"agente da usare (predefinito: {DEFAULT_AGENT})")
+    parser.add_argument("--host", default="localhost", help="default: this computer only")
+    parser.add_argument("--agent", default=DEFAULT_AGENT, help=f"agent to use (default: {DEFAULT_AGENT})")
     parser.add_argument("--no-browser", action="store_true", help="não abre a página no navegador")
     args = parser.parse_args(argv)
     logs = LogManager()

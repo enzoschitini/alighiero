@@ -34,7 +34,7 @@ export class Store {
       try {
         listener(this.state, this.busy);
       } catch (error) {
-        log.error("iscritto in errore", error);
+        log.error("subscriber failed", error);
       }
     }
   }

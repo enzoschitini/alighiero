@@ -9,7 +9,7 @@ export function copyButton(label, getText, className = "action") {
       await navigator.clipboard.writeText(getText());
       button.replaceChildren(icon("check"));
     } catch (error) {
-      log.error("copia non riuscita", error);
+      log.error("copy failed", error);
       button.replaceChildren(icon("x"));
     }
     setTimeout(() => button.replaceChildren(icon("copy")), 1500);

@@ -57,7 +57,7 @@ export class UsageSection {
       this.draw();
     } catch (error) {
       if (current !== this.request) return;
-      log.error("riepilogo non caricato", error);
+      log.error("summary not loaded", error);
       this.message(`Summary unavailable: ${error.message}`, () => this.refresh());
     }
     this.content.removeAttribute("aria-busy");
@@ -79,7 +79,7 @@ export class UsageSection {
       }
       this.content.replaceChildren(...[off, this.tiles(), this.chartBlock(), this.models(), this.tools(), this.footnote()].filter(Boolean));
     } catch (error) {
-      log.error("riepilogo non disegnato", error);
+      log.error("summary not rendered", error);
       this.message("Can't show the summary.");
     }
   }

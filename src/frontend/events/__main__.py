@@ -25,13 +25,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("question")
     ap.add_argument("--level", choices=[v.value for v in Visibility], default="secondary")
     ap.add_argument("--jsonl", help="grava todos os eventos (JSON por linha) neste arquivo")
-    ap.add_argument("--agent", default=DEFAULT_AGENT, help=f"agente da usare (predefinito: {DEFAULT_AGENT})")
+    ap.add_argument("--agent", default=DEFAULT_AGENT, help=f"agent to use (default: {DEFAULT_AGENT})")
     args = ap.parse_args(argv)
 
     try:
         runtime = AgentRuntime.start(load_agent(args.agent))
     except Exception as e:
-        print(f"ERRORE: {type(e).__name__}: {e}", file=sys.stderr)
+        print(f"ERROR: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
     sinks = [JsonlSink(args.jsonl)] if args.jsonl else []
     streamer = AgentStreamer(runtime.agent, runtime.gateway, options=runtime.stream_options,
@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     for sink in sinks:
         sink.close()
     if res.error:
-        print(f"ERRORE: {res.error}", file=sys.stderr)
+        print(f"ERROR: {res.error}", file=sys.stderr)
         return 1
     return 0
 

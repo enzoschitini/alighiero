@@ -19,7 +19,7 @@ export class TurnController {
       this.toast.show("A response is in progress: wait for it to finish.");
       return false;
     }
-    this.run(message, replaceLast).catch((error) => log.error("turno non completato", error));
+    this.run(message, replaceLast).catch((error) => log.error("turn not completed", error));
     return true;
   }
 
@@ -42,7 +42,7 @@ export class TurnController {
       else if (!turn.view.outcome) failure = "the connection closed before the end";
     } catch (error) {
       failure = error.name === "AbortError" ? "the server did not confirm the stop" : error.message;
-      log.error("flusso interrotto", error);
+      log.error("stream interrupted", error);
     }
     this.abort = null;
     await this.settle(turn, text, replaceLast, failure);
@@ -69,7 +69,7 @@ export class TurnController {
       }
       this.onSettled({ redraw: false });
     } catch (error) {
-      log.error("chiusura del turno fallita", error);
+      log.error("closing the turn failed", error);
       this.store.setBusy(false);
     }
   }
@@ -85,7 +85,7 @@ export class TurnController {
     try {
       this.store.replace(await this.api.state());
     } catch (error) {
-      log.error("stato non aggiornato", error);
+      log.error("state not updated", error);
     }
   }
 
@@ -99,7 +99,7 @@ export class TurnController {
       }
       setTimeout(() => { if (this.abort === current) current.abort(); }, STOP_TIMEOUT_MS);
     } catch (error) {
-      log.error("interruzione fallita", error);
+      log.error("stop failed", error);
       this.toast.show("Couldn't stop the agent.");
       current.abort();
     }

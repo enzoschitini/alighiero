@@ -29,7 +29,7 @@ export class Appearance {
       if (value === OPTIONS[name].plain) delete this.root.dataset[name];
       else this.root.dataset[name] = value;
     } catch (error) {
-      log.error(`aspetto ${name} non applicato`, error);
+      log.error(`appearance ${name} not applied`, error);
     }
   }
 }

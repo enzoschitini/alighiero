@@ -69,7 +69,7 @@ class DeepSubagentDef(SubagentDef):
         """O `CompiledSubAgent` com o agente completo e os subagents dele já montados."""
         try:
             if self.skills_dir is not None and not Path(self.skills_dir).is_dir():
-                raise ValueError(f"skills_dir non è una cartella: {self.skills_dir}")
+                raise ValueError(f"skills_dir is not a folder: {self.skills_dir}")
             workers = SubagentBuilder(self.subagents).build(context)
             arguments = {
                 "model": context.model_for(self.model),

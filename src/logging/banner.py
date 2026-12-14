@@ -102,7 +102,7 @@ if __name__ == "__main__":
     from io import StringIO
 
     sample = Banner("Deep Agents", subtitle="local web interface", version="0.1.0",
-                    details={"address": "http://127.0.0.1:8000", "agent": "laura", "logs": "WARNING"})
+                    details={"address": "http://localhost:8000", "agent": "laura", "logs": "WARNING"})
     Console().print(sample)
     for width, has_big_title in ((120, True), (60, True), (20, False)):
         buffer = StringIO()

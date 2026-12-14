@@ -112,7 +112,7 @@ export class ApplicationsView {
       else page = this.notice("Application not found", "This application does not exist.", true);
       this.node.replaceChildren(el("div", { class: "apps-page" }, page));
     } catch (error) {
-      log.error("pagina delle applicazioni non disegnata", this.current, error);
+      log.error("applications page not rendered", this.current, error);
     }
   }
 

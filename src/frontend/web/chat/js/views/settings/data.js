@@ -27,7 +27,7 @@ export class DataSection {
             el("button", { type: "button", class: "btn", text: "Reset", onclick: () => this.actions.resetPreferences() }))));
       this.update(this.store.state, this.store.busy);
     } catch (error) {
-      log.error("sezione non disegnata", error);
+      log.error("section not rendered", error);
     }
   }
 

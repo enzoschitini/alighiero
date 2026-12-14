@@ -17,7 +17,7 @@ from src.storage.factory import StorageSettings
 
 HERE = Path(__file__).resolve().parent
 
-# Modelo inicial, no formato "provider:modelo". Na CLI: "/" lista os comandos e "/modello" troca de modelo.
+# Modelo inicial, no formato "provider:modelo". Na CLI: "/" lista os comandos e "/model" troca de modelo.
 #   openai:gpt-5.4 · openai:gpt-5.4-mini · anthropic:claude-sonnet-5-5 · google_genai:...
 MODEL_SPEC = "openai:gpt-6.1-sol"
 
@@ -54,7 +54,7 @@ def build_spec() -> AgentSpec:
         ),
         model=ModelConfig.from_spec(
             MODEL_SPEC,
-            temperature=None,   # None = padrão do modelo (ou 0.0–2.0). Na CLI: /temperatura
+            temperature=None,   # None = padrão do modelo (ou 0.0–2.0). Na CLI: /temperature
             thinking=None,      # None = padrão | "off" | "low" | "medium" | "high". Na CLI: /thinking
             timeout=120,
             max_retries=2,

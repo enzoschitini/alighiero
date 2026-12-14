@@ -78,10 +78,10 @@ Things that are easy to miss:
 | --- | --- |
 | Comments and docstrings | Portuguese |
 | Identifiers | English |
-| CLI texts and many user-facing errors | Italian |
-| Web chat UI | English |
+| User-facing texts: CLI, web chat, launcher, errors, logs | English |
+| Agent prompts (`prompts/**/*.md`) | Portuguese |
 
-Match the file you are editing. Entry points insert the repository root into `sys.path` before importing; keep that.
+Entry points insert the repository root into `sys.path` before importing; keep that.
 
 ## Pull requests
 
