@@ -18,7 +18,7 @@ Chat in the terminal or in the browser, and inspect every run in a local tracing
 [![LangChain](https://img.shields.io/badge/LangChain-Deep_Agents-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://docs.langchain.com/oss/python/deepagents/overview)
 [![License](https://img.shields.io/badge/License-Apache_2.0-D22128?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
 
-[Getting Started](#getting-started-guide) · [Running the Agents](#running-the-agents) · [Environment Variables](#5-set-up-environment-variables) · [Tests](#tests)
+[Getting Started](#getting-started-guide) · [Running the Agents](#running-the-agents) · [Environment Variables](#3-set-up-environment-variables) · [Tests](#tests)
 
 <br>
 
@@ -60,93 +60,45 @@ Agents run on `deepagents` and LangChain, models come from Anthropic and OpenAI,
 
 ## **Getting Started Guide**
 
-### **1. Update the Project**
+> **Requirements:** [uv](https://docs.astral.sh/uv/) and Python 3.14 or higher (pinned in `.python-version`; `uv` downloads it for you if missing). Works on Windows, macOS and Linux.
 
-First, make sure you're on the correct branch and that your code is up to date:
-
-#### **Switch to the main branch**
+### **1. Get the Code**
 
 ```
-git checkout production
+git clone https://github.com/enzoschitini/alighiero.git
+cd alighiero
 ```
 
-#### **Download the latest changes**
-
-```
-git pull
-```
-
-#### **Create your own branch**
-
-```
-git checkout -b your-branch-name
-```
+Run every command below from this folder.
 
 ---
 
-### **2. Create the Virtual Environment**
-
-> **Requirement:** Python 3.14 or higher (version pinned in `.python-version`).
->
-
-Create a virtual environment to isolate the project's dependencies:
-
-```
-python -m venv .venv
-```
-
----
-
-### **3. Activate the Virtual Environment**
-
-#### **PowerShell**
-
-```
-.\.venv\Scripts\Activate.ps1
-```
-
-#### **CMD**
-
-```
-.venv\Scripts\activate.bat
-```
-
-After activation, your terminal should look like this:
-
-```
-(.venv) PS C:\Users\username\alighiero>
-```
-
-> In VS Code, [.vscode/settings.json](.vscode/settings.json) already opens every new terminal with the `.venv` activated and uses it as the Python interpreter.
-
----
-
-### **4. Install Dependencies**
-
-#### **Using uv (recommended)**
+### **2. Install Dependencies**
 
 ```
 uv sync
 ```
 
-`uv sync` creates the `.venv` if it does not exist and installs exactly what is in `uv.lock`, so steps 2 and 3 are only needed when you are not using uv.
+`uv sync` creates the `.venv` and installs exactly what is in `uv.lock`. You never need to activate it: `uv run` uses it automatically. (In VS Code, [.vscode/settings.json](.vscode/settings.json) already uses the `.venv` as the Python interpreter.)
 
 ---
 
-### **5. Set Up Environment Variables**
+### **3. Set Up Environment Variables**
 
 Copy the example file and fill in your own values:
 
 ```
-copy .env.example .env
+cp .env.example .env
 ```
 
-`.env` is ignored by git; `.env.example` is the versioned template (sensitive variables come empty). Only `ANTHROPIC_API_KEY` is needed for the default agent; the others are needed only by the features listed in the table.
+On Windows CMD use `copy .env.example .env`.
+
+`.env` is ignored by git; `.env.example` is the versioned template (sensitive variables come empty). Only `OPENAI_API_KEY` is needed for the default agent (`laura`); the others are needed only by the features listed in the table.
 
 | **Variable** | **Sensitive** | **Description** |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | yes | API key for Anthropic (Claude) models. Required by the default model in every prototype (`anthropic:claude-sonnet-4-6`); get one at console.anthropic.com. |
-| `OPENAI_API_KEY` | yes | API key for OpenAI models. Also used to generate the embeddings of the Pinecone vector store (the client refuses to start without it). |
+| `OPENAI_API_KEY` | yes | API key for OpenAI models. Required by the default model of both agents (`openai:gpt-6.1-sol`); get one at platform.openai.com. Also used to generate the embeddings of the Pinecone vector store (the client refuses to start without it). |
+| `ANTHROPIC_API_KEY` | yes | API key for Anthropic (Claude) models. Only needed when an agent is configured with a Claude model, for example when you pick one in the web chat. |
 | `OPENAI_EMBEDDING_MODEL` | no | OpenAI embedding model used by the vector store. Default: `text-embedding-3-large`. |
 | `GEMINI_API_KEY` | yes | API key for Google Gemini models. Only needed when an agent is configured with a Gemini model. |
 | `GROQ_API_KEY` | yes | API key for Groq models. Only needed when an agent is configured with a Groq model. |
@@ -165,7 +117,7 @@ Variables used only by the scripts in `src/docs/` and `study/prototypes/`, never
 
 ## **Running the Agents**
 
-All commands are run from the repository root, with the virtual environment active (no `uv run` needed). Every interface accepts `--agent NAME` to choose the agent (default: `laura`).
+All commands are run from the repository root, with `uv run`, which uses the project's `.venv`. Every interface accepts `--agent NAME` to choose the agent (default: `laura`).
 
 ### **Launcher (one command for everything)**
 
@@ -183,7 +135,7 @@ Skip the menu by naming what to start, for example `uv run alighiero web tracing
 ### **CLI**
 
 ```
-python -m src.frontend.cli
+uv run python -m src.frontend.cli
 ```
 
 Interactive chat in the terminal. Set `DEEP_AGENTS_DEBUG=1` to show full tracebacks on errors.
@@ -191,7 +143,7 @@ Interactive chat in the terminal. Set `DEEP_AGENTS_DEBUG=1` to show full traceba
 ### **Web application**
 
 ```
-python -m src.frontend.web.server --port 5000
+uv run python -m src.frontend.web.server --port 5000
 ```
 
 A chat interface laid out like claude.ai: pinned and recent conversations, search (`Ctrl+K`), new chat (`Ctrl+Shift+O`), light and dark themes, live subagent steps, stop, retry and edit of the last message. Default port: `8000`; default host: `localhost` (this computer only, change with `--host`).
@@ -199,7 +151,7 @@ A chat interface laid out like claude.ai: pinned and recent conversations, searc
 ### **Tracing dashboard**
 
 ```
-python -m src.frontend.tracing --port 5001
+uv run python -m src.frontend.tracing --port 5001
 ```
 
 Read-only view of the runs recorded in `src/data/tracing/` (the local "LangSmith"). Default port: `8100`. Other options: `--no-browser`, `--data-dir FOLDER`, `--build OUTPUT.html`, `--check`, `--smoke`. Tracing is recorded by the agents while they run; set `DEEP_AGENTS_TRACING=0` to stop recording.
@@ -215,7 +167,7 @@ Serves the public site (home page and blog) at `http://localhost:8080`. Options:
 ### **Streaming events**
 
 ```
-python -m src.frontend.events "your question" --level secondary --jsonl events.jsonl
+uv run python -m src.frontend.events "your question" --level secondary --jsonl events.jsonl
 ```
 
 Prints the agent's streaming events one per line. `--level` is `primary`, `secondary` or `debug`.
@@ -223,7 +175,7 @@ Prints the agent's streaming events one per line. `--level` is `primary`, `secon
 ### **Parser application**
 
 ```
-python -m src.applications.parser "text to analyze" --model provider:model
+uv run python -m src.applications.parser "text to analyze" --model provider:model
 ```
 
 Analyzes a text and returns JSON. Without a text, it uses a built-in example.
@@ -233,5 +185,7 @@ Analyzes a text and returns JSON. Without a text, it uses a built-in example.
 ## **Tests**
 
 ```
-python -m pytest
+uv run python -m pytest tests
 ```
+
+Always pass `tests`: a bare `pytest` also collects `docs/python-standards/tests` and fails at import. The tests run offline and cost nothing. Two tests in `tests/test_layers.py` (`test_no_layer_imports_what_it_may_not` and `test_only_the_layers_hold_code_in_the_package`) already fail, because some modules sit outside the layers; every other test should pass.

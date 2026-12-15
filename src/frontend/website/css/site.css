@@ -364,7 +364,7 @@ main,.foot{overflow-x:clip}
 .menu nav a{display:block;padding:13px 14px;border-radius:12px;font-size:1rem;color:var(--soft);text-decoration:none}
 .menu nav a:hover,.menu nav a:active{background:#ffffff14;color:#fff}
 
-@media (max-width:920px){.menu{display:block}}
+@media (max-width:920px){.menu{display:block;order:1}}
 
 /* celular e tablet pequeno: toque, espaço e quebras */
 @media (hover:none){
