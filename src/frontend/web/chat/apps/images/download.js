@@ -42,7 +42,7 @@ export async function downloadImage(message, image, format = "png") {
     save(blob, `${base}.${format === "jpeg" ? "jpg" : format}`);
     return label;
   } catch (error) {
-    log.error("exportação raster falhou, salvando SVG", error);
+    log.error("raster export failed, saving SVG", error);
     save(new Blob([svg], { type: "image/svg+xml" }), `${base}.svg`);
     return "SVG";
   }

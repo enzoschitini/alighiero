@@ -7,10 +7,10 @@ TA.api = (function () {
     const url = '/api' + path + TA.util.qs(params);
     let res;
     try { res = await fetch(url, { headers: { Accept: 'application/json' } }); }
-    catch (e) { throw new Error('Sem conexão com o servidor (' + e.message + ')'); }
+    catch (e) { throw new Error('No connection to the server (' + e.message + ')'); }
     let body = null;
     try { body = await res.json(); } catch (e) { /* corpo vazio */ }
-    if (!res.ok) throw new Error((body && body.error) || `HTTP ${res.status} em ${path}`);
+    if (!res.ok) throw new Error((body && body.error) || `HTTP ${res.status} on ${path}`);
     return body;
   }
 

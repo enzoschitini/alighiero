@@ -1005,7 +1005,7 @@
   G.Document = Document;
   const document = new Document();
   const html = makeElement('html', HTML_NS);
-  html.setAttribute('lang', 'pt-BR');
+  html.setAttribute('lang', 'en');
   html.setAttribute('data-theme', 'light');
   html._insert(makeElement('head', HTML_NS), null);
   const body = makeElement('body', HTML_NS);
@@ -1266,7 +1266,7 @@
     back() {}, forward() {}, go() {},
   };
   G.navigator = {
-    userAgent: 'Mozilla/5.0 (smoke-test; QuickJS) TracingAppSmoke', language: 'pt-BR', languages: ['pt-BR', 'pt'], platform: 'smoke', onLine: true,
+    userAgent: 'Mozilla/5.0 (smoke-test; QuickJS) TracingAppSmoke', language: 'en-US', languages: ['en-US', 'en'], platform: 'smoke', onLine: true,
     hardwareConcurrency: 4, maxTouchPoints: 0, cookieEnabled: true,
     clipboard: { writeText(t) { S.clipboard = String(t); return Promise.resolve(); }, readText() { return Promise.resolve(S.clipboard || ''); } },
     sendBeacon() { return true; },
@@ -1318,8 +1318,8 @@
   /* ------------------------------------------------------------------ Intl mínimo (o QuickJS não traz) */
   if (typeof G.Intl === 'undefined') {
     G.Intl = {
-      NumberFormat: class NumberFormat { constructor(l, o) { this.l = l; this.o = o; } format(n) { return Number(n).toLocaleString(this.l, this.o); } resolvedOptions() { return { locale: 'pt-BR' }; } },
-      DateTimeFormat: class DateTimeFormat { constructor(l, o) { this.l = l; this.o = o; } format(d) { return new Date(d === undefined ? Date.now() : d).toLocaleString(); } formatToParts() { return []; } resolvedOptions() { return { locale: 'pt-BR', timeZone: 'UTC' }; } },
+      NumberFormat: class NumberFormat { constructor(l, o) { this.l = l; this.o = o; } format(n) { return Number(n).toLocaleString(this.l, this.o); } resolvedOptions() { return { locale: 'en-US' }; } },
+      DateTimeFormat: class DateTimeFormat { constructor(l, o) { this.l = l; this.o = o; } format(d) { return new Date(d === undefined ? Date.now() : d).toLocaleString(); } formatToParts() { return []; } resolvedOptions() { return { locale: 'en-US', timeZone: 'UTC' }; } },
       RelativeTimeFormat: class RelativeTimeFormat { format(v, u) { return v + ' ' + u; } },
       PluralRules: class PluralRules { select(n) { return n === 1 ? 'one' : 'other'; } },
       Collator: class Collator { compare(a, b) { return String(a).localeCompare(String(b)); } },

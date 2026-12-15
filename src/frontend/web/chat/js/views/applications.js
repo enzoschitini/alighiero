@@ -198,7 +198,7 @@ export class ApplicationsView {
       top.replaceChildren(new Carousel({ slides: showcase.slides, label: "Screens" }).node);
       more.replaceChildren(...showcase.sections.flatMap(({ title, build }) => [el("h2", { class: "app-block-title app-block-gap", text: title }), build()]));
     } catch (error) {
-      log.error("vitrine não desenhada", id, error);
+      log.error("showcase not rendered", id, error);
     }
   }
 

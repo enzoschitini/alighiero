@@ -4,12 +4,12 @@
 (function () {
   const h = TA.h;
   const PAGE_SIZE = 50;
-  const KINDS = [{ id: 'llm', label: 'Chamadas ao LLM' }, { id: 'tools', label: 'Chamadas de tools' }, { id: 'files', label: 'Arquivos dos runs' }];
+  const KINDS = [{ id: 'llm', label: 'LLM calls' }, { id: 'tools', label: 'Tool calls' }, { id: 'files', label: 'Run files' }];
   const RUN_FILES = ['run.json', 'conversation.json', 'spans.json', 'llm_calls.json', 'tool_calls.json', 'subagents.json', 'events.json', 'response.json', 'sources.json', 'errors.json'];
   const FILE_HINT = {
-    'run.json': 'resumo, totais, tempos, ambiente', 'conversation.json': 'mensagens do turno', 'spans.json': 'árvore de spans',
-    'llm_calls.json': 'chamadas ao LLM (completas)', 'tool_calls.json': 'chamadas de tool (completas)', 'subagents.json': 'subagents',
-    'events.json': 'eventos do streaming', 'response.json': 'resposta e deltas', 'sources.json': 'fontes citadas', 'errors.json': 'erros',
+    'run.json': 'summary, totals, timings, environment', 'conversation.json': 'turn messages', 'spans.json': 'span tree',
+    'llm_calls.json': 'LLM calls (full)', 'tool_calls.json': 'tool calls (full)', 'subagents.json': 'subagents',
+    'events.json': 'streaming events', 'response.json': 'response and deltas', 'sources.json': 'cited sources', 'errors.json': 'errors',
   };
 
   /* ------------------------------------------------------------------ células reutilizáveis */
@@ -29,72 +29,72 @@
   /* ------------------------------------------------------------------ definição dos explorers tabulares */
   const DEFS = {
     llm: {
-      title: 'Chamadas ao LLM', unit: 'chamadas', fetch: (p) => TA.api.llmCalls(p),
+      title: 'LLM calls', unit: 'calls', fetch: (p) => TA.api.llmCalls(p),
       filters: [
-        { key: 'q', type: 'search', placeholder: 'Buscar em entrada/saída, run, modelo…' },
-        { key: 'model', type: 'select', label: 'Modelo', facet: 'model' },
-        { key: 'agent', type: 'select', label: 'Agente', facet: 'agent' },
-        { key: 'purpose', type: 'select', label: 'Propósito', facet: 'purpose' },
+        { key: 'q', type: 'search', placeholder: 'Search input/output, run, model…' },
+        { key: 'model', type: 'select', label: 'Model', facet: 'model' },
+        { key: 'agent', type: 'select', label: 'Agent', facet: 'agent' },
+        { key: 'purpose', type: 'select', label: 'Purpose', facet: 'purpose' },
         { key: 'status', type: 'select', label: 'Status', facet: 'status', fmt: (v) => TA.util.statusLabel(v) },
-        { key: 'min_latency', type: 'number', label: 'Latência ≥ (s)' },
-        { key: 'errors', type: 'check', label: 'Só erros' },
+        { key: 'min_latency', type: 'number', label: 'Latency ≥ (s)' },
+        { key: 'errors', type: 'check', label: 'Errors only' },
       ],
       columns: [
-        { key: 'started_at', label: 'Quando', sortable: true, render: (r) => h('span', { class: 'nowrap', title: r.started_at || '' }, TA.fmt.datetime(r.started_at)) },
+        { key: 'started_at', label: 'When', sortable: true, render: (r) => h('span', { class: 'nowrap', title: r.started_at || '' }, TA.fmt.datetime(r.started_at)) },
         { key: 'run_id', label: 'Run', render: (r) => runLink(r.run_id) },
-        { key: 'agent', label: 'Agente', sortable: true, render: (r) => agentTag(r.agent) },
-        { key: 'purpose', label: 'Propósito', sortable: true, render: (r) => (r.purpose ? TA.ui.badge(r.purpose, r.purpose === 'summarization' || r.purpose === 'summary' ? 'warn' : '') : '—') },
-        { key: 'model', label: 'Modelo', sortable: true, render: (r) => h('span', { class: 'mono xs' }, r.model || '—') },
+        { key: 'agent', label: 'Agent', sortable: true, render: (r) => agentTag(r.agent) },
+        { key: 'purpose', label: 'Purpose', sortable: true, render: (r) => (r.purpose ? TA.ui.badge(r.purpose, r.purpose === 'summarization' || r.purpose === 'summary' ? 'warn' : '') : '—') },
+        { key: 'model', label: 'Model', sortable: true, render: (r) => h('span', { class: 'mono xs' }, r.model || '—') },
         { key: 'status', label: 'Status', sortable: true, render: (r) => TA.ui.statusBadge(r.status) },
         { key: 'input_tokens', label: 'Tokens in', sortable: true, align: 'r', render: (r) => num(r.input_tokens) },
         { key: 'output_tokens', label: 'Tokens out', sortable: true, align: 'r', render: (r) => num(r.output_tokens) },
-        { key: 'cache_read_tokens', label: 'Cache', sortable: true, align: 'r', title: 'Tokens lidos do cache', render: (r) => num(r.cache_read_tokens) },
-        { key: 'cost_usd', label: 'Custo', sortable: true, align: 'r', render: (r) => TA.fmt.cost(r.cost_usd) },
-        { key: 'latency_s', label: 'Latência', sortable: true, align: 'r', render: (r) => TA.fmt.dur(r.latency_s) },
-        { key: 'ttft_s', label: 'TTFT', sortable: true, align: 'r', title: 'Tempo até o primeiro token', render: (r) => TA.fmt.dur(r.ttft_s) },
-        { key: 'finish_reason', label: 'Fim', render: (r) => finishBadge(r.finish_reason) },
-        { key: 'requested_tools', label: 'Tools pedidas', render: (r) => chips(r.requested_tools) },
-        { key: 'preview_in', label: 'Entrada', render: (r) => prev(r.preview_in) },
-        { key: 'preview_out', label: 'Saída', render: (r) => prev(r.preview_out) },
+        { key: 'cache_read_tokens', label: 'Cache', sortable: true, align: 'r', title: 'Tokens read from cache', render: (r) => num(r.cache_read_tokens) },
+        { key: 'cost_usd', label: 'Cost', sortable: true, align: 'r', render: (r) => TA.fmt.cost(r.cost_usd) },
+        { key: 'latency_s', label: 'Latency', sortable: true, align: 'r', render: (r) => TA.fmt.dur(r.latency_s) },
+        { key: 'ttft_s', label: 'TTFT', sortable: true, align: 'r', title: 'Time to first token', render: (r) => TA.fmt.dur(r.ttft_s) },
+        { key: 'finish_reason', label: 'End', render: (r) => finishBadge(r.finish_reason) },
+        { key: 'requested_tools', label: 'Tools requested', render: (r) => chips(r.requested_tools) },
+        { key: 'preview_in', label: 'Input', render: (r) => prev(r.preview_in) },
+        { key: 'preview_out', label: 'Output', render: (r) => prev(r.preview_out) },
       ],
       totals(items) {
         const s = (f) => TA.util.sum(items, (r) => r[f] || 0);
         const lats = items.map((r) => r.latency_s).filter((v) => typeof v === 'number');
         return [
           ['Tokens in', TA.fmt.num(s('input_tokens'))], ['Tokens out', TA.fmt.num(s('output_tokens'))], ['Cache', TA.fmt.num(s('cache_read_tokens'))],
-          ['Custo', TA.fmt.cost(s('cost_usd'))], ['Latência média', lats.length ? TA.fmt.dur(TA.util.sum(lats) / lats.length) : '—'],
-          ['Erros', TA.fmt.num(items.filter((r) => r.status === 'error').length)],
+          ['Cost', TA.fmt.cost(s('cost_usd'))], ['Average latency', lats.length ? TA.fmt.dur(TA.util.sum(lats) / lats.length) : '—'],
+          ['Errors', TA.fmt.num(items.filter((r) => r.status === 'error').length)],
         ];
       },
     },
     tools: {
-      title: 'Chamadas de tools', unit: 'chamadas', fetch: (p) => TA.api.toolCalls(p),
+      title: 'Tool calls', unit: 'calls', fetch: (p) => TA.api.toolCalls(p),
       filters: [
-        { key: 'q', type: 'search', placeholder: 'Buscar em argumentos, saída, run…' },
+        { key: 'q', type: 'search', placeholder: 'Search arguments, output, run…' },
         { key: 'name', type: 'select', label: 'Tool', facet: 'name' },
-        { key: 'kind', type: 'select', label: 'Tipo', facet: 'kind' },
-        { key: 'agent', type: 'select', label: 'Agente', facet: 'agent' },
+        { key: 'kind', type: 'select', label: 'Type', facet: 'kind' },
+        { key: 'agent', type: 'select', label: 'Agent', facet: 'agent' },
         { key: 'status', type: 'select', label: 'Status', facet: 'status', fmt: (v) => TA.util.statusLabel(v) },
-        { key: 'min_duration', type: 'number', label: 'Duração ≥ (s)' },
-        { key: 'errors', type: 'check', label: 'Só erros' },
+        { key: 'min_duration', type: 'number', label: 'Duration ≥ (s)' },
+        { key: 'errors', type: 'check', label: 'Errors only' },
       ],
       columns: [
-        { key: 'started_at', label: 'Quando', sortable: true, render: (r) => h('span', { class: 'nowrap', title: r.started_at || '' }, TA.fmt.datetime(r.started_at)) },
+        { key: 'started_at', label: 'When', sortable: true, render: (r) => h('span', { class: 'nowrap', title: r.started_at || '' }, TA.fmt.datetime(r.started_at)) },
         { key: 'run_id', label: 'Run', render: (r) => runLink(r.run_id) },
         { key: 'name', label: 'Tool', sortable: true, render: (r) => h('span', { class: 'dx-toolname' }, TA.ui.kindIcon(r.kind || 'tool'), h('span', { class: 'mono' }, r.name || '—')) },
-        { key: 'kind', label: 'Tipo', sortable: true, render: (r) => (r.kind ? TA.ui.badge(TA.ui.kindMeta(r.kind)[1]) : '—') },
-        { key: 'agent', label: 'Agente', sortable: true, render: (r) => agentTag(r.agent) },
+        { key: 'kind', label: 'Type', sortable: true, render: (r) => (r.kind ? TA.ui.badge(TA.ui.kindMeta(r.kind)[1]) : '—') },
+        { key: 'agent', label: 'Agent', sortable: true, render: (r) => agentTag(r.agent) },
         { key: 'status', label: 'Status', sortable: true, render: (r) => TA.ui.statusBadge(r.status) },
-        { key: 'duration_s', label: 'Duração', sortable: true, align: 'r', render: (r) => TA.fmt.dur(r.duration_s) },
-        { key: 'input_preview', label: 'Argumentos', render: (r) => prev(r.input_preview) },
-        { key: 'output_preview', label: 'Saída', render: (r) => prev(r.output_preview) },
-        { key: 'output_chars', label: 'Tam. saída', sortable: true, align: 'r', title: 'Caracteres da saída', render: (r) => (r.output_chars === null || r.output_chars === undefined ? '—' : TA.fmt.num(r.output_chars) + ' car.') },
+        { key: 'duration_s', label: 'Duration', sortable: true, align: 'r', render: (r) => TA.fmt.dur(r.duration_s) },
+        { key: 'input_preview', label: 'Arguments', render: (r) => prev(r.input_preview) },
+        { key: 'output_preview', label: 'Output', render: (r) => prev(r.output_preview) },
+        { key: 'output_chars', label: 'Output size', sortable: true, align: 'r', title: 'Output characters', render: (r) => (r.output_chars === null || r.output_chars === undefined ? '—' : TA.fmt.num(r.output_chars) + ' chars') },
       ],
       totals(items) {
         const durs = items.map((r) => r.duration_s).filter((v) => typeof v === 'number');
         return [
-          ['Duração total', TA.fmt.dur(TA.util.sum(durs))], ['Duração média', durs.length ? TA.fmt.dur(TA.util.sum(durs) / durs.length) : '—'],
-          ['Saída', TA.fmt.num(TA.util.sum(items, (r) => r.output_chars || 0)) + ' car.'], ['Erros', TA.fmt.num(items.filter((r) => r.status === 'error').length)],
+          ['Total duration', TA.fmt.dur(TA.util.sum(durs))], ['Average duration', durs.length ? TA.fmt.dur(TA.util.sum(durs) / durs.length) : '—'],
+          ['Output', TA.fmt.num(TA.util.sum(items, (r) => r.output_chars || 0)) + ' chars'], ['Errors', TA.fmt.num(items.filter((r) => r.status === 'error').length)],
         ];
       },
     },
@@ -104,11 +104,11 @@
   TA.views.data = {
     mount(ctx) {
       const kind = (DEFS[ctx.params.kind] || ctx.params.kind === 'files') ? ctx.params.kind : 'llm';
-      ctx.crumbs([{ label: 'Dados', href: TA.router.hashFor('data') }, { label: (KINDS.find((k) => k.id === kind) || KINDS[0]).label }]);
+      ctx.crumbs([{ label: 'Data', href: TA.router.hashFor('data') }, { label: (KINDS.find((k) => k.id === kind) || KINDS[0]).label }]);
       const page = h('div', { class: ['page', 'dx', kind === 'files' && 'dx-wide'] });
       ctx.el.appendChild(page);
-      page.appendChild(h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Dados'),
-        h('div', { class: 'sub' }, 'Os datasets completos gravados pelo rastreamento: todas as chamadas ao LLM, todas as tools e os arquivos JSON de cada run.'))));
+      page.appendChild(h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Data'),
+        h('div', { class: 'sub' }, 'The full datasets recorded by tracing: every LLM call, every tool and the JSON files of each run.'))));
       const tabs = TA.ui.tabs({ items: KINDS, active: kind, onChange: (id) => ctx.nav('data/' + id) });
       const host = h('div', { class: 'dx-host' });
       page.append(tabs.el, host);
@@ -161,7 +161,7 @@
       Object.keys(state.f).forEach((k) => { state.f[k] = ''; });
       Object.values(controls).forEach((c) => { if (c && c.set) c.set(''); });
       syncChecks(); persist(); state.page = 1; load();
-    } }, TA.ui.icon('x', 'sm'), 'Limpar');
+    } }, TA.ui.icon('x', 'sm'), 'Clear');
     bar.appendChild(clearBtn);
 
     function selectOptions(fl) {
@@ -169,7 +169,7 @@
       if (state.f[fl.key]) vals.add(state.f[fl.key]);
       if (fl.facet === 'status') ['completed', 'error'].forEach((v) => vals.add(v));
       if (fl.facet === 'model' && TA.state.meta && Array.isArray(TA.state.meta.models)) TA.state.meta.models.forEach((m) => vals.add(m));
-      return [{ value: '', label: fl.label + ': todos' }].concat(Array.from(vals).sort().map((v) => ({ value: v, label: fl.fmt ? fl.fmt(v) : v })));
+      return [{ value: '', label: fl.label + ': all' }].concat(Array.from(vals).sort().map((v) => ({ value: v, label: fl.fmt ? fl.fmt(v) : v })));
     }
     function refreshSelects() { def.filters.forEach((fl) => { if (fl.type === 'select' && selects[fl.key]) selects[fl.key].setOptions(selectOptions(fl), state.f[fl.key]); }); }
     function syncChecks() {
@@ -194,7 +194,7 @@
 
     /* ---- tabela ---- */
     const table = TA.ui.table({
-      columns: def.columns, rows: [], sort: { key: state.sort, order: state.order }, empty: 'Nenhum registro com esses filtros',
+      columns: def.columns, rows: [], sort: { key: state.sort, order: state.order }, empty: 'No records match these filters',
       rowId: (r) => r.span_id || r.llm_call_id || r.tool_call_id,
       onRowClick: (r) => { if (r.run_id) ctx.nav('runs/' + r.run_id, r.span_id ? { span: r.span_id } : null); },
       rowClass: (r) => (r.status === 'error' ? 'dx-err' : ''),
@@ -204,7 +204,7 @@
 
     async function load() {
       const my = ++token;
-      info.textContent = 'Carregando…';
+      info.textContent = 'Loading…';
       try {
         const res = await def.fetch(params());
         if (gone || my !== token) return;
@@ -228,16 +228,16 @@
     function paintInfo(items) {
       info.textContent = '';
       const filtered = Object.values(state.f).some((v) => v);
-      info.append(h('b', null, TA.fmt.num(last.total || 0)), ` ${def.unit}${filtered ? ' com os filtros atuais' : ' no total'}`,
-        h('span', { class: 'faint' }, ` · página ${state.page} de ${Math.max(1, Math.ceil((last.total || 0) / PAGE_SIZE))}`));
+      info.append(h('b', null, TA.fmt.num(last.total || 0)), ` ${def.unit}${filtered ? ' with the current filters' : ' in total'}`,
+        h('span', { class: 'faint' }, ` · page ${state.page} of ${Math.max(1, Math.ceil((last.total || 0) / PAGE_SIZE))}`));
       TA.util.clear(totalsBox);
       if (!items.length) return;
       const totals = last.totals && typeof last.totals === 'object' ? null : def.totals(items);
       if (totals) {
-        totalsBox.appendChild(h('span', { class: 'dx-totals-h' }, `Totais da página (${items.length})`));
+        totalsBox.appendChild(h('span', { class: 'dx-totals-h' }, `Page totals (${items.length})`));
         totals.forEach(([k, v]) => totalsBox.appendChild(h('span', { class: 'dx-total' }, h('span', { class: 'muted' }, k), h('b', { class: 'num' }, v))));
       } else {
-        totalsBox.appendChild(h('span', { class: 'dx-totals-h' }, 'Totais do filtro'));
+        totalsBox.appendChild(h('span', { class: 'dx-totals-h' }, 'Filter totals'));
         Object.entries(last.totals).forEach(([k, v]) => totalsBox.appendChild(h('span', { class: 'dx-total' }, h('span', { class: 'muted' }, k.replace(/_/g, ' ')), h('b', { class: 'num' }, typeof v === 'number' ? (/cost/.test(k) ? TA.fmt.cost(v) : /_s$/.test(k) ? TA.fmt.dur(v) : TA.fmt.num(v)) : String(v)))));
       }
     }
@@ -268,17 +268,17 @@
 
     /* ---- coluna 1: runs ---- */
     const runsList = h('div', { class: 'dx-scroll' }, TA.ui.loading());
-    const runSearch = TA.ui.searchInput({ placeholder: 'Buscar run…', onInput: (v) => { state.rq = v; loadRuns(); } });
+    const runSearch = TA.ui.searchInput({ placeholder: 'Search run…', onInput: (v) => { state.rq = v; loadRuns(); } });
     const runsCol = h('div', { class: 'dx-col' }, h('div', { class: 'dx-col-head' }, h('div', { class: 'dx-col-title' }, 'Runs'), runSearch.el), runsList);
 
     /* ---- coluna 2: arquivos ---- */
-    const filesList = h('div', { class: 'dx-scroll' }, h('div', { class: 'dx-hint' }, 'Escolha um run.'));
-    const filesTitle = h('div', { class: 'dx-col-title' }, 'Arquivos');
+    const filesList = h('div', { class: 'dx-scroll' }, h('div', { class: 'dx-hint' }, 'Pick a run.'));
+    const filesTitle = h('div', { class: 'dx-col-title' }, 'Files');
     const filesCol = h('div', { class: 'dx-col' }, h('div', { class: 'dx-col-head' }, filesTitle), filesList);
 
     /* ---- coluna 3: conteúdo ---- */
     const viewerBar = h('div', { class: 'dx-viewbar' });
-    const viewerBody = h('div', { class: 'dx-scroll dx-viewbody' }, h('div', { class: 'dx-hint' }, 'Escolha um arquivo para ver o JSON.'));
+    const viewerBody = h('div', { class: 'dx-scroll dx-viewbody' }, h('div', { class: 'dx-hint' }, 'Pick a file to see the JSON.'));
     const viewer = h('div', { class: 'dx-col' }, viewerBar, viewerBody);
 
     const inner = TA.ui.split({ left: filesCol, right: viewer, width: 250, min: 180, max: 420, key: 'dx.files2' });
@@ -293,11 +293,11 @@
         const items = (res && res.items) || [];
         TA.util.clear(runsList);
         if (state.run && !items.some((r) => r.run_id === state.run)) {
-          runsList.appendChild(runItem({ run_id: state.run, user_message: '(run selecionado, fora do filtro atual)' }));
+          runsList.appendChild(runItem({ run_id: state.run, user_message: '(selected run, outside the current filter)' }));
         }
-        if (!items.length) runsList.appendChild(TA.ui.empty('Nenhum run', state.rq ? 'Nada com essa busca.' : 'Ainda não há runs rastreados.'));
+        if (!items.length) runsList.appendChild(TA.ui.empty('No runs', state.rq ? 'Nothing matches this search.' : 'No traced runs yet.'));
         items.forEach((r) => runsList.appendChild(runItem(r)));
-        if (res && res.total > items.length) runsList.appendChild(h('div', { class: 'dx-hint' }, `Mostrando ${items.length} de ${TA.fmt.num(res.total)} runs. Use a busca para achar outros.`));
+        if (res && res.total > items.length) runsList.appendChild(h('div', { class: 'dx-hint' }, `Showing ${items.length} of ${TA.fmt.num(res.total)} runs. Use the search to find others.`));
       } catch (e) { if (!gone) { TA.util.clear(runsList); runsList.appendChild(TA.ui.error(e)); } }
     }
     function runItem(r) {
@@ -306,7 +306,7 @@
           h('span', { class: 'dx-dot lg', style: { background: statusColor(r.status) }, title: TA.util.statusLabel(r.status) }),
           h('span', { class: 'mono xs muted' }, TA.fmt.short(r.run_id)), h('span', { class: 'spacer' }),
           h('span', { class: 'xs muted nowrap' }, r.started_at ? TA.fmt.rel(r.started_at) : '')),
-        h('div', { class: 'dx-run-msg' }, TA.fmt.trunc(r.user_message || '(sem mensagem)', 120)),
+        h('div', { class: 'dx-run-msg' }, TA.fmt.trunc(r.user_message || '(no message)', 120)),
         h('div', { class: 'dx-run-sub xs muted' }, [r.model, r.total_tokens ? TA.fmt.compact(r.total_tokens) + ' tok.' : null, r.duration_s ? TA.fmt.dur(r.duration_s) : null].filter(Boolean).join(' · ')));
     }
     function statusColor(s) { return { completed: 'var(--ok)', error: 'var(--err)', cancelled: 'var(--warn)', running: 'var(--info)', unfinished: 'var(--warn)' }[s] || 'var(--faint)'; }
@@ -325,8 +325,8 @@
       const my = ++runToken;
       runFiles = { runId: id, files: {} };
       TA.util.clear(viewerBar); TA.util.clear(viewerBody);
-      viewerBody.appendChild(h('div', { class: 'dx-hint' }, 'Escolha um arquivo para ver o JSON.'));
-      filesTitle.textContent = 'Arquivos · ' + TA.fmt.short(id);
+      viewerBody.appendChild(h('div', { class: 'dx-hint' }, 'Pick a file to see the JSON.'));
+      filesTitle.textContent = 'Files · ' + TA.fmt.short(id);
       paintFiles();
       RUN_FILES.forEach((name) => {
         fetch(`/api/runs/${enc(id)}/files/${enc(name)}`, { headers: { Accept: 'application/json' } }).then(async (res) => {
@@ -344,7 +344,7 @@
     }
     function paintFiles() {
       TA.util.clear(filesList);
-      if (!runFiles) { filesList.appendChild(h('div', { class: 'dx-hint' }, 'Escolha um run.')); return; }
+      if (!runFiles) { filesList.appendChild(h('div', { class: 'dx-hint' }, 'Pick a run.')); return; }
       let total = 0;
       RUN_FILES.forEach((name) => {
         const f = runFiles.files[name];
@@ -369,18 +369,18 @@
       const my = ++fileToken;
       TA.util.clear(viewerBar); TA.util.clear(viewerBody);
       if (!f) { viewerBody.appendChild(TA.ui.loading()); return; }
-      if (f.absent) { viewerBody.appendChild(TA.ui.empty('Arquivo ausente', 'Este arquivo só é gravado ao fim do run.')); return; }
-      if (f.data === undefined) { try { f.data = JSON.parse(f.text); } catch (e) { viewerBody.appendChild(TA.ui.error('JSON inválido: ' + e.message)); return; } }
+      if (f.absent) { viewerBody.appendChild(TA.ui.empty('File missing', 'This file is only written when the run ends.')); return; }
+      if (f.data === undefined) { try { f.data = JSON.parse(f.text); } catch (e) { viewerBody.appendChild(TA.ui.error('Invalid JSON: ' + e.message)); return; } }
       const filename = `${TA.fmt.short(runFiles.runId)}_${name}`;
       const content = h('div', { class: 'dx-viewcontent' });
       const hits = h('div', { class: 'dx-hits' });
-      const search = TA.ui.searchInput({ placeholder: 'Filtrar caminhos e valores…', value: state.fq, onInput: (v) => { state.fq = v; ctx.setQuery({ fq: v }); paint(); }, delay: 250 });
+      const search = TA.ui.searchInput({ placeholder: 'Filter paths and values…', value: state.fq, onInput: (v) => { state.fq = v; ctx.setQuery({ fq: v }); paint(); }, delay: 250 });
       search.el.classList.add('dx-fsearch');
       viewerBar.append(
         h('div', { class: 'dx-viewtitle' }, TA.ui.icon('file', 'sm'), h('span', { class: 'mono bold' }, name), h('span', { class: 'muted xs' }, TA.fmt.bytes(f.size) + ' · ' + describe(f.data))),
         h('span', { class: 'spacer' }), search.el,
-        TA.ui.copyBtn(() => TA.util.pretty(f.data), 'Copiar'),
-        h('button', { class: 'btn sm', title: 'Baixar o arquivo', onClick: () => download(filename, f.text) }, TA.ui.icon('download', 'sm'), 'Baixar'));
+        TA.ui.copyBtn(() => TA.util.pretty(f.data), 'Copy'),
+        h('button', { class: 'btn sm', title: 'Download the file', onClick: () => download(filename, f.text) }, TA.ui.icon('download', 'sm'), 'Download'));
       viewerBody.append(hits, content);
       let treeEl = null;
       function paint() {
@@ -395,14 +395,14 @@
         }
         content.classList.add('hidden'); hits.classList.remove('hidden');
         const res = searchJson(f.data, term);
-        hits.appendChild(h('div', { class: 'dx-hits-head' }, h('b', null, TA.fmt.num(res.list.length)), res.capped ? '+ ' : ' ', res.list.length === 1 ? 'resultado' : 'resultados', h('span', { class: 'muted' }, ` para "${term}"`),
-          res.capped ? h('span', { class: 'faint' }, ' (limitado)') : null));
-        if (!res.list.length) hits.appendChild(TA.ui.empty('Nada encontrado', 'A busca olha nomes de campos e valores.'));
+        hits.appendChild(h('div', { class: 'dx-hits-head' }, h('b', null, TA.fmt.num(res.list.length)), res.capped ? '+ ' : ' ', res.list.length === 1 ? 'resultado' : 'resultados', h('span', { class: 'muted' }, ` for "${term}"`),
+          res.capped ? h('span', { class: 'faint' }, ' (limited)') : null));
+        if (!res.list.length) hits.appendChild(TA.ui.empty('Nothing found', 'The search looks at field names and values.'));
         res.list.forEach((hit) => hits.appendChild(hitRow(hit, term)));
       }
       paint();
     }
-    function describe(d) { return Array.isArray(d) ? `${d.length} itens` : d && typeof d === 'object' ? `${Object.keys(d).length} campos` : typeof d; }
+    function describe(d) { return Array.isArray(d) ? `${d.length} items` : d && typeof d === 'object' ? `${Object.keys(d).length} fields` : typeof d; }
 
     function hitRow(hit, term) {
       const isObj = hit.value !== null && typeof hit.value === 'object';

@@ -18,7 +18,7 @@ ECHO_CLI = Target("cli", "Echo CLI", "this", "-", interactive=True)
 
 
 def test_every_target_is_a_module_of_the_frontend():
-    assert {t.key for t in TARGETS} == {"web", "tracing", "cli"}
+    assert {t.key for t in TARGETS} == {"web", "tracing", "website", "cli"}
     assert all(t.module.startswith("src.frontend.") for t in TARGETS)
     assert sum(t.interactive for t in TARGETS) == 1
 
@@ -33,7 +33,7 @@ def test_resolve_rejects_an_unknown_name():
 
 
 def test_agent_goes_only_to_the_targets_that_accept_it():
-    web, tracing, _ = TARGETS
+    web, tracing, *_ = TARGETS
     assert web.command("py", "laura-deep") == ["py", "-m", "src.frontend.web.server", "--agent", "laura-deep"]
     assert tracing.command("py", "laura-deep") == ["py", "-m", "src.frontend.tracing"]
     assert web.command("py") == ["py", "-m", "src.frontend.web.server"]
@@ -41,9 +41,9 @@ def test_agent_goes_only_to_the_targets_that_accept_it():
 
 def test_menu_marks_several_and_returns_them_in_order():
     state = MenuState(list(TARGETS))
-    state.move(2)
+    state.move(3)
     state.toggle()
-    state.move(-2)
+    state.move(-3)
     state.toggle()
     assert [t.key for t in state.result()] == ["web", "cli"]
 

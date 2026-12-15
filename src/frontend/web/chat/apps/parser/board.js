@@ -110,7 +110,7 @@ export class Board {
       this.drawEdges();
       if (change === "schema" && this.selected && !this.model.get(this.selected)) this.select(null);
     } catch (error) {
-      log.error("quadro não desenhado", error);
+      log.error("board not rendered", error);
     }
   }
 

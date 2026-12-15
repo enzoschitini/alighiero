@@ -50,7 +50,7 @@
   /* tipos de span/ação -> {ícone, rótulo}. `kind` vem de `tool_calls.json` (tool, subagent, code_eval, todos, skill, file, async_task, summarization) ou do tipo do span (llm, chain). */
   const KINDS = {
     llm: ['zap', 'LLM'], tool: ['tool', 'Tool'], chain: ['branch', 'Chain'], subagent: ['bot', 'Subagent'], skill: ['layers', 'Skill'],
-    file: ['file', 'Arquivo'], todos: ['list2', 'Todos'], code_eval: ['code', 'Código'], async_task: ['bot', 'Async'], summarization: ['book', 'Resumo'],
+    file: ['file', 'File'], todos: ['list2', 'Todos'], code_eval: ['code', 'Code'], async_task: ['bot', 'Async'], summarization: ['book', 'Summary'],
   };
   TA.ui.kindMeta = (kind) => KINDS[kind] || ['branch', kind || '?'];
   TA.ui.kindIcon = function kindIcon(kind) {
@@ -68,8 +68,8 @@
   TA.ui.kpi = ({ label, value, sub, kind, title }) => h('div', { class: ['card', 'kpi', kind], title },
     h('div', { class: 'label' }, label), h('div', { class: 'value' }, value), sub ? h('div', { class: 'sub' }, sub) : null);
   TA.ui.empty = (title, text) => h('div', { class: 'empty' }, h('div', { class: 'big' }, title), text ? h('div', null, text) : null);
-  TA.ui.loading = (text = 'Carregando…') => h('div', { class: 'loading' }, h('span', { class: 'spinner' }), ' ', text);
-  TA.ui.error = (err) => h('div', { class: 'errbox' }, h('b', null, 'Erro: '), String((err && err.message) || err));
+  TA.ui.loading = (text = 'Loading…') => h('div', { class: 'loading' }, h('span', { class: 'spinner' }), ' ', text);
+  TA.ui.error = (err) => h('div', { class: 'errbox' }, h('b', null, 'Error: '), String((err && err.message) || err));
   TA.ui.card = (title, body, { hint, actions } = {}) => h('div', { class: 'card' },
     title ? h('div', { class: 'card-head' }, h('h3', null, title), hint ? h('span', { class: 'hint' }, hint) : null, h('span', { class: 'spacer' }), actions) : null,
     h('div', { class: 'card-body' }, body));
@@ -77,7 +77,7 @@
   TA.ui.kv = (pairs) => h('dl', { class: 'kv', style: 'margin:0' }, pairs.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v === null || v === undefined || v === '' ? '—' : v)]));
 
   TA.ui.copyBtn = function copyBtn(textOrFn, label) {
-    return h('button', { class: 'btn sm ghost copy', title: 'Copiar', onClick: (e) => { e.stopPropagation(); TA.util.copy(typeof textOrFn === 'function' ? textOrFn() : textOrFn); } },
+    return h('button', { class: 'btn sm ghost copy', title: 'Copy', onClick: (e) => { e.stopPropagation(); TA.util.copy(typeof textOrFn === 'function' ? textOrFn() : textOrFn); } },
       TA.ui.icon('copy', 'sm'), label || null);
   };
   /** bloco de código/texto com botão de copiar */
@@ -98,7 +98,7 @@
       options.map((o) => h('option', { value: o.value, selected: o.value === value }, o.label)));
     return { el, set: (v) => { el.value = v; }, get: () => el.value, setOptions(opts, v) { TA.util.clear(el); opts.forEach((o) => el.appendChild(h('option', { value: o.value }, o.label))); el.value = v ?? ''; } };
   };
-  TA.ui.searchInput = function searchInput({ placeholder = 'Buscar…', value = '', onInput, delay = 300 }) {
+  TA.ui.searchInput = function searchInput({ placeholder = 'Search…', value = '', onInput, delay = 300 }) {
     const input = h('input', { class: 'input search', placeholder, value, onInput: TA.util.debounce(() => onInput && onInput(input.value.trim()), delay) });
     const el = h('span', { class: 'search-wrap' }, TA.ui.icon('search', 'sm'), input);
     return { el, input, set: (v) => { input.value = v; } };
@@ -118,7 +118,7 @@
   };
 
   /* tabela: columns=[{key,label,render?(row,i)->Node|string, sortable?, align?:'r', width?, title?}] */
-  TA.ui.table = function table({ columns, rows = [], onRowClick, sort, onSort, empty = 'Nada por aqui', rowId, selectedId, rowClass }) {
+  TA.ui.table = function table({ columns, rows = [], onRowClick, sort, onSort, empty = 'Nothing here', rowId, selectedId, rowClass }) {
     const wrap = h('div', { class: 'table-wrap' });
     function render() {
       const head = h('tr', null, columns.map((c) => {
@@ -144,9 +144,9 @@
   TA.ui.pager = function pager({ total, limit, offset, onChange }) {
     const from = total ? offset + 1 : 0, to = Math.min(total, offset + limit);
     return h('div', { class: 'pager' },
-      h('span', null, `${TA.fmt.num(from)}–${TA.fmt.num(to)} de ${TA.fmt.num(total)}`), h('span', { class: 'spacer' }),
-      h('button', { class: 'btn sm', disabled: offset <= 0, onClick: () => onChange(Math.max(0, offset - limit)) }, '← Anterior'),
-      h('button', { class: 'btn sm', disabled: offset + limit >= total, onClick: () => onChange(offset + limit) }, 'Próxima →'));
+      h('span', null, `${TA.fmt.num(from)}–${TA.fmt.num(to)} of ${TA.fmt.num(total)}`), h('span', { class: 'spacer' }),
+      h('button', { class: 'btn sm', disabled: offset <= 0, onClick: () => onChange(Math.max(0, offset - limit)) }, '← Previous'),
+      h('button', { class: 'btn sm', disabled: offset + limit >= total, onClick: () => onChange(offset + limit) }, 'Next →'));
   };
 
   /* ------------------------------------------------------------------ árvore JSON */
@@ -162,7 +162,7 @@
       if (typeof v === 'string') {
         if (v.length <= maxString) return h('span', { class: 's' }, JSON.stringify(v));
         const span = h('span', { class: 's' }, JSON.stringify(v.slice(0, maxString)) + '… ');
-        span.appendChild(h('span', { class: 'more', onClick: () => { span.textContent = JSON.stringify(v); } }, `mostrar tudo (+${v.length - maxString})`));
+        span.appendChild(h('span', { class: 'more', onClick: () => { span.textContent = JSON.stringify(v); } }, `show all (+${v.length - maxString})`));
         return span;
       }
       if (typeof v === 'number') return h('span', { class: 'n' }, String(v));

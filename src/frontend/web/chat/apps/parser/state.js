@@ -46,7 +46,7 @@ export class DraftStore {
       const legacyExample = saved.schema?.map((node) => node.name).join(",") === LEGACY_EXAMPLE_NAMES;
       if (saved.schema?.length && !legacyExample) this.schema = new SchemaModel(saved.schema);
     } catch (error) {
-      log.error("rascunho não restaurado", error);
+      log.error("draft not restored", error);
     }
   }
 
@@ -54,7 +54,7 @@ export class DraftStore {
     try {
       localStorage.setItem(KEY, JSON.stringify({ version: 2, config: this.config, schema: this.schema.toJSON() }));
     } catch (error) {
-      log.error("rascunho não salvo", error);
+      log.error("draft not saved", error);
     }
   }
 

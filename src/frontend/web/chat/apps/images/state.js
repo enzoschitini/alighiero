@@ -100,7 +100,7 @@ export class DraftStore {
       if (!MODELS.some((model) => model.id === this.config.model)) this.config.model = MODELS[0].id;
       this.messages = (saved.messages ?? []).filter((message) => message && (message.role === "user" || message.images?.length));
     } catch (error) {
-      log.error("rascunho não restaurado", error);
+      log.error("draft not restored", error);
     }
   }
 
@@ -108,7 +108,7 @@ export class DraftStore {
     try {
       localStorage.setItem(KEY, JSON.stringify({ version: 1, config: this.config, messages: this.messages.slice(-MAX_MESSAGES) }, (key, value) => (key === "fresh" ? undefined : value)));
     } catch (error) {
-      log.error("rascunho não salvo", error);
+      log.error("draft not saved", error);
     }
   }
 

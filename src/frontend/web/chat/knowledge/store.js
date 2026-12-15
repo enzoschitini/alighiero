@@ -86,7 +86,7 @@ export class KnowledgeStore {
     const elsewhere = this.bases.some((base) => base.files.some((file) =>
       file.status === "processing" && !(this.uploads.get(base.id) ?? []).includes(file)));
     if (!elsewhere) return;
-    this.timer = setTimeout(() => this.refresh().catch((error) => log.error("bases não relidas", error)), POLL_MS);
+    this.timer = setTimeout(() => this.refresh().catch((error) => log.error("knowledge bases not reloaded", error)), POLL_MS);
   }
 
   async create({ name, description, files }) {
@@ -129,11 +129,11 @@ export class KnowledgeStore {
       this.settle(id, entry);
       if (entry.cancelled) await this.api.deleteKnowledgeFile(id, entry.id);
     } catch (error) {
-      log.error("arquivo não enviado", entry.name, error);
+      log.error("file not uploaded", entry.name, error);
       Object.assign(entry, { status: "failed", error: error.message });
       this.emit();
     }
-    await this.refresh().catch((error) => log.error("bases não relidas", error));
+    await this.refresh().catch((error) => log.error("knowledge bases not reloaded", error));
   }
 
   settle(id, entry) {

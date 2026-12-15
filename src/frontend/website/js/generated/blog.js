@@ -3079,7 +3079,7 @@ class BlogView {
       else page = this.missing(tr("Post not found"), tr("This post does not exist."));
       this.node.replaceChildren(page);
     } catch (error) {
-      log.error("página do blog não desenhada", this.route, error);
+      log.error("blog page not rendered", this.route, error);
       if (turn !== this.turn) return;
       this.dispose();
       this.node.replaceChildren(el("div", { class: "blog-page" },

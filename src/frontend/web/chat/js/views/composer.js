@@ -1,12 +1,13 @@
 import { isSendKey } from "../core/keys.js";
 import { logger } from "../core/log.js";
+import { modelName, providerName } from "../core/model_name.js";
 import { byId, el } from "../ui/dom.js";
 import { Dictation } from "./dictation.js";
 import { DictationNotice } from "./dictation_notice.js";
 
 const log = logger("composer");
 
-export const shortModel = (spec) => String(spec || "…").replace(/^[^:]+:/, "");
+export const shortModel = modelName;
 
 /** Riquadro di scrittura con menu "+", selettore del modello e suggerimenti. Le azioni arrivano da fuori. */
 export class Composer {
@@ -157,7 +158,7 @@ export class Composer {
     this.menu.open(this.modelButton, [
       { title: "Model" },
       ...specs.map((spec) => ({
-        label: shortModel(spec), hint: spec.includes(":") ? spec.split(":")[0] : "",
+        label: shortModel(spec), hint: spec.includes(":") ? providerName(spec.split(":")[0]) : "",
         checked: spec === this.model, onSelect: () => this.onModel(spec),
       })),
     ]);
@@ -177,7 +178,7 @@ export class Composer {
     this.model = model;
     this.models = models || [];
     this.modelName.textContent = shortModel(model);
-    this.modelButton.title = model ? `Change model (${model})` : "Change model";
+    this.modelButton.title = model ? `Change model (${modelName(model)})` : "Change model";
   }
 
   setModelPending(pending) {

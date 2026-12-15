@@ -1,4 +1,5 @@
 import { logger } from "../core/log.js";
+import { modelName } from "../core/model_name.js";
 import { byId, el, icon, iconButton } from "../ui/dom.js";
 
 const log = logger("agents");
@@ -206,7 +207,7 @@ export class AgentPicker {
       agentBadge(agent.name, "agent-badge-lg"),
       el("div", { class: "agent-preview-title" },
         el("h3", { text: agent.name }),
-        el("p", { class: "agent-meta" }, agent.model && el("span", { text: `Model: ${agent.model}` }),
+        el("p", { class: "agent-meta" }, agent.model && el("span", { text: `Model: ${modelName(agent.model)}` }),
           agent.id === this.current && el("span", { class: "agent-pill", text: "In use" }))),
       agent.description && el("p", { class: "agent-desc", text: agent.description }));
   }
