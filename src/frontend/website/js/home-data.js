@@ -67,6 +67,6 @@ const SCREENS = [
   ["home", "New chat", "Start from a blank box or a suggestion. Conversations are saved on your computer."],
   ["trace_run", "Trace of a run", "Every model call and tool call on a timeline, with tokens and cost."],
   ["trace_dash", "Usage and cost", "Error rate, latency, tokens and spend across your runs."],
-  ["parser", "Parser", "Draw the fields you want, paste the text and get JSON that follows the schema."],
+  ["applications", "Applications", "Focused tools for one job each. Parser works today; Image Studio and Content Studio are previews for now."],
   ["knowledge", "Knowledge", "Group documents into bases and tick the ones an agent may search."],
 ].map(([file, tab, text]) => ({ src: `${IMAGES}screens/${file}.webp`, tab, text, alt: `Screenshot: ${tab}` }));

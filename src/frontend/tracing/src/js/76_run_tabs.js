@@ -387,7 +387,7 @@
       if (r.grouped) {
         return h('div', null,
           h('div', { class: 'rt-row', style: 'margin-bottom:6px' }, h('b', { class: 'small' }, `${r.events.length} delta(s) concatenated`), h('span', { class: 'spacer' }), ui.copyBtn(r.text, 'Copy text')),
-          h('div', { class: 'rt-delta-text' }, r.text || '(vazio)'),
+          h('div', { class: 'rt-delta-text' }, r.text || '(empty)'),
           ui.jsonTree(r.events.length === 1 ? r.events[0] : r.events, { expand: r.events.length === 1 ? 1 : 0 }));
       }
       return h('div', null,

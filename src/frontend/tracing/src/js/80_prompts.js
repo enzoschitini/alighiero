@@ -16,7 +16,7 @@
   /** bloco de texto longo, com copiar */
   function textBlock(text, maxHeight) {
     const t = text === null || text === undefined ? '' : String(text);
-    if (!t) return h('div', { class: 'pm-none' }, 'vazio');
+    if (!t) return h('div', { class: 'pm-none' }, 'empty');
     return h('div', { class: 'pm-code' }, TA.ui.code(t, { maxHeight: maxHeight || 520 }));
   }
 
@@ -392,7 +392,7 @@
             h('div', { class: 'grid grid-2' },
               section('Resolved parameters (resolved_kwargs)', h('div', null,
                 h('p', { class: 'pm-note' }, 'What the provider rules (ProviderRules) do with the configuration before calling the API.'),
-                entries(M.resolved_kwargs).length ? TA.ui.jsonTree(M.resolved_kwargs, { expand: 2 }) : h('div', { class: 'pm-none' }, 'vazio'))),
+                entries(M.resolved_kwargs).length ? TA.ui.jsonTree(M.resolved_kwargs, { expand: 2 }) : h('div', { class: 'pm-none' }, 'empty'))),
               section('Extra', entries(M.extra).length ? TA.ui.jsonTree(M.extra, { expand: 2 }) : h('div', { class: 'pm-none' }, 'no extra parameters'))),
             section('Context summary (summary prompt)', h('div', null,
               h('p', { class: 'pm-note' }, `Triggers when the context exceeds ${L.summary_trigger_tokens !== undefined && L.summary_trigger_tokens !== null ? TA.fmt.num(L.summary_trigger_tokens) : '?'} tokens; keeps the last ${L.keep_messages ?? '?'} messages.`),

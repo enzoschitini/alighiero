@@ -65,7 +65,7 @@
   /** texto longo com alternância Markdown/Texto, contagem e copiar */
   function richText(text, { md = true, maxHeight = 560 } = {}) {
     text = text === null || text === undefined ? '' : (typeof text === 'string' ? text : TA.util.pretty(text));
-    if (!text) return h('div', { class: 'muted' }, '(vazio)');
+    if (!text) return h('div', { class: 'muted' }, '(empty)');
     let mode = md && text.length <= 40000 ? 'md' : 'text';
     const host = h('div', { class: 'sd-rich-body' });
     function paint() {

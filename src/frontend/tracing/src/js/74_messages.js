@@ -379,7 +379,7 @@
   function reasoningBlock(r) {
     const body = r.text
       ? TA.ui.markdown(r.text)
-      : h('div', { class: 'ms-note' }, r.encrypted ? `Reasoning encrypted by the provider (${TA.fmt.num(r.size)} characters), no summary available.` : '(vazio)');
+      : h('div', { class: 'ms-note' }, r.encrypted ? `Reasoning encrypted by the provider (${TA.fmt.num(r.size)} characters), no summary available.` : '(empty)');
     return h('details', { class: 'ms-reason' },
       h('summary', null, TA.ui.icon('zap', 'sm'), ` Reasoning${r.text ? ` · ${TA.fmt.num(r.text.length)} caracteres` : ''}`), body);
   }

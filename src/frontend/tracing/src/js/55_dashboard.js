@@ -255,7 +255,7 @@
         grid.appendChild(chartCard('Latency per run', (box) => TA.charts.line(box, {
           series: [{ name: 'P50', color: 'var(--c1)', points: series.map((p) => [p.t, p.p50]) }, { name: 'P95', color: 'var(--c3)', points: series.map((p) => [p.t, p.p95]) }],
           yFormat: F.dur, height: 220, emptyText: 'No latency data in this period',
-        }), { hint: 'P50 e P95' }));
+        }), { hint: 'P50 and P95' }));
 
         // 3. tokens
         grid.appendChild(chartCard('Tokens', (box) => TA.charts.line(box, {

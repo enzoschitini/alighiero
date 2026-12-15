@@ -47,7 +47,7 @@ TA.shell = (function () {
         h('button', { type: 'button', class: 'icon-btn', title: 'Collapse sidebar', 'aria-label': 'Collapse sidebar', onClick: toggleSide }, TA.ui.icon('panel', 'lg'))),
       h('nav', { class: 'side-nav' }, nav),
       h('div', { class: 'sidebar-spacer' }),
-      h('div', { class: 'account', id: 'ta-foot' }, h('span', { class: 'account-badge' }, TA.ui.icon('db', 'sm')), h('span', { class: 'account-text' }, h('span', { class: 'account-name' }, 'carregando…'))));
+      h('div', { class: 'account', id: 'ta-foot' }, h('span', { class: 'account-badge' }, TA.ui.icon('db', 'sm')), h('span', { class: 'account-text' }, h('span', { class: 'account-name' }, 'loading…'))));
 
     crumbsEl = h('div', { class: 'crumbs' });
     actionsEl = h('div', { class: 'topbar-actions' });

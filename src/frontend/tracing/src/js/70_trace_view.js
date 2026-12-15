@@ -284,7 +284,7 @@
     }
     function updateLabels() {
       TA.util.clear(hiddenLbl);
-      hiddenLbl.appendChild(document.createTextNode(vis.hidden || st.showAll ? `Show internal chains${st.showAll ? '' : ` (${vis.hidden} ocultos)`}` : 'Show internal chains'));
+      hiddenLbl.appendChild(document.createTextNode(vis.hidden || st.showAll ? `Show internal chains${st.showAll ? '' : ` (${vis.hidden} hidden)`}` : 'Show internal chains'));
       const n = vis.nodes.size;
       countEl.textContent = matchSet ? `${rows.length} of ${n} spans` : `${n} spans`;
       empty.classList.toggle('hidden', rows.length > 0);
