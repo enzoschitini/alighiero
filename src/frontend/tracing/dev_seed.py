@@ -114,9 +114,9 @@ def _findings(angle: str, rng: random.Random) -> str:
     lines = []
     for i in range(rng.randint(3, 5)):
         dom = rng.choice(_DOMAINS)
-        lines.append(f"- {base}: ponto {i + 1} com dado de {rng.randint(18, 94)}% "
+        lines.append(f"- {base}: point {i + 1} with a figure of {rng.randint(18, 94)}% "
                      f"({dom}/{_slug(base)}-{i + 1}, 2026-11-{rng.randint(10, 24):02d})")
-    return "\n".join(lines) + "\nLacunas: " + rng.choice(["nenhuma", "faltam números oficiais de 2026", "uma das fontes diverge"])
+    return "\n".join(lines) + "\nGaps: " + rng.choice(["none", "official 2026 figures are missing", "one of the sources disagrees"])
 
 
 class SeedChat(StreamingScriptedChat):
@@ -164,9 +164,9 @@ class SeedChat(StreamingScriptedChat):
         if role == "pesquisador":
             return AIMessage(_findings(topic, rng))
         d1, d2 = rng.sample(_DOMAINS, 2)
-        return AIMessage(f"{topic}: o essencial em poucas linhas, com o que mudou nesta semana e o que vem a seguir. "
-                         f"Vale acompanhar os próximos dias.\n\n#agentes #ia #dados\n\nFontes:\nhttps://{d1}/{_slug(topic)}\n"
-                         f"https://{d2}/{_slug(topic)}-2\n\nAtenção: números de fontes diferentes não foram conciliados.")
+        return AIMessage(f"{topic}: the essentials in a few lines, with what changed this week and what comes next. "
+                         f"Worth following over the next few days.\n\n#agents #ai #data\n\nSources:\nhttps://{d1}/{_slug(topic)}\n"
+                         f"https://{d2}/{_slug(topic)}-2\n\nNote: figures from different sources were not reconciled.")
 
     # ---- streaming com usage
     def _stream(self, messages, stop=None, run_manager=None, **kwargs):
@@ -232,14 +232,14 @@ class FakeTavilyClient:
         time.sleep(rng.uniform(0.02, 0.085))
         results = []
         for i, dom in enumerate(rng.sample(_DOMAINS, min(max_results, len(_DOMAINS)))):
-            body = " ".join(f"Segundo a análise de {query}, o indicador {j} variou {rng.randint(1, 40)}% no período."
+            body = " ".join(f"According to the analysis of {query}, indicator {j} changed {rng.randint(1, 40)}% over the period."
                             for j in range(1, rng.randint(4, 14)))
-            results.append({"title": f"{query.capitalize()}: o que se sabe ({i + 1})", "url": f"https://{dom}/{_slug(query)}-{i + 1}",
+            results.append({"title": f"{query.capitalize()}: what we know ({i + 1})", "url": f"https://{dom}/{_slug(query)}-{i + 1}",
                             "content": body})
         return {"results": results}
 
     def extract(self, urls: list[str], **options: Any) -> dict:
-        return {"results": [{"url": url, "raw_content": f"Texto da página {url}."} for url in urls], "failed_results": []}
+        return {"results": [{"url": url, "raw_content": f"Text of the page {url}."} for url in urls], "failed_results": []}
 
 
 class SeedTavily(SPEC.tool_groups["tavily"]):
@@ -259,7 +259,7 @@ class SeedTavilyFail(SeedTavily):
             topic: "general", "news" ou "finance".
         """
         time.sleep(0.06)
-        raise SearchUnavailableError("Tavily: 503 Service Unavailable (serviço de busca fora do ar)")
+        raise SearchUnavailableError("Tavily: 503 Service Unavailable (search service is down)")
 
 
 # ------------------------------------------------------------------------------------------------- configs
@@ -297,10 +297,10 @@ class Variant:
 VARIANTS = {
     "A": Variant("A", "openai:gpt-6.1-sol", "openai", "gpt-6.1-sol", "", model_cls=ChatOpenAI),
     "B": Variant("B", "anthropic:claude-sonnet-5-5", "anthropic", "claude-sonnet-5-5",
-                 "\n\n## Estilo (v2)\nResponda sempre em português do Brasil, com marcadores curtos, e cite as fontes ao final.\n",
+                 "\n\n## Style (v2)\nAlways answer in English, with short bullet points, and cite the sources at the end.\n",
                  temperature=0.3, thinking="low", prices={"claude-sonnet-5-5": (3.0, 15.0)}, drop_rule=3, model_cls=ChatAnthropic),
     "C": Variant("C", "google_genai:gemini-3-flash", "google_genai", "gemini-3-flash",
-                 "\n\n## Estilo (v3)\nSeja conciso: no máximo 5 linhas por resposta, sem introdução e sem repetir a pergunta.\n",
+                 "\n\n## Style (v3)\nBe concise: at most 5 lines per answer, no introduction and without repeating the question.\n",
                  temperature=0.7, max_tokens=4096, prices={"gemini-3-flash": (0.35, 2.8)},
                  subagents={"pesquisador": {"enabled": True}, "redator": {"enabled": False}},
                  limits={"model_call_limit": 14, "subagent_call_limit": 8}, edit_rule=2, model_cls=ChatGoogleGenerativeAI),
@@ -322,7 +322,7 @@ def _snapshot_for(v: Variant) -> dict[str, Any]:
         if isinstance(rules, list):
             if v.edit_rule is not None and v.edit_rule < len(rules):
                 r = dict(rules[v.edit_rule])
-                r["text"] = str(r.get("text", "")) + "\n- (v3) Prefira respostas de até 5 linhas.\n"
+                r["text"] = str(r.get("text", "")) + "\n- (v3) Prefer answers of up to 5 lines.\n"
                 r["chars"], r["sha256"] = len(r["text"]), hashlib.sha256(r["text"].encode()).hexdigest()[:16]
                 rules[v.edit_rule] = r
             if v.drop_rule is not None and v.drop_rule < len(rules):
@@ -352,92 +352,92 @@ class Scenario:
 
 
 def _src(*urls: str) -> str:
-    return "\n\n**Fontes:**\n" + "\n".join(f"- {u}" for u in urls)
+    return "\n\n**Sources:**\n" + "\n".join(f"- {u}" for u in urls)
 
 
 PLAN: list[Scenario] = [
     # --- sessão 1 (CLI, config A, há ~9 dias)
-    Scenario(1, 1, "A", "simple", "O que é um agente de IA com ferramentas? Responda em 3 frases.",
-             "Um agente de IA com ferramentas é um modelo de linguagem que, além de gerar texto, decide chamar funções externas (busca, arquivos, APIs) para obter dados ou agir. "
-             "Ele funciona em ciclos: pensa, chama uma ferramenta, lê o resultado e repete até ter a resposta. "
-             "Isso troca a memória estática do modelo por informação atual e verificável."),
-    Scenario(2, 1, "A", "search", "Qual a cotação do dólar hoje?",
-             "O dólar comercial opera próximo de **R$ 5,27**, com leve alta de 0,3% no dia, segundo os principais portais de economia." + _src("https://www.infomoney.com.br/cotacoes/dolar", "https://www.bloomberg.com/br/dolar"),
-             queries=["cotação do dólar hoje real"]),
-    Scenario(3, 1, "A", "search", "Quem ganhou o último clássico entre Real Madrid e Barcelona?",
-             "O último clássico terminou **Real Madrid 2 x 1 Barcelona**, em Madrid, com gol decisivo nos acréscimos. O resultado reduz a distância entre os dois na tabela." + _src("https://www.espn.com.br/futebol/clasico", "https://www.laliga.com/resultados"),
-             queries=["último clásico Real Madrid Barcelona resultado", "El Clásico placar final"]),
-    Scenario(4, 1, "A", "multi", "Faça um panorama das novidades do Python 3.14 e diga o que muda para quem usa typing.",
-             "## Python 3.14: panorama\n\n- **Anotações adiadas** passam a ser o padrão (PEP 649/749): menos custo de importação e menos aspas em referências futuras.\n"
-             "- **Template strings** (`t\"...\"`) permitem processar interpolações antes de formar o texto.\n- **Interpretador com JIT experimental** e melhorias no GC incremental.\n\n"
-             "### Para typing\nAnotações viram avaliadas sob demanda; use `annotationlib` para inspecionar. `from __future__ import annotations` continua funcionando, mas deixa de ser necessário." + _src("https://docs.python.org/3.14/whatsnew/3.14.html", "https://peps.python.org/pep-0649/"),
-             queries=["python 3.14 novidades", "PEP 649 annotations deferred", "python 3.14 template strings", "python 3.14 jit performance"]),
-    Scenario(5, 1, "A", "research1", "Compare Postgres e SQLite para um app local com poucos usuários.",
-             "**Recomendação:** SQLite.\n\nPara um app local com poucos usuários, SQLite elimina o servidor, o backup é copiar um arquivo e o desempenho de leitura é excelente. "
-             "Postgres compensa se houver muitos escritores concorrentes, extensões (pgvector) ou acesso remoto.\n\n| Critério | SQLite | Postgres |\n|---|---|---|\n| Operação | zero | servidor |\n| Concorrência de escrita | limitada | alta |\n| Backup | copiar arquivo | pg_dump |" + _src("https://www.sqlite.org/whentouse.html"),
-             angles=["Quando SQLite basta e quais seus limites de concorrência"]),
-    Scenario(6, 1, "A", "writer", "Crie um post de LinkedIn sobre observabilidade de agentes de IA.",
-             "Seu agente respondeu errado. Você sabe em qual chamada?\n\nObservabilidade para agentes não é luxo: é ver cada prompt, cada ferramenta e cada centavo gasto. Sem isso, depurar vira adivinhação.\n\n"
-             "#IA #Agentes #Observabilidade\n\nFontes:\nhttps://techcrunch.com/observabilidade-agentes\n\nAtenção: números de fontes diferentes não foram conciliados.",
-             angles=["Post de LinkedIn sobre observabilidade de agentes de IA"]),
-    Scenario(7, 1, "A", "error_tool", "Pesquise as notícias de hoje sobre a Selic.", "", queries=["notícias selic hoje copom"]),
-    Scenario(8, 1, "A", "simple", "Obrigado! Pode resumir o que fizemos até aqui?",
-             "Claro. Vimos a cotação do dólar, o último clássico, as novidades do Python 3.14 e a comparação entre Postgres e SQLite. "
-             "Também deixei um post de LinkedIn pronto. A única pendência é a busca sobre a Selic, que falhou por indisponibilidade do serviço de busca."),
+    Scenario(1, 1, "A", "simple", "What is an AI agent with tools? Answer in 3 sentences.",
+             "An AI agent with tools is a language model that, besides generating text, decides to call external functions (search, files, APIs) to get data or take action. "
+             "It works in cycles: it thinks, calls a tool, reads the result and repeats until it has the answer. "
+             "This replaces the model's static memory with current, verifiable information."),
+    Scenario(2, 1, "A", "search", "What is the dollar exchange rate today?",
+             "The dollar is trading near **R$ 5.27**, up 0.3% on the day, according to the main finance portals." + _src("https://www.infomoney.com.br/cotacoes/dolar", "https://www.bloomberg.com/br/dolar"),
+             queries=["dollar exchange rate today brazilian real"]),
+    Scenario(3, 1, "A", "search", "Who won the latest Real Madrid vs Barcelona clasico?",
+             "The latest clasico ended **Real Madrid 2-1 Barcelona**, in Madrid, with a decisive goal in stoppage time. The result narrows the gap between the two in the table." + _src("https://www.espn.com.br/futebol/clasico", "https://www.laliga.com/resultados"),
+             queries=["latest clasico Real Madrid Barcelona result", "El Clasico final score"]),
+    Scenario(4, 1, "A", "multi", "Give me an overview of what's new in Python 3.14 and what changes for typing users.",
+             "## Python 3.14: overview\n\n- **Deferred annotations** become the default (PEP 649/749): lower import cost and fewer quotes around forward references.\n"
+             "- **Template strings** (`t\"...\"`) let you process interpolations before building the text.\n- **Experimental JIT interpreter** and incremental GC improvements.\n\n"
+             "### For typing\nAnnotations are now evaluated on demand; use `annotationlib` to inspect them. `from __future__ import annotations` still works, but is no longer needed." + _src("https://docs.python.org/3.14/whatsnew/3.14.html", "https://peps.python.org/pep-0649/"),
+             queries=["python 3.14 what's new", "PEP 649 annotations deferred", "python 3.14 template strings", "python 3.14 jit performance"]),
+    Scenario(5, 1, "A", "research1", "Compare Postgres and SQLite for a local app with few users.",
+             "**Recommendation:** SQLite.\n\nFor a local app with few users, SQLite removes the server, backup is copying a file and read performance is excellent. "
+             "Postgres pays off with many concurrent writers, extensions (pgvector) or remote access.\n\n| Criterion | SQLite | Postgres |\n|---|---|---|\n| Operation | none | server |\n| Write concurrency | limited | high |\n| Backup | copy a file | pg_dump |" + _src("https://www.sqlite.org/whentouse.html"),
+             angles=["When SQLite is enough and what its concurrency limits are"]),
+    Scenario(6, 1, "A", "writer", "Write a LinkedIn post about observability for AI agents.",
+             "Your agent answered wrong. Do you know in which call?\n\nObservability for agents is not a luxury: it is seeing every prompt, every tool and every cent spent. Without it, debugging turns into guessing.\n\n"
+             "#AI #Agents #Observability\n\nSources:\nhttps://techcrunch.com/agent-observability\n\nNote: figures from different sources were not reconciled.",
+             angles=["LinkedIn post about observability for AI agents"]),
+    Scenario(7, 1, "A", "error_tool", "Search today's news about the Selic rate.", "", queries=["selic news today copom"]),
+    Scenario(8, 1, "A", "simple", "Thanks! Can you summarize what we did so far?",
+             "Sure. We covered the dollar rate, the latest clasico, what's new in Python 3.14 and the Postgres vs SQLite comparison. "
+             "I also left a LinkedIn post ready. The only pending item is the Selic search, which failed because the search service was unavailable."),
     # --- sessão 2 (web, config B, há ~6 dias)
-    Scenario(9, 2, "B", "simple", "Como funciona o prompt caching nos modelos da Anthropic?",
-             "O prompt caching reaproveita o prefixo do prompt entre chamadas: você marca pontos de cache (`cache_control`) e o provedor guarda o processamento daquele trecho.\n\n"
-             "- A primeira chamada **grava** o cache (custa um pouco mais).\n- As seguintes **leem** o cache (bem mais barato e mais rápido), enquanto o prefixo for idêntico e dentro do tempo de vida.\n"
-             "- Mudar qualquer coisa antes do ponto de cache invalida o trecho."),
-    Scenario(10, 2, "B", "research2", "Compare os frameworks LangGraph e CrewAI em duas frentes: arquitetura e maturidade.",
-             "## LangGraph x CrewAI\n\n**Arquitetura.** LangGraph modela o agente como grafo de estados com controle explícito de fluxo e checkpoints; CrewAI organiza papéis (agentes) e tarefas em um processo mais declarativo.\n\n"
-             "**Maturidade.** LangGraph tem ecossistema maior (LangSmith, deploy gerenciado) e releases mais frequentes; CrewAI cresce rápido, com foco em prototipagem.\n\n"
-             "**Quando usar:** LangGraph para fluxos longos, com humano no loop e persistência; CrewAI para equipes de agentes simples." + _src("https://github.com/langchain-ai/langgraph", "https://github.com/crewAIInc/crewAI"),
-             angles=["Arquitetura do LangGraph e do CrewAI", "Maturidade e ecossistema de LangGraph e CrewAI"]),
-    Scenario(11, 2, "B", "search", "Qual o preço do plano Pro do Claude hoje?",
-             "O plano **Pro** custa em torno de US$ 20 por mês (ou cerca de US$ 17 no plano anual). Há também planos Max, com limites maiores de uso." + _src("https://www.anthropic.com/pricing"),
-             queries=["claude pro preço mensal"], summary=True),
-    Scenario(12, 2, "B", "multi", "Monte um plano de estudos de 4 semanas sobre RAG com fontes.",
-             "## Plano de 4 semanas: RAG\n\n1. **Semana 1:** fundamentos de embeddings e busca vetorial (chunking, similaridade).\n2. **Semana 2:** pipeline básico com recuperação + geração; avaliação com perguntas de teste.\n"
-             "3. **Semana 3:** híbrido (BM25 + vetorial), reranking e filtros por metadados.\n4. **Semana 4:** avaliação contínua, observabilidade e custo/latência.\n\nCada semana termina com um mini projeto e um relatório de erros." + _src("https://arxiv.org/abs/2005.11401", "https://github.com/run-llama/llama_index"),
-             queries=["RAG retrieval augmented generation tutorial", "chunking estratégias RAG", "reranking RAG híbrido bm25", "avaliação RAG ragas"]),
-    Scenario(13, 2, "B", "cancel", "Escreva um relatório detalhado de 2000 palavras sobre a história da LaLiga.",
-             " ".join(["A LaLiga nasceu em 1929, reunindo os principais clubes espanhóis em uma competição nacional de pontos corridos."] * 5)),
-    Scenario(14, 2, "B", "error_model", "Liste os lançamentos de filmes de dezembro.", "", queries=["lançamentos de filmes dezembro 2026"], error="rate"),
+    Scenario(9, 2, "B", "simple", "How does prompt caching work in Anthropic models?",
+             "Prompt caching reuses the prompt prefix between calls: you mark cache points (`cache_control`) and the provider stores the processing of that part.\n\n"
+             "- The first call **writes** the cache (costs a little more).\n- The next ones **read** the cache (much cheaper and faster), as long as the prefix is identical and within its lifetime.\n"
+             "- Changing anything before the cache point invalidates that part."),
+    Scenario(10, 2, "B", "research2", "Compare the LangGraph and CrewAI frameworks on two fronts: architecture and maturity.",
+             "## LangGraph vs CrewAI\n\n**Architecture.** LangGraph models the agent as a state graph with explicit flow control and checkpoints; CrewAI organizes roles (agents) and tasks in a more declarative process.\n\n"
+             "**Maturity.** LangGraph has a bigger ecosystem (LangSmith, managed deployment) and more frequent releases; CrewAI is growing fast, focused on prototyping.\n\n"
+             "**When to use:** LangGraph for long flows, with a human in the loop and persistence; CrewAI for teams of simple agents." + _src("https://github.com/langchain-ai/langgraph", "https://github.com/crewAIInc/crewAI"),
+             angles=["LangGraph and CrewAI architecture", "LangGraph and CrewAI maturity and ecosystem"]),
+    Scenario(11, 2, "B", "search", "How much is the Claude Pro plan today?",
+             "The **Pro** plan costs about US$ 20 per month (or around US$ 17 on the annual plan). There are also Max plans, with higher usage limits." + _src("https://www.anthropic.com/pricing"),
+             queries=["claude pro monthly price"], summary=True),
+    Scenario(12, 2, "B", "multi", "Build a 4-week study plan on RAG with sources.",
+             "## 4-week plan: RAG\n\n1. **Week 1:** embeddings and vector search basics (chunking, similarity).\n2. **Week 2:** basic retrieval + generation pipeline; evaluation with test questions.\n"
+             "3. **Week 3:** hybrid (BM25 + vector), reranking and metadata filters.\n4. **Week 4:** continuous evaluation, observability and cost/latency.\n\nEach week ends with a mini project and an error report." + _src("https://arxiv.org/abs/2005.11401", "https://github.com/run-llama/llama_index"),
+             queries=["RAG retrieval augmented generation tutorial", "RAG chunking strategies", "RAG reranking hybrid bm25", "RAG evaluation ragas"]),
+    Scenario(13, 2, "B", "cancel", "Write a detailed 2000-word report on the history of LaLiga.",
+             " ".join(["LaLiga was born in 1929, bringing the main Spanish clubs together in a national league competition."] * 5)),
+    Scenario(14, 2, "B", "error_model", "List the movie releases for December.", "", queries=["movie releases december 2026"], error="rate"),
     # --- sessão 3 (CLI, config B depois C, há ~3 dias)
-    Scenario(15, 3, "B", "search", "Qual a previsão do tempo em São Paulo para amanhã?",
-             "Amanhã em São Paulo: **máxima de 29 °C**, mínima de 19 °C, com pancadas de chuva à tarde (60% de chance)." + _src("https://www.climatempo.com.br/previsao-do-tempo/cidade/558/saopaulo-sp"),
-             queries=["previsão do tempo são paulo amanhã"]),
-    Scenario(16, 3, "B", "research1", "Levante o estado atual da regulamentação de IA na União Europeia.",
-             "**Resumo:** o AI Act está em vigor e entra em aplicação por etapas. As proibições valem desde 2025; as regras para modelos de uso geral, em 2026; os sistemas de alto risco, em 2027.\n\n"
-             "Há discussão em curso para simplificar prazos e reduzir a carga sobre pequenas empresas." + _src("https://artificialintelligenceact.eu/", "https://www.europarl.europa.eu/topics/pt/article/ai-act"),
-             angles=["Cronograma de aplicação do AI Act europeu"], slow_scale=True),
-    Scenario(17, 3, "B", "writer", "Escreva um post curto sobre a final da Copa Libertadores.",
-             "Final da Libertadores: noventa minutos que valem uma geração.\n\nDois clubes, um estádio lotado e a chance de entrar para a história do continente. Quem aguenta a pressão leva a taça.\n\n"
-             "#Libertadores #Futebol\n\nFontes:\nhttps://www.espn.com.br/libertadores/final\n\nAtenção: horário e local conforme a última nota da Conmebol.",
-             angles=["Post curto sobre a final da Copa Libertadores"]),
-    Scenario(18, 3, "C", "multi", "Resuma as 5 maiores notícias de tecnologia desta semana.",
-             "1. Nova geração de chips de IA anunciada.\n2. Atualização do Android amplia recursos de privacidade.\n3. Startup de agentes capta rodada de US$ 120 mi.\n4. Debate europeu sobre regras para modelos de uso geral.\n5. Python 3.14 ganha adoção em produção." + _src("https://techcrunch.com/", "https://www.reuters.com/technology/"),
-             queries=["maiores notícias tecnologia semana", "lançamento chips IA novembro 2026", "startup agentes rodada captação"]),
-    Scenario(19, 3, "C", "research2", "Pesquise a adoção de energia solar no Brasil: custos e regulação.",
-             "**Custos:** o preço de sistemas residenciais caiu cerca de 12% em um ano; payback médio de 4 a 6 anos.\n**Regulação:** a Lei 14.300 mantém a compensação, com cobrança gradual do uso da rede (Fio B)." + _src("https://www.gov.br/aneel", "https://www.absolar.org.br/"),
-             angles=["Custos de sistemas solares residenciais no Brasil", "Regulação da geração distribuída (Lei 14.300)"]),
-    Scenario(20, 3, "C", "simple", "Traduza para inglês: 'o tracing mostra cada chamada do agente'.",
-             "Tracing shows every call the agent makes."),
-    Scenario(21, 3, "C", "search", "E qual o ranking da LaLiga agora?",
+    Scenario(15, 3, "B", "search", "What is tomorrow's weather forecast in São Paulo?",
+             "Tomorrow in São Paulo: **high of 29 °C**, low of 19 °C, with afternoon showers (60% chance)." + _src("https://www.climatempo.com.br/previsao-do-tempo/cidade/558/saopaulo-sp"),
+             queries=["weather forecast são paulo tomorrow"]),
+    Scenario(16, 3, "B", "research1", "Survey the current state of AI regulation in the European Union.",
+             "**Summary:** the AI Act is in force and is applied in stages. Prohibitions apply since 2025; rules for general-purpose models, in 2026; high-risk systems, in 2027.\n\n"
+             "There is an ongoing discussion about simplifying deadlines and reducing the burden on small companies." + _src("https://artificialintelligenceact.eu/", "https://www.europarl.europa.eu/topics/en/article/ai-act"),
+             angles=["Application timeline of the European AI Act"], slow_scale=True),
+    Scenario(17, 3, "B", "writer", "Write a short post about the Copa Libertadores final.",
+             "Libertadores final: ninety minutes worth a generation.\n\nTwo clubs, a packed stadium and the chance to enter the history of the continent. Whoever handles the pressure takes the cup.\n\n"
+             "#Libertadores #Football\n\nSources:\nhttps://www.espn.com.br/libertadores/final\n\nNote: kick-off time and venue as per the latest Conmebol notice.",
+             angles=["Short post about the Copa Libertadores final"]),
+    Scenario(18, 3, "C", "multi", "Summarize the 5 biggest tech news stories of this week.",
+             "1. New generation of AI chips announced.\n2. Android update expands privacy features.\n3. Agent startup raises a US$ 120M round.\n4. European debate on rules for general-purpose models.\n5. Python 3.14 gains adoption in production." + _src("https://techcrunch.com/", "https://www.reuters.com/technology/"),
+             queries=["biggest tech news this week", "AI chips launch november 2026", "agent startup funding round"]),
+    Scenario(19, 3, "C", "research2", "Research the adoption of solar power in Brazil: costs and regulation.",
+             "**Costs:** the price of residential systems fell about 12% in a year; average payback of 4 to 6 years.\n**Regulation:** Law 14,300 keeps net metering, with a gradual charge for grid use (Fio B)." + _src("https://www.gov.br/aneel", "https://www.absolar.org.br/"),
+             angles=["Costs of residential solar systems in Brazil", "Distributed generation regulation (Law 14,300)"]),
+    Scenario(20, 3, "C", "simple", "Translate to Portuguese: 'tracing shows every call the agent makes'.",
+             "O tracing mostra cada chamada do agente."),
+    Scenario(21, 3, "C", "search", "And what is the LaLiga table now?",
              "1. Barcelona; 2. Real Madrid; 3. Atlético de Madrid; 4. Athletic Club; 5. Real Sociedad." + _src("https://www.laliga.com/clasificacion"),
-             queries=["clasificación laliga hoy"], summary=True),
+             queries=["laliga standings today"], summary=True),
     # --- sessão 4 (web, config A, hoje)
-    Scenario(22, 4, "A", "research1", "Quais são as melhores práticas para avaliar agentes (evals) em produção?",
-             "**Boas práticas**\n\n1. Comece por um conjunto pequeno de casos reais, com resultado esperado verificável.\n2. Meça por etapa (tool certa? argumentos certos?) e não só a resposta final.\n"
-             "3. Rode evals a cada mudança de prompt/modelo e compare por versão.\n4. Monitore custo, latência e taxa de erro em produção, com amostragem para revisão humana." + _src("https://arxiv.org/abs/2307.03109", "https://github.com/openai/evals"),
-             angles=["Práticas de avaliação de agentes de IA em produção"]),
-    Scenario(23, 4, "A", "multi", "Prepare um briefing sobre a Black Friday no Brasil: tendências e preços.",
-             "## Briefing: Black Friday 2026\n\n- Projeção de crescimento de **8%** nas vendas online.\n- Eletrônicos e eletrodomésticos lideram em volume; moda cresce em ticket médio.\n"
-             "- Atenção ao histórico de preços: descontos reais ficam em torno de 15 a 25%.\n\n**Recomendação:** compare preços 30 dias antes e use alertas." + _src("https://www.reuters.com/brasil/black-friday", "https://g1.globo.com/economia/black-friday"),
-             queries=["black friday 2026 brasil projeção vendas", "black friday preços histórico desconto real", "black friday tendências categorias"], slow_scale=True),
-    Scenario(24, 4, "A", "error_model", "Pesquise o último relatório da OpenAI sobre uso de agentes.", "", queries=["openai relatório uso de agentes"], error="timeout"),
-    Scenario(25, 4, "A", "simple", "Valeu, era isso.", "De nada! Se precisar, é só chamar."),
+    Scenario(22, 4, "A", "research1", "What are the best practices for evaluating agents (evals) in production?",
+             "**Best practices**\n\n1. Start with a small set of real cases, with a verifiable expected result.\n2. Measure by step (right tool? right arguments?) and not only the final answer.\n"
+             "3. Run evals on every prompt/model change and compare by version.\n4. Monitor cost, latency and error rate in production, sampling for human review." + _src("https://arxiv.org/abs/2307.03109", "https://github.com/openai/evals"),
+             angles=["Practices for evaluating AI agents in production"]),
+    Scenario(23, 4, "A", "multi", "Prepare a briefing on Black Friday in Brazil: trends and prices.",
+             "## Briefing: Black Friday 2026\n\n- Online sales are projected to grow **8%**.\n- Electronics and appliances lead in volume; fashion grows in average ticket.\n"
+             "- Watch the price history: real discounts are around 15 to 25%.\n\n**Recommendation:** compare prices 30 days before and use alerts." + _src("https://www.reuters.com/brasil/black-friday", "https://g1.globo.com/economia/black-friday"),
+             queries=["black friday 2026 brazil sales projection", "black friday price history real discount", "black friday trends categories"], slow_scale=True),
+    Scenario(24, 4, "A", "error_model", "Search the latest OpenAI report on agent usage.", "", queries=["openai report agent usage"], error="timeout"),
+    Scenario(25, 4, "A", "simple", "Thanks, that's all.", "You're welcome! Just call if you need anything."),
 ]
 
 # ordem de prioridade quando `--runs` < 25 (garante variedade: 2 configs/tipos já nos primeiros)
@@ -448,8 +448,8 @@ def _error_for(kind: str) -> BaseException:
     if kind == "timeout":
         return APITimeoutError("Request timed out after 120s")
     if kind == "overloaded":
-        return OverloadedError("Overloaded: o provedor está sobrecarregado, tente novamente")
-    return RateLimitError("429 Too Many Requests: rate limit de tokens por minuto excedido")
+        return OverloadedError("Overloaded: the provider is overloaded, try again")
+    return RateLimitError("429 Too Many Requests: tokens-per-minute rate limit exceeded")
 
 
 def _script(s: Scenario) -> list:
@@ -541,9 +541,9 @@ def generate(out: Path, *, runs: int = 25, seed: int = 7, running: bool = True, 
     """Gera os dados em `out` (recria `runs/`, `configs/`, `index.json`, `sessions.json`). Devolve um resumo."""
     out = Path(out).resolve()
     if out == DEFAULT_DIR.resolve() or DEFAULT_DIR.resolve() in out.parents:
-        raise SystemExit("recuso gravar nos dados reais de local_database/tracing")
+        raise SystemExit("refusing to write into the real local_database/tracing data")
     if out.exists() and any(out.iterdir()) and not ((out / "NOTES.txt").exists() or (out / "index.json").exists()):
-        raise SystemExit(f"{out} não está vazia e não parece uma pasta de dados do tracing")
+        raise SystemExit(f"{out} is not empty and does not look like a tracing data folder")
     out.mkdir(parents=True, exist_ok=True)
     _clear(out)
 
@@ -591,8 +591,8 @@ def generate(out: Path, *, runs: int = 25, seed: int = 7, running: bool = True, 
         cfg = ModelConfig.from_spec(v.spec, temperature=v.temperature, thinking=v.thinking, max_tokens=v.max_tokens, timeout=120, max_retries=2)
         messages = list(history[s.session])
         if s.summary:   # contexto grande: o resumo de contexto dispara (limite baixo só nesta montagem)
-            messages += [{"role": "user", "content": "Segue o relatório técnico que mencionei antes. " + "contexto da conversa " * 220},
-                         {"role": "assistant", "content": "Li o relatório. " + "ok, entendido " * 160}]
+            messages += [{"role": "user", "content": "Here is the technical report I mentioned before. " + "conversation context " * 220},
+                         {"role": "assistant", "content": "I read the report. " + "ok, understood " * 160}]
         messages.append({"role": "user", "content": s.prompt})
         origin = "cli" if s.session in (1, 3) else "web"
         trigger = 200 if s.summary else SPEC.memory.trigger_tokens
@@ -637,7 +637,7 @@ def generate(out: Path, *, runs: int = 25, seed: int = 7, running: bool = True, 
         v = VARIANTS["A"]
         cfg = ModelConfig.from_spec(v.spec, timeout=120, max_retries=2)
         running_id = "ffff" + hashlib.md5(str(seed).encode()).hexdigest()[:28]
-        tracer.begin_run(running_id, messages=[{"role": "user", "content": "Monte um comparativo longo de provedores de LLM e seus preços."}],
+        tracer.begin_run(running_id, messages=[{"role": "user", "content": "Build a long comparison of LLM providers and their prices."}],
                          origin="web", model_config=cfg, turn=len(history[4]) // 2 + 1)
         run_dir = out / "runs" / running_id
         run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
@@ -691,13 +691,13 @@ def _write_notes(out: Path, summary: dict[str, Any]) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m src.frontend.tracing.dev_seed", description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", type=Path, required=True, help="pasta de saída (formato de data/tracing/)")
-    ap.add_argument("--runs", type=int, default=25, help="nº de runs (1 a 25; com menos, escolhe os mais variados)")
+    ap.add_argument("--runs", type=int, default=25, help="number of runs (1 to 25; with fewer, picks the most varied ones)")
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--no-running", action="store_true", help="não cria o run 'em andamento'")
+    ap.add_argument("--no-running", action="store_true", help="do not create the 'running' run")
     args = ap.parse_args(argv)
     t0 = time.perf_counter()
     summary = generate(args.out, runs=args.runs, seed=args.seed, running=not args.no_running)
-    print(f"{summary['n_runs']} runs em {summary['out']} ({time.perf_counter() - t0:.0f}s); veja NOTES.txt")
+    print(f"{summary['n_runs']} runs in {summary['out']} ({time.perf_counter() - t0:.0f}s); see NOTES.txt")
     return 0
 
 

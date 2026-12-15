@@ -40,7 +40,7 @@ export async function loadWorkspace(id) {
     const [module] = await Promise.all([entry.script(), loadStyle(entry.style)]);
     return module.default;
   } catch (error) {
-    log.error("tela da aplicação não carregada", id, error);
+    log.error("application screen not loaded", id, error);
     return null;
   }
 }
@@ -53,7 +53,7 @@ export async function loadShowcase(id) {
     const [module] = await Promise.all([entry.script(), loadStyle(entry.style)]);
     return module;
   } catch (error) {
-    log.error("vitrine da aplicação não carregada", id, error);
+    log.error("application showcase not loaded", id, error);
     return null;
   }
 }

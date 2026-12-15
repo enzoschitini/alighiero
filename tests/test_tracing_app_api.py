@@ -293,7 +293,7 @@ def test_tool_calls(repo):
     assert srt == sorted(srt, reverse=True)
     assert all(i["duration_s"] >= 2 for i in repo.dispatch("/tool_calls", {"min_duration": "2", "limit": "500"})["items"])
     assert repo.dispatch("/tool_calls", {"q": "trecho de conteúdo inexistente xyz"})["total"] == 0
-    assert repo.dispatch("/tool_calls", {"q": "Segundo a análise", "limit": "500"})["total"] >= 1
+    assert repo.dispatch("/tool_calls", {"q": "According to the analysis", "limit": "500"})["total"] >= 1
 
 
 def test_path_traversal_rejected(repo):

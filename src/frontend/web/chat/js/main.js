@@ -2,6 +2,7 @@ import { ApiClient } from "./core/api.js";
 import { ProfilePhoto } from "./core/avatar.js";
 import { isSendKey } from "./core/keys.js";
 import { logger } from "./core/log.js";
+import { modelName } from "./core/model_name.js";
 import { Prefs } from "./core/prefs.js";
 import { Store, sessionName } from "./core/store.js";
 import { Appearance } from "./core/theme.js";
@@ -469,7 +470,7 @@ class App {
       return;
     }
     this.composer.setModelPending(true);
-    if (await this.mutate(() => this.api.setModel(spec))) this.toast.show(`Model set: ${this.store.state.model}`);
+    if (await this.mutate(() => this.api.setModel(spec))) this.toast.show(`Model set: ${modelName(this.store.state.model)}`);
     else this.settings.update(this.store.state, this.store.busy);
     this.composer.setModelPending(false);
   }

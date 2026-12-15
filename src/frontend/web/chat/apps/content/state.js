@@ -105,7 +105,7 @@ export class DraftStore {
       if (!this.config.platforms?.length) this.config.platforms = defaults().platforms;
       this.messages = (saved.messages ?? []).filter((message) => message && (message.role !== "batch" || message.drafts?.length));
     } catch (error) {
-      log.error("rascunho não restaurado", error);
+      log.error("draft not restored", error);
     }
   }
 
@@ -114,7 +114,7 @@ export class DraftStore {
       const replacer = (key, value) => (key === "fresh" ? undefined : value);
       globalThis.localStorage?.setItem(KEY, JSON.stringify({ version: 1, config: this.config, messages: this.messages.slice(-MAX_MESSAGES) }, replacer));
     } catch (error) {
-      log.error("rascunho não salvo", error);
+      log.error("draft not saved", error);
     }
   }
 

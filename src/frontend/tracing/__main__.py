@@ -17,23 +17,23 @@ from src.frontend.tracing.build import build_html, check_syntax  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m src.frontend.tracing", description="Interface do rastreamento (HTML único + API local).")
-    ap.add_argument("--host", default="localhost", help="só localhost/127.0.0.1/::1 são aceitos (dados locais)")
+    ap = argparse.ArgumentParser(prog="python -m src.frontend.tracing", description="Tracing dashboard (single HTML page + local API).")
+    ap.add_argument("--host", default="localhost", help="only localhost/127.0.0.1/::1 are accepted (local data)")
     ap.add_argument("--port", type=int, default=8100)
-    ap.add_argument("--data-dir", type=Path, default=DEFAULT_DIR, help=f"pasta dos JSONs do tracing (padrão: {DEFAULT_DIR})")
-    ap.add_argument("--no-browser", action="store_true", help="não abre o navegador")
-    ap.add_argument("--build", type=Path, metavar="SAIDA.html", help="só grava o HTML único e sai")
-    ap.add_argument("--check", action="store_true", help="valida a sintaxe do JS/CSS e sai")
-    ap.add_argument("--smoke", action="store_true", help="roda o front-end sem navegador (QuickJS + DOM falso) em todas as rotas e sai (1 se algo falhar)")
-    ap.add_argument("--route", action="append", metavar="ROTA", help="com --smoke: só esta rota (repetível), ex.: '#/runs/{run}?tab=events' ({run} {session} {config} viram ids reais)")
-    ap.add_argument("--smoke-verbose", action="store_true", help="com --smoke: mostra todos os avisos e os stacks completos")
+    ap.add_argument("--data-dir", type=Path, default=DEFAULT_DIR, help=f"folder with the tracing JSONs (default: {DEFAULT_DIR})")
+    ap.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    ap.add_argument("--build", type=Path, metavar="OUT.html", help="only write the single HTML page and exit")
+    ap.add_argument("--check", action="store_true", help="check the JS/CSS syntax and exit")
+    ap.add_argument("--smoke", action="store_true", help="run the front end without a browser (QuickJS + fake DOM) on every route and exit (1 if anything fails)")
+    ap.add_argument("--route", action="append", metavar="ROUTE", help="with --smoke: only this route (repeatable), e.g. '#/runs/{run}?tab=events' ({run} {session} {config} become real ids)")
+    ap.add_argument("--smoke-verbose", action="store_true", help="with --smoke: show every warning and the full stacks")
     args = ap.parse_args(argv)
 
     if args.check:
         errors = check_syntax()
         for e in errors:
-            print("ERRO", e)
-        print("ok: JS/CSS sem erros de sintaxe" if not errors else f"{len(errors)} erro(s)")
+            print("ERROR", e)
+        print("ok: JS/CSS have no syntax errors" if not errors else f"{len(errors)} error(s)")
         return 1 if errors else 0
     if args.smoke:
         from src.frontend.tracing.smoke.runner import run as smoke_run   # import tardio: só --smoke precisa do QuickJS/shim
@@ -41,13 +41,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if report.ok else 1
     if args.build:
         args.build.write_text(build_html(), encoding="utf-8")
-        print(f"HTML gravado em {args.build} ({args.build.stat().st_size / 1024:.0f} KB)")
+        print(f"HTML written to {args.build} ({args.build.stat().st_size / 1024:.0f} KB)")
         return 0
 
     from src.frontend.tracing.server import make_server   # import tardio: --check/--build não precisam do servidor
     server = make_server(args.data_dir, args.host, args.port)
     url = f"http://{args.host}:{server.server_address[1]}/"
-    print(f"Tracing em {url}   (dados: {args.data_dir})   Ctrl+C para sair")
+    print(f"Tracing at {url}   (data: {args.data_dir})   Ctrl+C to quit")
     if not args.no_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:

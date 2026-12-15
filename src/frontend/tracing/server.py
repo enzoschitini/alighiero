@@ -75,7 +75,7 @@ class Handler(BaseHTTPRequestHandler):
     def _handle(self) -> None:
         try:
             if not self._allowed():
-                return self._error(HTTPStatus.FORBIDDEN, "origem não permitida")
+                return self._error(HTTPStatus.FORBIDDEN, "origin not allowed")
             url = urlsplit(self.path)
             path = unquote(url.path)
             if path in ("/", "/index.html"):
@@ -85,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api" or path.startswith("/api/"):
                 params = dict(parse_qsl(url.query, keep_blank_values=False))
                 return self._json(self.repository.dispatch(path[len("/api"):], params))
-            self._error(HTTPStatus.NOT_FOUND, "não encontrado")
+            self._error(HTTPStatus.NOT_FOUND, "not found")
         except ApiError as e:
             self._error(e.status, e.message)
         except (BrokenPipeError, ConnectionError):
@@ -93,7 +93,7 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:   # nunca vaza stacktrace no corpo
             traceback.print_exc(file=sys.stderr)
             try:
-                self._error(HTTPStatus.INTERNAL_SERVER_ERROR, "erro interno do servidor")
+                self._error(HTTPStatus.INTERNAL_SERVER_ERROR, "internal server error")
             except Exception:
                 pass
 
@@ -105,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _method_not_allowed(self) -> None:
         self.send_response(HTTPStatus.METHOD_NOT_ALLOWED)
-        body = json.dumps({"error": "só GET (a interface é somente leitura)"}).encode("utf-8")
+        body = json.dumps({"error": "GET only (the interface is read-only)"}).encode("utf-8")
         self.send_header("Allow", "GET, HEAD")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
@@ -133,7 +133,7 @@ class _Server6(_Server):
 def make_server(data_dir: Path | str, host: str = "localhost", port: int = 8100) -> ThreadingHTTPServer:
     """Servidor pronto (ainda sem `serve_forever`). `port=0` escolhe uma porta livre (`server.server_address[1]`)."""
     if host not in LOCAL_HOSTS:
-        raise ValueError(f"host {host!r} não permitido: use localhost, 127.0.0.1 ou ::1 (os dados são locais)")
+        raise ValueError(f"host {host!r} not allowed: use localhost, 127.0.0.1 or ::1 (the data is local)")
     handler = type("BoundHandler", (Handler,), {"repository": TraceRepository(Path(data_dir))})
     server = (_Server6 if host == "::1" else _Server)((host, port), handler)
     server.repository = handler.repository   # type: ignore[attr-defined]

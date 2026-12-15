@@ -46,7 +46,7 @@ export class SchemaModel {
       try {
         listener(change);
       } catch (error) {
-        log.error("ouvinte do esquema falhou", error);
+        log.error("schema listener failed", error);
       }
     }
   }

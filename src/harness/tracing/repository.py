@@ -132,7 +132,7 @@ def _flag(v: Any) -> bool:
 
 def _safe_name(value: str, what: str) -> str:
     if not isinstance(value, str) or not _NAME.match(value) or ".." in value or value.startswith("."):
-        raise _bad(f"{what} inválido")
+        raise _bad(f"invalid {what}")
     return value
 
 
@@ -140,7 +140,7 @@ def _int_param(params: Mapping[str, str], key: str, default: int, lo: int, hi: i
     try:
         v = int(float(params.get(key, default)))
     except (TypeError, ValueError):
-        raise _bad(f"parâmetro {key} inválido") from None
+        raise _bad(f"invalid parameter {key}") from None
     return max(lo, min(hi, v))
 
 
@@ -151,7 +151,7 @@ def _float_param(params: Mapping[str, str], key: str) -> float | None:
     try:
         return float(raw)
     except ValueError:
-        raise _bad(f"parâmetro {key} inválido") from None
+        raise _bad(f"invalid parameter {key}") from None
 
 
 def parse_time(value: str | None, now: float | None = None) -> float | None:
@@ -163,7 +163,7 @@ def parse_time(value: str | None, now: float | None = None) -> float | None:
         return (now if now is not None else time.time()) - float(m.group(1)) * _UNIT[m.group(2).lower()]
     ts = _epoch(value)
     if ts is None:
-        raise _bad(f"data inválida: {value!r} (use ISO-8601 ou 1h/24h/7d/30d)")
+        raise _bad(f"invalid date: {value!r} (use ISO-8601 or 1h/24h/7d/30d)")
     return ts
 
 
@@ -234,7 +234,7 @@ class TraceRepository:
         _safe_name(run_id, "run_id")
         d = self.runs_dir / run_id
         if not d.is_dir():
-            raise _nf(f"run não encontrado: {run_id}")
+            raise _nf(f"run not found: {run_id}")
         return d
 
     def _run_file(self, run_id: str, name: str, default: Any = None) -> Any:
@@ -406,7 +406,7 @@ class TraceRepository:
     def runs(self, params: Mapping[str, str]) -> dict[str, Any]:
         sort = params.get("sort") or "started_at"
         if sort not in RUN_SORTS:
-            raise _bad(f"sort inválido: {sort} (use {', '.join(RUN_SORTS)})")
+            raise _bad(f"invalid sort: {sort} (use {', '.join(RUN_SORTS)})")
         order = "asc" if params.get("order") == "asc" else "desc"
         limit, offset = _int_param(params, "limit", 50, 1, 500), _int_param(params, "offset", 0, 0, 10**9)
         now = time.time()
@@ -430,16 +430,16 @@ class TraceRepository:
         d = self._run_dir(run_id)
         run = self._read(d / "run.json", _MISSING)
         if run is _MISSING:
-            raise _nf(f"run.json de {run_id} ausente ou ilegível")
+            raise _nf(f"run.json of {run_id} is missing or unreadable")
         return run
 
     def run_file(self, run_id: str, name: str) -> Any:
         if not _FILE.match(name or "") or ".." in name:
-            raise _bad("nome de arquivo inválido")
+            raise _bad("invalid file name")
         path = self._run_dir(run_id) / name
         obj = self._read(path, _MISSING)
         if obj is _MISSING:
-            raise _nf(f"arquivo não encontrado ou ilegível: {name}")
+            raise _nf(f"file not found or unreadable: {name}")
         return obj
 
     # ---------------------------------------------------------------------------------------------- trace
@@ -518,7 +518,7 @@ class TraceRepository:
         by_id = {s.get("span_id"): s for s in spans}
         span = by_id.get(span_id)
         if span is None:
-            raise _nf(f"span não encontrado: {span_id}")
+            raise _nf(f"span not found: {span_id}")
         chain, cur, seen = [], span, set()
         while cur is not None and cur.get("span_id") not in seen:
             seen.add(cur.get("span_id"))
@@ -584,7 +584,7 @@ class TraceRepository:
         _safe_name(session_id, "session_id")
         runs = self._session_groups({}).get(session_id)
         if not runs:
-            raise _nf(f"sessão não encontrada: {session_id}")
+            raise _nf(f"session not found: {session_id}")
         messages = []
         for it in runs:
             run = self._read(self.runs_dir / it["run_id"] / "run.json", {})
@@ -647,10 +647,10 @@ class TraceRepository:
         _safe_name(h, "hash")
         path = self._config_files().get(h)
         if path is None:
-            raise _nf(f"config não encontrada: {h}")
+            raise _nf(f"config not found: {h}")
         cfg = self._read(path, _MISSING)
         if not isinstance(cfg, dict):
-            raise _nf(f"config ilegível: {h}")
+            raise _nf(f"config unreadable: {h}")
         runs = sorted(self._usage_by_config().get(h, []), key=lambda r: r.get("_ts") or 0, reverse=True)
         meta = self._config_meta(h, path, cfg, runs)
         return {**cfg, "hash": h, "created_at": meta["created_at"], "first_used_at": meta["first_used_at"],
@@ -685,14 +685,14 @@ class TraceRepository:
 
     def config_diff(self, a: str, b: str) -> dict[str, Any]:
         if not a or not b:
-            raise _bad("informe a e b (hashes das configs)")
+            raise _bad("provide a and b (config hashes)")
         docs = []
         for h in (a, b):
             _safe_name(h, "hash")
             path = self._config_files().get(h)
             cfg = self._read(path, None) if path else None
             if not isinstance(cfg, dict):
-                raise _nf(f"config não encontrada: {h}")
+                raise _nf(f"config not found: {h}")
             docs.append(self._config_sections(cfg))
         sa, sb = docs
         names = list(sa) + [n for n in sb if n not in sa]
@@ -822,7 +822,7 @@ class TraceRepository:
         sorts = LLM_SORTS if llm else TOOL_SORTS
         sort = params.get("sort") or "started_at"
         if sort not in sorts:
-            raise _bad(f"sort inválido: {sort} (use {', '.join(sorts)})")
+            raise _bad(f"invalid sort: {sort} (use {', '.join(sorts)})")
         order = "asc" if params.get("order") == "asc" else "desc"
         limit, offset = _int_param(params, "limit", 50, 1, 500), _int_param(params, "offset", 0, 0, 10**9)
         since, until = parse_time(params.get("since")), parse_time(params.get("until"))
@@ -936,7 +936,7 @@ class TraceRepository:
         f = self._filters(params, now)
         bucket_req = (params.get("bucket") or "auto").lower()
         if bucket_req not in ("auto", "hour", "day"):
-            raise _bad("bucket inválido (auto|hour|day)")
+            raise _bad("invalid bucket (auto|hour|day)")
         stamps = [i["_ts"] for i in items if i.get("_ts") is not None]
         t_from = f["since"] if f["since"] is not None else (min(stamps) if stamps else now)
         t_to = f["until"] if f["until"] is not None else now
@@ -1107,7 +1107,7 @@ class TraceRepository:
         params = params or {}
         parts = [p for p in path.split("/") if p]
         if not parts:
-            raise _nf("rota não encontrada")
+            raise _nf("route not found")
         head, rest = parts[0], parts[1:]
         if head == "meta" and not rest:
             return self.meta()
@@ -1140,4 +1140,4 @@ class TraceRepository:
                 return self.config_diff(params.get("a", ""), params.get("b", ""))
             if len(rest) == 1:
                 return self.config(rest[0])
-        raise _nf(f"rota não encontrada: /api{path}")
+        raise _nf(f"route not found: /api{path}")

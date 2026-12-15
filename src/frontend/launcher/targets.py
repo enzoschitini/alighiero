@@ -28,6 +28,7 @@ class Target:
 TARGETS: tuple[Target, ...] = (
     Target("web", "Web chat", "src.frontend.web.server", "http://localhost:8000", takes_agent=True),
     Target("tracing", "Tracing", "src.frontend.tracing", "http://localhost:8100"),
+    Target("website", "Website", "src.frontend.website", "http://localhost:8080"),
     Target("cli", "CLI", "src.frontend.cli", "chat in the terminal", interactive=True, takes_agent=True),
 )
 

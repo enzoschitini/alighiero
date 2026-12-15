@@ -70,7 +70,7 @@ export default class ParserWorkspace {
       this.draft.setModels(options.models, options.default_model);
       this.panel.draw();
     } catch (error) {
-      log.error("opções do parser não carregadas", error);
+      log.error("parser options not loaded", error);
       this.notify("Couldn't load the model list: using the default.");
     }
   }
@@ -144,7 +144,7 @@ export default class ParserWorkspace {
     try {
       this.dock.finish(await runParser(this.service, this.draft));
     } catch (error) {
-      log.error("execução falhou", error);
+      log.error("run failed", error);
       this.dock.fail(error.message || "Run failed.");
     } finally {
       this.running = false;

@@ -173,9 +173,9 @@ All commands are run from the repository root, with the virtual environment acti
 uv run alighiero
 ```
 
-Shows a list of what can be started (web chat, tracing, CLI): move with the arrow keys, mark with `space` (`a` marks all), start with `enter`. Pressing `enter` with nothing marked starts only the highlighted item. Everything runs in the same terminal:
+Shows a list of what can be started (web chat, tracing, website, CLI): move with the arrow keys, mark with `space` (`a` marks all), start with `enter`. Pressing `enter` with nothing marked starts only the highlighted item. Everything runs in the same terminal:
 
-- **Servers only**: the output of each one appears with a prefix (`[web]`, `[tracing]`), and `Ctrl+C` stops all of them.
+- **Servers only**: the output of each one appears with a prefix (`[web]`, `[tracing]`, `[website]`), and `Ctrl+C` stops all of them.
 - **With the CLI**: the CLI takes the terminal, and the servers write to `local_database/launcher/<name>.log`. Leaving the CLI stops the servers too.
 
 Skip the menu by naming what to start, for example `uv run alighiero web tracing`. `--agent laura-deep` applies to the web chat and the CLI, and `--list` shows the names. Each interface below can still be started on its own.
@@ -203,6 +203,14 @@ python -m src.frontend.tracing --port 5001
 ```
 
 Read-only view of the runs recorded in `src/data/tracing/` (the local "LangSmith"). Default port: `8100`. Other options: `--no-browser`, `--data-dir FOLDER`, `--build OUTPUT.html`, `--check`, `--smoke`. Tracing is recorded by the agents while they run; set `DEEP_AGENTS_TRACING=0` to stop recording.
+
+### **Website**
+
+```
+uv run python -m src.frontend.website
+```
+
+Serves the public site (home page and blog) at `http://localhost:8080`. Options: `--port`, `--no-browser`. It only serves the site's own files, never the rest of the repository. After editing a template, rebuild first with `uv run python src/frontend/website/build.py`.
 
 ### **Streaming events**
 

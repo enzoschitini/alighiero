@@ -1,5 +1,6 @@
 import { el, icon } from "../../js/ui/dom.js";
 import { logger } from "../../js/core/log.js";
+import { modelName } from "../../js/core/model_name.js";
 
 const log = logger("parser:output");
 const TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g;
@@ -90,7 +91,7 @@ export class OutputDock {
         el("header", { class: "po-head" }, el("div", { class: "po-tabs", role: "tablist" }, ...tabs), el("span", { class: "po-spacer" }), copy, close),
         this.tab === "schema" ? this.schemaBody() : this.resultBody());
     } catch (error) {
-      log.error("gaveta não desenhada", error);
+      log.error("drawer not rendered", error);
     }
   }
 
@@ -103,7 +104,7 @@ export class OutputDock {
     if (this.error) return el("div", { class: "po-body" }, el("div", { class: "po-line" }, el("span", { class: "po-status is-bad", text: "Run failed" })), el("p", { class: "po-error", text: this.error }));
     const result = this.result;
     if (!result) return el("div", { class: "po-body po-wait", text: "Press “Run” to see the result." });
-    const parts = [`${result.usage.input} tokens in`, `${result.usage.output} out`, `${result.latency.toFixed(1)} s`, result.model.split(":").at(-1)];
+    const parts = [`${result.usage.input} tokens in`, `${result.usage.output} out`, `${result.latency.toFixed(1)} s`, modelName(result.model)];
     if (result.attempts > 1) parts.push(`${result.attempts} attempts`);
     if (result.cost) parts.push(`$${result.cost.toFixed(4)}`);
     return el("div", { class: "po-body" },
@@ -116,7 +117,7 @@ export class OutputDock {
       await navigator.clipboard.writeText(this.json());
       this.onNotice("Copied.");
     } catch (error) {
-      log.error("cópia falhou", error);
+      log.error("copy failed", error);
       this.onNotice("Couldn't copy.");
     }
   }

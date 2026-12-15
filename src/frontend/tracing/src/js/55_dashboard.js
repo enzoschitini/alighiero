@@ -59,7 +59,7 @@
     if (ratio) {
       const pp = (cur - prev) * 100;
       change = pp;
-      text = `${(Math.round(Math.abs(pp) * 10) / 10).toLocaleString('pt-BR')} p.p.`;
+      text = `${(Math.round(Math.abs(pp) * 10) / 10).toLocaleString('en-US')} p.p.`;
     } else {
       if (prev === 0) return null;
       change = (cur - prev) / Math.abs(prev);
@@ -68,7 +68,7 @@
     const flat = ratio ? Math.abs(change) < 0.05 : Math.abs(change) < 0.005;
     const up = change > 0;
     const sentiment = flat || goodUp === null ? 'neutral' : (up === goodUp ? 'good' : 'bad');
-    return h('span', { class: ['db-delta', sentiment], title: `Período anterior: ${fmt ? fmt(prev) : prev}` },
+    return h('span', { class: ['db-delta', sentiment], title: `Previous period: ${fmt ? fmt(prev) : prev}` },
       flat ? '≈ ' : (up ? '▲ ' : '▼ '), flat ? '0%' : text);
   }
 
@@ -89,7 +89,7 @@
   /* ------------------------------------------------------------------ a view */
   TA.views.dashboard = {
     mount(ctx) {
-      ctx.crumbs([{ label: 'Visão geral' }]);
+      ctx.crumbs([{ label: 'Overview' }]);
       const state = {
         model: ctx.query.model || '', origin: ctx.query.origin || '', status: ctx.query.status || '',
         bucket: ['hour', 'day'].includes(ctx.query.bucket) ? ctx.query.bucket : 'auto', auto: [10, 30].includes(Number(ctx.query.auto)) ? Number(ctx.query.auto) : 0,
@@ -97,21 +97,21 @@
       let charts = [], pending = [], data = null, token = 0, timer = null, dead = false;
 
       /* ---- cabeçalho e filtros ---- */
-      const sub = h('div', { class: 'sub' }, 'Carregando…');
+      const sub = h('div', { class: 'sub' }, 'Loading…');
       const mkSel = (title, key, allLabel) => {
         const s = TA.ui.select({ options: [{ value: '', label: allLabel }], value: state[key], title, onChange: (v) => { state[key] = v; ctx.setQuery({ [key]: v || null }); load(false); } });
         return s;
       };
-      const selModel = mkSel('Modelo', 'model', 'Todos os modelos');
-      const selOrigin = mkSel('Origem (CLI ou web)', 'origin', 'Todas as origens');
-      const selStatus = mkSel('Status do run', 'status', 'Todos os status');
+      const selModel = mkSel('Model', 'model', 'All models');
+      const selOrigin = mkSel('Origin (CLI or web)', 'origin', 'All origins');
+      const selStatus = mkSel('Run status', 'status', 'All statuses');
       const selBucket = TA.ui.select({
-        title: 'Agrupamento do tempo', value: state.bucket,
-        options: [{ value: 'auto', label: 'Agrupar: auto' }, { value: 'hour', label: 'Por hora' }, { value: 'day', label: 'Por dia' }],
+        title: 'Time grouping', value: state.bucket,
+        options: [{ value: 'auto', label: 'Group: auto' }, { value: 'hour', label: 'Hourly' }, { value: 'day', label: 'Daily' }],
         onChange: (v) => { state.bucket = v; ctx.setQuery({ bucket: v === 'auto' ? null : v }); load(false); },
       });
       const segAuto = TA.ui.seg({
-        value: state.auto, options: [{ value: 0, label: 'Desligado' }, { value: 10, label: '10 s' }, { value: 30, label: '30 s' }],
+        value: state.auto, options: [{ value: 0, label: 'Off' }, { value: 10, label: '10 s' }, { value: 30, label: '30 s' }],
         onChange: (v) => setAuto(v),
       });
       function fillFilters(meta) {
@@ -122,15 +122,15 @@
           if (state[key] && !opts.some((o) => o.value === state[key])) opts.push({ value: state[key], label: lab ? lab(state[key]) : state[key] });
           sel.setOptions(opts, state[key]);
         };
-        fill(selModel, 'model', 'Todos os modelos', meta.models);
-        fill(selOrigin, 'origin', 'Todas as origens', meta.origins);
-        fill(selStatus, 'status', 'Todos os status', meta.statuses, (v) => TA.util.statusLabel(v));
+        fill(selModel, 'model', 'All models', meta.models);
+        fill(selOrigin, 'origin', 'All origins', meta.origins);
+        fill(selStatus, 'status', 'All statuses', meta.statuses, (v) => TA.util.statusLabel(v));
       }
       const head = h('div', { class: 'page-head db-head' },
-        h('div', null, h('h1', null, 'Visão geral'), sub),
+        h('div', null, h('h1', null, 'Overview'), sub),
         h('div', { class: 'spacer' }),
         h('div', { class: 'db-filters' }, selModel.el, selOrigin.el, selStatus.el, selBucket.el,
-          h('div', { class: 'db-auto' }, h('span', { class: 'db-flabel' }, 'Atualizar'), segAuto.el)));
+          h('div', { class: 'db-auto' }, h('span', { class: 'db-flabel' }, 'Refresh'), segAuto.el)));
       const body = h('div', { class: 'db-body' });
       ctx.el.appendChild(h('div', { class: 'page db' }, head, body));
 
@@ -164,10 +164,10 @@
         } catch (e) {
           if (my !== token || dead) return;
           sub.classList.remove('busy');
-          if (silent && data) { TA.ui.toast('Falha ao atualizar: ' + e.message, 'err'); return; }
+          if (silent && data) { TA.ui.toast('Refresh failed: ' + e.message, 'err'); return; }
           data = null;
           destroyCharts(); TA.util.clear(body); body.appendChild(TA.ui.error(e));
-          sub.textContent = 'Não foi possível carregar os dados';
+          sub.textContent = "Couldn't load the data";
         }
       }
 
@@ -179,10 +179,10 @@
         const cur = metrics(s.kpis, series);
         const prev = s.prev_kpis ? metrics(s.prev_kpis) : null;
         const rg = s.range || {};
-        const bucketTxt = rg.bucket === 'day' ? 'por dia' : rg.bucket === 'hour' ? 'por hora' : (rg.bucket || '');
-        sub.textContent = [rg.from ? `${F.datetime(rg.from)} → ${F.datetime(rg.to || new Date().toISOString())}` : 'Desde o primeiro run', bucketTxt && `agrupado ${bucketTxt}`, cur.runs !== null && `${F.num(cur.runs)} traces`].filter(Boolean).join(' · ');
+        const bucketTxt = rg.bucket === 'day' ? 'per day' : rg.bucket === 'hour' ? 'per hour' : (rg.bucket || '');
+        sub.textContent = [rg.from ? `${F.datetime(rg.from)} → ${F.datetime(rg.to || new Date().toISOString())}` : 'Since the first run', bucketTxt && `grouped ${bucketTxt}`, cur.runs !== null && `${F.num(cur.runs)} traces`].filter(Boolean).join(' · ');
         if (!cur.runs) {
-          body.appendChild(TA.ui.empty('Nenhum run no período', 'Amplie o intervalo de tempo no topo ou limpe os filtros acima.'));
+          body.appendChild(TA.ui.empty('No runs in this period', 'Widen the time range at the top or clear the filters above.'));
           return;
         }
         body.appendChild(kpiRow(cur, prev));
@@ -196,17 +196,17 @@
 
       function kpiRow(c, p) {
         const ok = c.runs !== null && c.errors !== null ? c.runs - c.errors : null;
-        const perRun = (v) => (v !== null && c.runs ? `${(v / c.runs).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} por run` : null);
+        const perRun = (v) => (v !== null && c.runs ? `${(v / c.runs).toLocaleString('en-US', { maximumFractionDigits: 1 })} per run` : null);
         const defs = [
-          { k: 'runs', label: 'Traces', val: c.runs, fmt: F.num, good: null, sub: ok !== null ? `${F.num(ok)} sem erro · ${F.num(c.errors)} com erro` : null },
-          { k: 'error_rate', label: 'Taxa de erro', val: c.error_rate, fmt: (v) => F.pct(v, 1), good: false, ratio: true, kind: c.error_rate > 0.05 ? 'err' : '', sub: c.errors !== null ? `${F.num(c.errors)} de ${F.num(c.runs)} runs` : null },
-          { k: 'total_tokens', label: 'Tokens totais', val: c.total_tokens, fmt: F.compact, good: null, title: c.total_tokens !== null ? F.num(c.total_tokens) + ' tokens' : null, sub: `entrada ${F.compact(c.input_tokens)} · saída ${F.compact(c.output_tokens)}` },
-          { k: 'cost', label: 'Custo', val: c.cost, fmt: F.cost, good: false, sub: c.cost === null ? 'sem preço configurado' : (c.runs ? `média ${F.cost(c.cost / c.runs)} por run` : null) },
-          { k: 'p50', label: 'Latência P50', val: c.p50, fmt: F.dur, good: false, sub: `P95 ${F.dur(c.p95)}` },
-          { k: 'ttft', label: 'TTFT médio', val: c.ttft, fmt: F.dur, good: false, sub: 'tempo até o 1º token' },
-          { k: 'llm_calls', label: 'Chamadas LLM', val: c.llm_calls, fmt: F.num, good: null, sub: perRun(c.llm_calls) },
-          { k: 'tool_calls', label: 'Chamadas de tool', val: c.tool_calls, fmt: F.num, good: null, sub: perRun(c.tool_calls) },
-          { k: 'cache_hit', label: 'Cache hit', val: c.cache_hit, fmt: (v) => F.pct(v, 1), good: true, ratio: true, sub: c.cache_read_tokens !== null ? `${F.compact(c.cache_read_tokens)} tokens lidos do cache` : null },
+          { k: 'runs', label: 'Traces', val: c.runs, fmt: F.num, good: null, sub: ok !== null ? `${F.num(ok)} error-free · ${F.num(c.errors)} with errors` : null },
+          { k: 'error_rate', label: 'Error rate', val: c.error_rate, fmt: (v) => F.pct(v, 1), good: false, ratio: true, kind: c.error_rate > 0.05 ? 'err' : '', sub: c.errors !== null ? `${F.num(c.errors)} of ${F.num(c.runs)} runs` : null },
+          { k: 'total_tokens', label: 'Total tokens', val: c.total_tokens, fmt: F.compact, good: null, title: c.total_tokens !== null ? F.num(c.total_tokens) + ' tokens' : null, sub: `input ${F.compact(c.input_tokens)} · output ${F.compact(c.output_tokens)}` },
+          { k: 'cost', label: 'Cost', val: c.cost, fmt: F.cost, good: false, sub: c.cost === null ? 'no price configured' : (c.runs ? `avg ${F.cost(c.cost / c.runs)} per run` : null) },
+          { k: 'p50', label: 'P50 latency', val: c.p50, fmt: F.dur, good: false, sub: `P95 ${F.dur(c.p95)}` },
+          { k: 'ttft', label: 'Avg TTFT', val: c.ttft, fmt: F.dur, good: false, sub: 'time to first token' },
+          { k: 'llm_calls', label: 'LLM calls', val: c.llm_calls, fmt: F.num, good: null, sub: perRun(c.llm_calls) },
+          { k: 'tool_calls', label: 'Tool calls', val: c.tool_calls, fmt: F.num, good: null, sub: perRun(c.tool_calls) },
+          { k: 'cache_hit', label: 'Cache hit', val: c.cache_hit, fmt: (v) => F.pct(v, 1), good: true, ratio: true, sub: c.cache_read_tokens !== null ? `${F.compact(c.cache_read_tokens)} tokens read from cache` : null },
         ];
         return h('div', { class: 'db-kpis' }, defs.map((d) => {
           const dl = p ? deltaEl(d.val, p[d.k], { goodUp: d.good, ratio: !!d.ratio, fmt: d.fmt }) : null;
@@ -238,9 +238,9 @@
         })();
 
         // 1. traces por bucket
-        grid.appendChild(chartCard('Traces ao longo do tempo', (box) => {
-          const ser = [{ name: 'Sem erro', values: series.map((p) => p.ok), color: 'var(--ok)' }, { name: 'Com erro', values: series.map((p) => p.errors), color: 'var(--err)' }];
-          if (series.some((p) => p.other > 0)) ser.push({ name: 'Outros', values: series.map((p) => p.other), color: 'var(--warn)' });
+        grid.appendChild(chartCard('Traces over time', (box) => {
+          const ser = [{ name: 'No errors', values: series.map((p) => p.ok), color: 'var(--ok)' }, { name: 'With errors', values: series.map((p) => p.errors), color: 'var(--err)' }];
+          if (series.some((p) => p.other > 0)) ser.push({ name: 'Other', values: series.map((p) => p.other), color: 'var(--warn)' });
           return TA.charts.bars(box, {
             categories: series.map((p) => p.t), series: ser, stacked: true, yFormat: F.num, height: 220,
             onBarClick: ({ index }) => {
@@ -249,38 +249,38 @@
               ctx.nav('runs', Object.assign(q(), { since: new Date(t).toISOString(), until: new Date(t + bucketMs).toISOString() }));
             },
           });
-        }, { hint: 'clique em uma barra para abrir os runs' }));
+        }, { hint: 'click a bar to open the runs' }));
 
         // 2. latência
-        grid.appendChild(chartCard('Latência por run', (box) => TA.charts.line(box, {
+        grid.appendChild(chartCard('Latency per run', (box) => TA.charts.line(box, {
           series: [{ name: 'P50', color: 'var(--c1)', points: series.map((p) => [p.t, p.p50]) }, { name: 'P95', color: 'var(--c3)', points: series.map((p) => [p.t, p.p95]) }],
-          yFormat: F.dur, height: 220, emptyText: 'Sem dados de latência no período',
-        }), { hint: 'P50 e P95' }));
+          yFormat: F.dur, height: 220, emptyText: 'No latency data in this period',
+        }), { hint: 'P50 and P95' }));
 
         // 3. tokens
         grid.appendChild(chartCard('Tokens', (box) => TA.charts.line(box, {
-          series: [{ name: 'Entrada', color: 'var(--c4)', points: series.map((p) => [p.t, p.input]) }, { name: 'Saída', color: 'var(--c2)', points: series.map((p) => [p.t, p.output]) }],
-          stacked: true, area: true, yFormat: F.compact, height: 220, emptyText: 'Sem dados de tokens no período',
-        }), { hint: 'entrada + saída' }));
+          series: [{ name: 'Input', color: 'var(--c4)', points: series.map((p) => [p.t, p.input]) }, { name: 'Output', color: 'var(--c2)', points: series.map((p) => [p.t, p.output]) }],
+          stacked: true, area: true, yFormat: F.compact, height: 220, emptyText: 'No token data in this period',
+        }), { hint: 'input + output' }));
 
         // 4. custo
-        grid.appendChild(chartCard('Custo estimado', (box) => {
-          if (!series.some((p) => p.cost !== null)) { box.appendChild(noData('Sem preço configurado para os modelos do período')); return null; }
-          return TA.charts.line(box, { series: [{ name: 'Custo (USD)', color: 'var(--c3)', points: series.map((p) => [p.t, p.cost]) }], area: true, yFormat: F.cost, height: 220 });
-        }, { hint: 'USD por intervalo' }));
+        grid.appendChild(chartCard('Estimated cost', (box) => {
+          if (!series.some((p) => p.cost !== null)) { box.appendChild(noData('No price configured for the models in this period')); return null; }
+          return TA.charts.line(box, { series: [{ name: 'Cost (USD)', color: 'var(--c3)', points: series.map((p) => [p.t, p.cost]) }], area: true, yFormat: F.cost, height: 220 });
+        }, { hint: 'USD per interval' }));
 
         // 5. uso de tools
         const tools = arr(s.by_tool).map((t) => ({
           name: String(pick(t, ['name', 'tool', 'tool_name', 'key']) ?? '—'), calls: pn(t, ['calls', 'count', 'n', 'n_calls', 'tool_calls']),
           avg: pn(t, ['avg_duration_s', 'avg_s', 'mean_duration_s', 'avg_latency_s', 'duration_avg_s', 'avg_duration']), errors: pn(t, ['errors', 'n_errors', 'error_count']),
         })).sort((a, b) => nz(b.calls, 0) - nz(a.calls, 0));
-        grid.appendChild(chartCard('Uso de tools', (box) => TA.charts.hbars(box, {
+        grid.appendChild(chartCard('Tool usage', (box) => TA.charts.hbars(box, {
           items: tools.slice(0, 10).map((t) => ({
             label: t.name, value: t.calls, color: 'var(--k-tool)', href: TA.router.hashFor('data/tools', { name: t.name }),
-            sub: [t.avg !== null && `média ${F.dur(t.avg)}`, t.errors && `${F.num(t.errors)} com erro`].filter(Boolean).join(' · '),
+            sub: [t.avg !== null && `avg ${F.dur(t.avg)}`, t.errors && `${F.num(t.errors)} with errors`].filter(Boolean).join(' · '),
           })),
-          valueFormat: F.num, emptyText: 'Nenhuma tool chamada no período',
-        }), { hint: tools.length > 10 ? `top 10 de ${tools.length} · chamadas` : 'chamadas e latência média' }));
+          valueFormat: F.num, emptyText: 'No tools called in this period',
+        }), { hint: tools.length > 10 ? `top 10 of ${tools.length} · calls` : 'calls and average latency' }));
 
         // 6. por modelo
         const models = arr(s.by_model).map((m) => {
@@ -291,29 +291,29 @@
             lat: pn(m, ['latency_avg_s', 'avg_latency_s', 'avg_duration_s', 'latency_s', 'duration_avg_s', 'latency_p50_s', 'p50_s']),
           };
         }).sort((a, b) => nz(b.runs, 0) - nz(a.runs, 0));
-        grid.appendChild(chartCard('Por modelo', (box) => {
+        grid.appendChild(chartCard('By model', (box) => {
           const dBox = h('div'), tBox = h('div', { class: 'db-mt' });
           box.append(dBox, tBox);
-          const c = TA.charts.donut(dBox, { items: models.map((m, i) => ({ label: m.model, value: m.runs, color: `var(--c${(i % 8) + 1})` })), centerLabel: 'runs', valueFormat: F.num, emptyText: 'Sem runs por modelo' });
+          const c = TA.charts.donut(dBox, { items: models.map((m, i) => ({ label: m.model, value: m.runs, color: `var(--c${(i % 8) + 1})` })), centerLabel: 'runs', valueFormat: F.num, emptyText: 'No runs per model' });
           tBox.appendChild(TA.ui.table({
             columns: [
-              { key: 'model', label: 'Modelo', render: (r) => h('span', { class: 'mono db-cell-trunc', title: r.model }, r.model) },
+              { key: 'model', label: 'Model', render: (r) => h('span', { class: 'mono db-cell-trunc', title: r.model }, r.model) },
               { key: 'runs', label: 'Runs', align: 'r', render: (r) => F.num(r.runs) },
               { key: 'tokens', label: 'Tokens', align: 'r', render: (r) => F.compact(r.tokens) },
-              { key: 'cost', label: 'Custo', align: 'r', render: (r) => F.cost(r.cost) },
-              { key: 'lat', label: 'Latência', align: 'r', title: 'Latência média por run', render: (r) => F.dur(r.lat) },
-            ], rows: models, empty: 'Sem modelos no período',
+              { key: 'cost', label: 'Cost', align: 'r', render: (r) => F.cost(r.cost) },
+              { key: 'lat', label: 'Latency', align: 'r', title: 'Average latency per run', render: (r) => F.dur(r.lat) },
+            ], rows: models, empty: 'No models in this period',
           }).el);
           return c;
-        }, { hint: 'runs, tokens, custo e latência' }));
+        }, { hint: 'runs, tokens, cost and latency' }));
 
         // 7. status
         const sc = s.status_counts && typeof s.status_counts === 'object' ? s.status_counts : {};
         const statusKeys = Object.keys(sc).sort((a, b) => { const ia = STATUS_ORDER.indexOf(a), ib = STATUS_ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
-        grid.appendChild(chartCard('Status dos runs', (box) => TA.charts.donut(box, {
+        grid.appendChild(chartCard('Run status', (box) => TA.charts.donut(box, {
           items: statusKeys.map((k) => ({ label: TA.util.statusLabel(k), value: sc[k], color: STATUS_COLOR[k] || 'var(--muted)', onClick: () => ctx.nav('runs', Object.assign(q(), { status: k })) })),
-          centerLabel: 'runs', centerValue: statusKeys.reduce((a, k) => a + nz(num(sc[k]), 0), 0), valueFormat: F.num, emptyText: 'Sem status no período',
-        }), { hint: 'clique para filtrar os runs' }));
+          centerLabel: 'runs', centerValue: statusKeys.reduce((a, k) => a + nz(num(sc[k]), 0), 0), valueFormat: F.num, emptyText: 'No statuses in this period',
+        }), { hint: 'click to filter the runs' }));
 
         // 8. por agente
         const agents = arr(s.by_agent).map((a) => {
@@ -327,43 +327,43 @@
         });
         const byTokens = agents.some((a) => a.tokens);
         agents.sort((a, b) => nz(byTokens ? b.tokens : b.llm, 0) - nz(byTokens ? a.tokens : a.llm, 0));
-        grid.appendChild(chartCard('Por agente', (box) => TA.charts.hbars(box, {
+        grid.appendChild(chartCard('By agent', (box) => TA.charts.hbars(box, {
           items: agents.slice(0, 10).map((a) => ({
-            label: a.main ? `${a.name} (principal)` : a.name, value: byTokens ? a.tokens : a.llm, color: a.main ? 'var(--k-llm)' : 'var(--k-subagent)',
+            label: a.main ? `${a.name} (main)` : a.name, value: byTokens ? a.tokens : a.llm, color: a.main ? 'var(--k-llm)' : 'var(--k-subagent)',
             sub: [a.llm !== null && `${F.num(a.llm)} LLM`, a.tools !== null && `${F.num(a.tools)} tools`, a.cost !== null && F.cost(a.cost)].filter(Boolean).join(' · '),
           })),
-          valueFormat: byTokens ? F.compact : F.num, emptyText: 'Sem dados por agente',
-        }), { hint: byTokens ? 'tokens · principal vs subagents' : 'chamadas LLM · principal vs subagents' }));
+          valueFormat: byTokens ? F.compact : F.num, emptyText: 'No per-agent data',
+        }), { hint: byTokens ? 'tokens · main vs subagents' : 'LLM calls · main vs subagents' }));
 
         // 9 e 10. histogramas
         const lh = s.latency_hist || {}, th = s.tokens_hist || {};
-        grid.appendChild(chartCard('Distribuição da latência', (box) => TA.charts.hist(box, {
+        grid.appendChild(chartCard('Latency distribution', (box) => TA.charts.hist(box, {
           edges: lh.edges, counts: lh.counts, xFormat: F.dur, color: 'var(--c1)', height: 190,
           markers: [cur.p50 !== null && { x: cur.p50, label: `P50 ${F.dur(cur.p50)}` }, cur.p95 !== null && { x: cur.p95, label: `P95 ${F.dur(cur.p95)}` }].filter(Boolean),
-        }), { hint: 'runs por faixa de duração' }));
-        grid.appendChild(chartCard('Distribuição de tokens por run', (box) => TA.charts.hist(box, {
+        }), { hint: 'runs by duration range' }));
+        grid.appendChild(chartCard('Token distribution per run', (box) => TA.charts.hist(box, {
           edges: th.edges, counts: th.counts, xFormat: F.compact, color: 'var(--c2)', height: 190,
-        }), { hint: 'runs por faixa de tokens' }));
+        }), { hint: 'runs by token range' }));
 
         // 11. runs mais lentos
         const slow = arr(s.slowest_runs);
-        grid.appendChild(chartCard('Runs mais lentos', (box) => {
+        grid.appendChild(chartCard('Slowest runs', (box) => {
           box.appendChild(TA.ui.table({
             columns: [
               { key: 'run_id', label: 'Run', render: (r) => TA.router.link('runs/' + r.run_id, null, h('span', { class: 'mono' }, F.short(r.run_id))) },
-              { key: 'user_message', label: 'Pergunta', render: (r) => h('span', { class: 'db-cell-trunc', title: r.user_message || '' }, F.trunc(r.user_message, 70) || '—') },
-              { key: 'duration_s', label: 'Duração', align: 'r', render: (r) => F.dur(num(r.duration_s)) },
+              { key: 'user_message', label: 'Question', render: (r) => h('span', { class: 'db-cell-trunc', title: r.user_message || '' }, F.trunc(r.user_message, 70) || '—') },
+              { key: 'duration_s', label: 'Duration', align: 'r', render: (r) => F.dur(num(r.duration_s)) },
               { key: 'total_tokens', label: 'Tokens', align: 'r', render: (r) => F.compact(num(r.total_tokens)) },
               { key: 'status', label: 'Status', render: (r) => TA.ui.statusBadge(r.status) },
-            ], rows: slow.slice(0, 8), onRowClick: (r) => ctx.nav('runs/' + r.run_id), empty: 'Nenhum run no período',
+            ], rows: slow.slice(0, 8), onRowClick: (r) => ctx.nav('runs/' + r.run_id), empty: 'No runs in this period',
           }).el);
           return null;
-        }, { hint: 'clique para abrir o trace' }));
+        }, { hint: 'click to open the trace' }));
 
         // 12. erros recentes
         const errs = arr(s.recent_errors);
-        grid.appendChild(chartCard('Erros recentes', (box) => {
-          if (!errs.length) { box.appendChild(noData('Nenhum erro no período')); return null; }
+        grid.appendChild(chartCard('Recent errors', (box) => {
+          if (!errs.length) { box.appendChild(noData('No errors in this period')); return null; }
           box.appendChild(h('div', { class: 'db-errs' }, errs.slice(0, 8).map((e) => {
             const type = pick(e, ['type', 'error_type', 'exc_type', 'kind']);
             const msg = pick(e, ['message', 'error', 'msg', 'detail']);
@@ -375,11 +375,11 @@
             return h(href ? 'a' : 'div', { class: 'db-err', href },
               TA.ui.icon('alert'),
               h('div', { class: 'db-err-main' },
-                h('div', { class: 'db-err-msg', title: String(msg || '') }, type ? h('b', null, String(type) + (msg ? ': ' : '')) : null, F.trunc(msg, 160) || (type ? '' : 'Erro sem mensagem')),
+                h('div', { class: 'db-err-msg', title: String(msg || '') }, type ? h('b', null, String(type) + (msg ? ': ' : '')) : null, F.trunc(msg, 160) || (type ? '' : 'Error without a message')),
                 h('div', { class: 'db-err-meta' }, [where && String(where), runId && 'run ' + F.short(runId), at && F.rel(at)].filter(Boolean).join(' · '))));
           })));
           return null;
-        }, { hint: 'clique para ver o span' }));
+        }, { hint: 'click to see the span' }));
       }
 
       load(false);

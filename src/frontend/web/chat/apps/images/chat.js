@@ -46,7 +46,7 @@ export class Thread {
       this.column.replaceChildren(...(items.length || this.pending ? items : [this.empty()]));
       if (this.pending) this.column.append(this.pending.node);
     } catch (error) {
-      log.error("conversa não desenhada", error);
+      log.error("conversation not rendered", error);
     }
   }
 

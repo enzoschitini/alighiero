@@ -49,7 +49,7 @@ export class KnowledgeView {
       await this.store.refresh();
       if (this.isOpen && this.current !== NEW && !this.editing && (first || !this.refresh)) this.draw();
     } catch (error) {
-      log.error("bases não carregadas", error);
+      log.error("knowledge bases not loaded", error);
       this.onNotice(`Could not load the knowledge bases: ${error.message}`);
     }
   }
@@ -77,7 +77,7 @@ export class KnowledgeView {
       else page = this.notice("Knowledge base not found", "This knowledge base does not exist or was deleted.");
       this.node.replaceChildren(el("div", { class: "kb-page" }, page));
     } catch (error) {
-      log.error("página do knowledge não desenhada", this.current, error);
+      log.error("knowledge page not rendered", this.current, error);
     }
   }
 
@@ -272,7 +272,7 @@ export class KnowledgeView {
       this.onNotice(`Knowledge base “${base.name}” created.`);
       this.onOpen(base.id);
     } catch (failure) {
-      log.error("base não criada", failure);
+      log.error("base not created", failure);
       draft.sending = false;
       error.textContent = failure.message;
       error.hidden = false;
@@ -364,7 +364,7 @@ export class KnowledgeView {
         this.onNotice("Details saved.");
         this.draw();
       } catch (failure) {
-        log.error("base não salva", failure);
+        log.error("base not saved", failure);
         error.textContent = failure.message;
         error.hidden = false;
       }
@@ -407,7 +407,7 @@ export class KnowledgeView {
       this.onNotice(`“${entry.name}” removed.`);
       this.draw();
     } catch (error) {
-      log.error("arquivo não removido", error);
+      log.error("file not removed", error);
       this.onNotice(error.message);
     }
   }
@@ -424,7 +424,7 @@ export class KnowledgeView {
       this.onNotice(`“${base.name}” deleted.`);
       this.onOpen("");
     } catch (error) {
-      log.error("base não apagada", error);
+      log.error("base not deleted", error);
       this.onNotice(error.message);
     }
   }

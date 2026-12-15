@@ -72,7 +72,7 @@ export class Panel {
       this.body.replaceChildren({ image: () => this.imageTab(), model: () => this.modelTab(), prompts: () => this.promptsTab() }[this.tab]());
       this.body.scrollTop = scroll;
     } catch (error) {
-      log.error("painel não desenhado", this.tab, error);
+      log.error("panel not rendered", this.tab, error);
     }
   }
 

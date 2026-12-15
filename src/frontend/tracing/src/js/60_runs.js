@@ -5,7 +5,7 @@
 
   const PAGE_SIZES = [25, 50, 100];
   const DEFAULT_LIMIT = 50;
-  const STATUSES = [['completed', 'Concluído'], ['error', 'Erro'], ['cancelled', 'Cancelado'], ['running', 'Em andamento']];
+  const STATUSES = [['completed', 'Completed'], ['error', 'Error'], ['cancelled', 'Cancelled'], ['running', 'Running']];
   const DEFAULT_COLS = ['status', 'input', 'when', 'latency', 'tokens', 'cost', 'llm', 'tools'];
   const SORTABLE = ['started_at', 'duration_s', 'total_tokens', 'input_tokens', 'output_tokens', 'cost_usd', 'llm_calls', 'tool_calls', 'ttft_s'];
 
@@ -30,27 +30,27 @@
         const b = TA.ui.statusBadge(r.status);
         if (r.status === 'running') b.classList.add('rv-running');
         const extra = r.status !== 'error' && numOr0(r.errors) > 0
-          ? TA.ui.badge(`${r.errors} ${r.errors > 1 ? 'erros' : 'erro'}`, 'warn', 'Houve erros durante o run') : null;
+          ? TA.ui.badge(`${r.errors} ${r.errors > 1 ? 'errors' : 'error'}`, 'warn', 'Errors occurred during the run') : null;
         return h('div', { class: 'rv-status' }, b, extra);
       },
     },
     {
-      id: 'input', label: 'Entrada',
+      id: 'input', label: 'Input',
       render(r) {
         const href = TA.router.hashFor('runs/' + r.run_id);
         return h('div', { class: 'rv-in' },
-          h('a', { class: 'rv-in-q truncate', href, title: r.user_message || '' }, fmt.trunc(r.user_message, 160) || '(sem mensagem)'),
+          h('a', { class: 'rv-in-q truncate', href, title: r.user_message || '' }, fmt.trunc(r.user_message, 160) || '(no message)'),
           r.answer_preview ? h('div', { class: 'rv-in-a truncate' }, fmt.trunc(r.answer_preview, 180)) : null);
       },
     },
     {
-      id: 'when', label: 'Quando', sort: 'started_at', width: '110px',
+      id: 'when', label: 'When', sort: 'started_at', width: '110px',
       render(r) { return h('span', { class: 'nowrap', title: fmt.datetime(r.started_at) }, fmt.rel(r.started_at)); },
     },
     {
-      id: 'latency', label: 'Latência', sort: 'duration_s', width: '150px',
+      id: 'latency', label: 'Latency', sort: 'duration_s', width: '150px',
       render(r, env) {
-        if (typeof r.duration_s !== 'number') return r.status === 'running' ? h('span', { class: 'muted' }, 'em curso…') : dash();
+        if (typeof r.duration_s !== 'number') return r.status === 'running' ? h('span', { class: 'muted' }, 'running…') : dash();
         const pct = env.maxDur > 0 ? U.clamp((r.duration_s / env.maxDur) * 100, 2, 100) : 0;
         return h('div', { class: 'rv-lat' },
           h('span', { class: 'rv-lat-v num' }, fmt.dur(r.duration_s)),
@@ -58,30 +58,30 @@
       },
     },
     {
-      id: 'ttft', label: 'TTFT', sort: 'ttft_s', align: 'r', title: 'Tempo até o primeiro token',
+      id: 'ttft', label: 'TTFT', sort: 'ttft_s', align: 'r', title: 'Time to first token',
       render(r) { return typeof r.ttft_s === 'number' ? fmt.dur(r.ttft_s) : dash(); },
     },
     {
-      id: 'tokens', label: 'Tokens', sort: 'total_tokens', align: 'r', title: 'Entrada → saída (total no tooltip)',
+      id: 'tokens', label: 'Tokens', sort: 'total_tokens', align: 'r', title: 'Input → output (total in the tooltip)',
       render(r) {
         if (r.input_tokens == null && r.output_tokens == null) return dash();
         const el = h('span', { class: 'nowrap' }, `${fmt.compact(r.input_tokens)} → ${fmt.compact(r.output_tokens)}`);
         const total_ = r.total_tokens != null ? r.total_tokens : numOr0(r.input_tokens) + numOr0(r.output_tokens);
-        let tip = `Total: ${fmt.num(total_)}\nEntrada: ${fmt.num(r.input_tokens)}\nSaída: ${fmt.num(r.output_tokens)}`;
-        if (numOr0(r.cache_read_tokens) > 0) tip += `\nCache lido: ${fmt.num(r.cache_read_tokens)}`;
+        let tip = `Total: ${fmt.num(total_)}\nInput: ${fmt.num(r.input_tokens)}\nOutput: ${fmt.num(r.output_tokens)}`;
+        if (numOr0(r.cache_read_tokens) > 0) tip += `\nCache read: ${fmt.num(r.cache_read_tokens)}`;
         return TA.ui.tip(el, tip);
       },
     },
     {
-      id: 'cost', label: 'Custo', sort: 'cost_usd', align: 'r',
+      id: 'cost', label: 'Cost', sort: 'cost_usd', align: 'r',
       render(r) { return r.cost_usd == null ? dash() : fmt.cost(r.cost_usd); },
     },
     {
-      id: 'llm', label: 'LLM', sort: 'llm_calls', align: 'r', title: 'Chamadas ao modelo',
+      id: 'llm', label: 'LLM', sort: 'llm_calls', align: 'r', title: 'Model calls',
       render(r) { return r.llm_calls == null ? dash() : fmt.num(r.llm_calls); },
     },
     {
-      id: 'tools', label: 'Tools', sort: 'tool_calls', align: 'r', title: 'Chamadas a tools',
+      id: 'tools', label: 'Tools', sort: 'tool_calls', align: 'r', title: 'Tool calls',
       render(r) {
         if (r.tool_calls == null) return dash();
         const el = h('span', { class: ['nowrap', numOr0(r.tool_calls) ? '' : 'faint'] }, fmt.num(r.tool_calls));
@@ -95,20 +95,20 @@
       render(r) { return r.subagent_calls ? fmt.num(r.subagent_calls) : h('span', { class: 'faint' }, r.subagent_calls == null ? '—' : '0'); },
     },
     {
-      id: 'model', label: 'Modelo',
+      id: 'model', label: 'Model',
       render(r) { return r.model ? h('span', { class: 'chip mono', title: r.model }, fmt.trunc(r.model, 28)) : dash(); },
     },
     {
-      id: 'session', label: 'Sessão',
+      id: 'session', label: 'Session',
       render(r) {
         if (!r.session_id) return dash();
         return h('span', { class: 'nowrap' },
           TA.router.link('sessions/' + r.session_id, null, h('span', { class: 'mono' }, fmt.short(r.session_id))),
-          r.turn != null ? h('span', { class: 'muted xs' }, ` · turno ${r.turn}`) : null);
+          r.turn != null ? h('span', { class: 'muted xs' }, ` · turn ${r.turn}`) : null);
       },
     },
     {
-      id: 'origin', label: 'Origem',
+      id: 'origin', label: 'Origin',
       render(r) { return r.origin ? h('span', { class: 'chip' }, r.origin) : dash(); },
     },
     {
@@ -151,9 +151,9 @@
 
       /* ---------------------------------------------------------- estrutura fixa */
       const countEl = h('span', { class: 'rv-count' });
-      const search = TA.ui.searchInput({ placeholder: 'Buscar em mensagem, resposta ou run id…   ( / )', value: st.q, onInput: (v) => { st.q = v; st.offset = 0; changed(); } });
-      search.input.setAttribute('aria-label', 'Buscar traces');
-      const chipsEl = h('div', { class: 'rv-chips', role: 'group', 'aria-label': 'Filtrar por status' });
+      const search = TA.ui.searchInput({ placeholder: 'Search message, answer or run id…   ( / )', value: st.q, onInput: (v) => { st.q = v; st.offset = 0; changed(); } });
+      search.input.setAttribute('aria-label', 'Search traces');
+      const chipsEl = h('div', { class: 'rv-chips', role: 'group', 'aria-label': 'Filter by status' });
 
       const mkSelect = (key, label) => {
         const s = TA.ui.select({
@@ -164,18 +164,18 @@
         return s;
       };
       const selects = {
-        model: mkSelect('model', 'Todos os modelos'),
-        session: mkSelect('session', 'Todas as sessões'),
-        origin: mkSelect('origin', 'Todas as origens'),
-        tool: mkSelect('tool', 'Todas as tools'),
+        model: mkSelect('model', 'All models'),
+        session: mkSelect('session', 'All sessions'),
+        origin: mkSelect('origin', 'All origins'),
+        tool: mkSelect('tool', 'All tools'),
       };
-      const errCheck = TA.ui.check({ label: 'Só com erros', checked: st.errors, onChange: (v) => { st.errors = v; st.offset = 0; changed(); } });
-      const rangeChip = h('span', { class: 'chip hidden', title: 'Recorte de tempo vindo de um link' });
-      const clearBtn = h('button', { class: 'btn sm ghost hidden', type: 'button', onClick: clearFilters }, TA.ui.icon('x', 'sm'), 'Limpar filtros');
+      const errCheck = TA.ui.check({ label: 'Errors only', checked: st.errors, onChange: (v) => { st.errors = v; st.offset = 0; changed(); } });
+      const rangeChip = h('span', { class: 'chip hidden', title: 'Time window from a link' });
+      const clearBtn = h('button', { class: 'btn sm ghost hidden', type: 'button', onClick: clearFilters }, TA.ui.icon('x', 'sm'), 'Clear filters');
 
       const menuEl = h('div', { class: 'rv-menu hidden', role: 'menu' });
       const menuBtn = h('button', { class: 'btn sm', type: 'button', 'aria-haspopup': 'true', onClick: (e) => { e.stopPropagation(); toggleMenu(); } },
-        TA.ui.icon('list', 'sm'), 'Colunas');
+        TA.ui.icon('list', 'sm'), 'Columns');
       const menuWrap = h('div', { class: 'rv-menuwrap' }, menuBtn, menuEl);
 
       const summaryEl = h('div', { class: 'rv-summary' });
@@ -184,7 +184,7 @@
 
       const page = h('div', { class: 'page rv' },
         h('div', { class: 'page-head' },
-          h('div', null, h('h1', null, 'Traces ', countEl), h('div', { class: 'sub' }, 'Cada trace é uma resposta do agente, do pedido do usuário até o texto final.')),
+          h('div', null, h('h1', null, 'Traces ', countEl), h('div', { class: 'sub' }, "Each trace is one agent response, from the user's request to the final text.")),
           h('span', { class: 'spacer' }), menuWrap),
         h('div', { class: 'rv-bar' }, search.el, chipsEl),
         h('div', { class: 'rv-bar' }, selects.model.el, selects.session.el, selects.origin.el, selects.tool.el, errCheck, rangeChip, h('span', { class: 'spacer' }), clearBtn),
@@ -293,7 +293,7 @@
             onClick: () => { st.status = on ? '' : key; st.offset = 0; changed(); },
           }, key ? h('span', { class: 'dot' }) : null, label, count === null || count === undefined ? null : h('span', { class: 'n' }, fmt.compact(count)));
         };
-        chipsEl.appendChild(mk('', 'Todos', st.status ? null : (data ? sumAll || data.total : null)));
+        chipsEl.appendChild(mk('', 'All', st.status ? null : (data ? sumAll || data.total : null)));
         STATUSES.forEach(([k, label]) => {
           let c = cur[k];
           if (!data) c = null;
@@ -319,10 +319,10 @@
           selects[key].el.classList.toggle('on', !!st[key]);
           selects[key].el.title = plural;
         };
-        build('model', 'Todos os modelos', 'Modelo');
-        build('session', 'Todas as sessões', 'Sessão');
-        build('origin', 'Todas as origens', 'Origem');
-        build('tool', 'Todas as tools', 'Ferramenta usada');
+        build('model', 'All models', 'Model');
+        build('session', 'All sessions', 'Session');
+        build('origin', 'All origins', 'Origin');
+        build('tool', 'All tools', 'Tool used');
       }
 
       function paintSummary() {
@@ -334,11 +334,11 @@
         const med = median(items.map((r) => r.duration_s));
         const it = (...c) => h('span', { class: 'rv-sum-item' }, ...c);
         summaryEl.append(
-          it(h('b', null, fmt.num(data.total)), ` ${data.total === 1 ? 'run' : 'runs'}`, hasFilters() ? ' (filtrados)' : ''),
-          it('nesta página: ', h('b', null, fmt.compact(tin + tout)), ' tokens ', h('span', { class: 'muted' }, `(${fmt.compact(tin)} in / ${fmt.compact(tout)} out)`)),
+          it(h('b', null, fmt.num(data.total)), ` ${data.total === 1 ? 'run' : 'runs'}`, hasFilters() ? ' (filtered)' : ''),
+          it('on this page: ', h('b', null, fmt.compact(tin + tout)), ' tokens ', h('span', { class: 'muted' }, `(${fmt.compact(tin)} in / ${fmt.compact(tout)} out)`)),
           it(h('b', null, fmt.cost(cost))),
-          it(h('b', { class: nErr ? 'rv-err-n' : '' }, String(nErr)), nErr === 1 ? ' com erro' : ' com erros'),
-          med !== null ? it('latência mediana ', h('b', null, fmt.dur(med))) : null);
+          it(h('b', { class: nErr ? 'rv-err-n' : '' }, String(nErr)), nErr === 1 ? ' with error' : ' with errors'),
+          med !== null ? it('median latency ', h('b', null, fmt.dur(med))) : null);
       }
 
       function paintTable() {
@@ -346,13 +346,13 @@
         rowEls = [];
         if (loadError) {
           wrap.appendChild(TA.ui.error(loadError));
-          wrap.appendChild(h('div', { class: 'rv-retry' }, h('button', { class: 'btn sm', type: 'button', onClick: () => load() }, 'Tentar de novo')));
+          wrap.appendChild(h('div', { class: 'rv-retry' }, h('button', { class: 'btn sm', type: 'button', onClick: () => load() }, 'Try again')));
           return;
         }
         if (!items.length) {
-          const e = TA.ui.empty(hasFilters() ? 'Nenhum trace com esses filtros' : 'Nenhum trace ainda',
-            hasFilters() ? 'Tente afastar o intervalo de tempo ou remover algum filtro.' : 'Converse com o agente (CLI ou web) e os runs aparecem aqui.');
-          if (hasFilters()) e.appendChild(h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn', type: 'button', onClick: clearFilters }, 'Limpar filtros')));
+          const e = TA.ui.empty(hasFilters() ? 'No traces match these filters' : 'No traces yet',
+            hasFilters() ? 'Try widening the time range or removing a filter.' : 'Chat with the agent (CLI or web) and the runs show up here.');
+          if (hasFilters()) e.appendChild(h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn', type: 'button', onClick: clearFilters }, 'Clear filters')));
           wrap.appendChild(e);
           return;
         }
@@ -387,7 +387,7 @@
           },
         }, cols.map((c) => {
           let content;
-          try { content = c.render(r, env); } catch (e) { content = dash(); console.error('[runs] coluna', c.id, e); }
+          try { content = c.render(r, env); } catch (e) { content = dash(); console.error('[runs] column', c.id, e); }
           return h('td', { class: [c.align === 'r' && 'r num', 'rv-c-' + c.id] }, content);
         }));
         rowEls.push({ id: r.run_id, el: tr });
@@ -403,7 +403,7 @@
         });
         pager.classList.add('rv-pager');
         const size = TA.ui.select({
-          options: PAGE_SIZES.map((n) => ({ value: String(n), label: `${n} por página` })), value: String(st.limit), title: 'Itens por página',
+          options: PAGE_SIZES.map((n) => ({ value: String(n), label: `${n} per page` })), value: String(st.limit), title: 'Items per page',
           onChange: (v) => { st.limit = parseInt(v, 10) || DEFAULT_LIMIT; U.store.set('runs.limit', st.limit); st.offset = 0; changed(); },
         });
         size.el.classList.add('rv-select');
@@ -458,7 +458,7 @@
       /* menu de colunas */
       function paintMenu() {
         U.clear(menuEl);
-        menuEl.appendChild(h('div', { class: 'rv-menu-title' }, 'Colunas visíveis'));
+        menuEl.appendChild(h('div', { class: 'rv-menu-title' }, 'Visible columns'));
         COLS.forEach((c) => {
           menuEl.appendChild(TA.ui.check({
             label: c.label, checked: visible.has(c.id),
@@ -473,7 +473,7 @@
         menuEl.appendChild(h('button', {
           class: 'btn sm ghost', type: 'button',
           onClick: () => { visible.clear(); DEFAULT_COLS.forEach((id) => visible.add(id)); U.store.set('runs.cols', DEFAULT_COLS.slice()); paintMenu(); paintTable(); },
-        }, 'Restaurar padrão'));
+        }, 'Restore defaults'));
       }
       function toggleMenu() {
         if (menuEl.classList.contains('hidden')) { paintMenu(); menuEl.classList.remove('hidden'); } else closeMenu();

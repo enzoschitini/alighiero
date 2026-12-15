@@ -117,7 +117,7 @@ class ApiBridge:
         if url not in self._cache:
             parts = urlsplit(url)
             if not parts.path.startswith("/api/"):
-                self._cache[url] = (404, json.dumps({"error": f"fora da API: {parts.path}"}))
+                self._cache[url] = (404, json.dumps({"error": f"outside the API: {parts.path}"}))
             else:
                 try:
                     self._cache[url] = self._fetch(url)
@@ -178,7 +178,7 @@ class StubBridge(ApiBridge):
     def __init__(self, data_dir: Path, reason: str = ""):
         super().__init__()
         self.dir = Path(data_dir)
-        self.label = "STUB (JSONs direto)" + (f" - servidor real indisponível: {reason}" if reason else "")
+        self.label = "STUB (JSONs read directly)" + (f" - real server unavailable: {reason}" if reason else "")
 
     def _read(self, *parts: str) -> Any:
         p = self.dir.joinpath(*parts)
@@ -219,20 +219,20 @@ class StubBridge(ApiBridge):
             base = Path("runs") / rid
             if len(segs) == 2:
                 d = self._read(*base.parts, "run.json")
-                return ok(d) if d else nf(f"run {rid} não encontrado")
+                return ok(d) if d else nf(f"run {rid} not found")
             if segs[2] == "trace":
                 run, sp = self._read(*base.parts, "run.json"), self._read(*base.parts, "spans.json")
                 if not run or not sp:
-                    return nf(f"run {rid} não encontrado")
+                    return nf(f"run {rid} not found")
                 spans = [dict(s, brief={}, offset_s=s.get("start_offset_s"), duration_s=s.get("duration_s")) for s in sp.get("spans", [])]
                 return ok({"run": run, "root_ids": sp.get("root_ids", []), "spans": spans})
             if segs[2] == "spans" and len(segs) == 4:
                 sp = self._read(*base.parts, "spans.json") or {}
                 span = next((s for s in sp.get("spans", []) if s.get("span_id") == segs[3]), None)
-                return ok({"span": span, "parent_chain": []}) if span else nf("span não encontrado")
+                return ok({"span": span, "parent_chain": []}) if span else nf("span not found")
             if segs[2] == "files" and len(segs) == 4:
                 d = self._read(*base.parts, segs[3])
-                return ok(d) if d is not None else nf("arquivo não encontrado")
+                return ok(d) if d is not None else nf("file not found")
         if segs == ["sessions"]:
             sess = (self._read("sessions.json") or {}).get("sessions") or {}
             return ok({"items": [dict(s, first_message="", n_errors=0, duration_s=0, statuses={}, totals=s.get("totals") or {}) for s in sess.values()]})
@@ -240,7 +240,7 @@ class StubBridge(ApiBridge):
             sess = (self._read("sessions.json") or {}).get("sessions") or {}
             s = sess.get(segs[1])
             if not s:
-                return nf("sessão não encontrada")
+                return nf("session not found")
             runs = [r for r in self._runs() if r.get("session_id") == segs[1]]
             return ok({"session": s, "runs": runs, "messages": []})
         if segs == ["configs"]:
@@ -252,13 +252,13 @@ class StubBridge(ApiBridge):
             return ok({"items": items})
         if len(segs) == 2 and segs[0] == "configs":
             c = self._read("configs", segs[1] + ".json")
-            return ok(dict(c, runs=[])) if c else nf("config não encontrada")
+            return ok(dict(c, runs=[])) if c else nf("config not found")
         if segs == ["stats"]:
             return ok({"range": {"from": None, "to": None, "bucket": "day"}, "kpis": {}, "series": [], "status_counts": {}, "by_model": [], "by_tool": [],
                        "by_agent": [], "latency_hist": {"edges": [], "counts": []}, "tokens_hist": {"edges": [], "counts": []}, "slowest_runs": [], "recent_errors": []})
         if segs in (["llm_calls"], ["tool_calls"]):
             return ok({"total": 0, "items": []})
-        return nf(f"rota de API desconhecida (stub): {parts.path}")
+        return nf(f"unknown API route (stub): {parts.path}")
 
 
 def open_bridge(data_dir: Path, mode: str = "auto") -> ApiBridge:
@@ -360,10 +360,10 @@ class Page:
             self.ctx.eval(bundle.source, filename="bundle.js")
         except quickjs_rs.JSError as e:
             self.broken = True
-            self._add_js_error("carga", "erro ao carregar os scripts", e)
+            self._add_js_error("carga", "error loading the scripts", e)
         except Exception as e:
             self.broken = True
-            self.add(Problem("erro", "harness", f"falha ao carregar o bundle: {type(e).__name__}: {e}", phase="carga"))
+            self.add(Problem("erro", "harness", f"failed to load the bundle: {type(e).__name__}: {e}", phase="carga"))
 
     # -- util
     def close(self) -> None:
@@ -386,9 +386,9 @@ class Page:
 
     def _host_fetch(self, url: str, method: str = "GET"):
         if self.bridge is None:
-            return [404, json.dumps({"error": "sem backend"})]
+            return [404, json.dumps({"error": "no backend"})]
         if method != "GET":
-            return [405, json.dumps({"error": "somente leitura"})]
+            return [405, json.dumps({"error": "read-only"})]
         status, text = self.bridge.get(str(url))
         if status >= 400:
             sev = "erro" if status >= 500 else "aviso"
@@ -405,9 +405,9 @@ class Page:
         try:
             return self.ctx.eval(js + "\n;")
         except self._qjs.JSError as e:
-            self._add_js_error(phase or self.phase, f"erro no harness ao executar `{js[:60]}`", e)
+            self._add_js_error(phase or self.phase, f"harness error while running `{js[:60]}`", e)
         except Exception as e:
-            self.add(Problem("erro", "harness", f"{type(e).__name__}: {e} ao executar `{js[:60]}`", phase=phase or self.phase))
+            self.add(Problem("erro", "harness", f"{type(e).__name__}: {e} while running `{js[:60]}`", phase=phase or self.phase))
         return None
 
     def set_phase(self, phase: str) -> None:
@@ -424,9 +424,9 @@ class Page:
             for _ in range(200_000):
                 if not eng.run_pending_jobs():
                     return
-            self.add(Problem("erro", "loop", "fila de microtasks não esvaziou (loop de Promises?)", phase=self.phase))
+            self.add(Problem("erro", "loop", "microtask queue did not drain (Promise loop?)", phase=self.phase))
         except Exception as e:
-            self.add(Problem("erro", "harness", f"{type(e).__name__} ao processar microtasks: {e}", phase=self.phase))
+            self.add(Problem("erro", "harness", f"{type(e).__name__} while processing microtasks: {e}", phase=self.phase))
         finally:
             self.rt._deadline = None
 
@@ -440,7 +440,7 @@ class Page:
             self.drain()
             if not ran:
                 return
-        self.add(Problem("aviso", "timers", f"mais de {max_steps} timers no mesmo intervalo (setInterval muito rápido?)", phase=self.phase))
+        self.add(Problem("aviso", "timers", f"more than {max_steps} timers in the same interval (setInterval too fast?)", phase=self.phase))
 
     # -- coleta do que o JS capturou
     def collect(self) -> None:
@@ -457,7 +457,7 @@ class Page:
                 self.add(Problem("erro", "exceção", f"{e['name']}: {e['message']}{where}"[:500], stack, e.get("phase", "")))
         for e in data["soft"]:
             stack = self.bundle.map_stack(e.get("stack", ""), internal=self.verbose)
-            self.add(Problem("aviso", "then", f"exceção em callback .then/.catch: {e['name']}: {e['message']}"[:400], stack, e.get("phase", "")))
+            self.add(Problem("aviso", "then", f"exception in .then/.catch callback: {e['name']}: {e['message']}"[:400], stack, e.get("phase", "")))
         for w in data["warnings"]:
             self.add(Problem("aviso", "console.warn", w["text"][:300], self.bundle.map_stack(w.get("stack", ""), max_frames=4), w.get("phase", "")))
 
@@ -487,23 +487,23 @@ def _check_state(page: Page, route: Route | None, label: str) -> str:
     if st["construction"]:
         return "skipped"
     if not st["hasView"]:
-        page.add(Problem("erro", "vazia", "contêiner #view não existe (o shell não montou)", phase=ph))
+        page.add(Problem("erro", "vazia", "container #view does not exist (the shell did not mount)", phase=ph))
         return "ok"
     if st["notFound"]:
-        page.add(Problem("erro", "rota", f"'Página não encontrada' em {st['hash']}", phase=ph))
+        page.add(Problem("erro", "rota", f"'Page not found' on {st['hash']}", phase=ph))
     for t in st["errboxes"]:
         page.add(Problem("erro", "errbox", t, phase=ph))
     if st["loading"]:
-        page.add(Problem("erro", "spinner", f"{st['loading']} indicador(es) de carregamento ainda na tela após esperar (carga que não terminou ou view que travou)", phase=ph))
+        page.add(Problem("erro", "spinner", f"{st['loading']} loading indicator(s) still on screen after waiting (load that did not finish or a stuck view)", phase=ph))
     if st["viewChars"] == 0:
-        page.add(Problem("erro", "vazia", "a view não renderizou nenhum texto", phase=ph))
+        page.add(Problem("erro", "vazia", "the view rendered no text", phase=ph))
     for s in st["suspicious"]:
-        page.add(Problem("aviso", "texto", f"texto suspeito na tela: ...{s}...", phase=ph))
+        page.add(Problem("aviso", "texto", f"suspicious text on screen: ...{s}...", phase=ph))
     if st["missingModule"]:
-        page.add(Problem("aviso", "módulo", f"módulo ausente: {st['missingModule']}", phase=ph))
+        page.add(Problem("aviso", "módulo", f"module missing: {st['missingModule']}", phase=ph))
     if route and route.expect:
         if not page.eval(f"__smoke.hasText({json.dumps(route.expect)})"):
-            page.add(Problem("erro" if route.expect_is_error else "aviso", "texto", f"texto esperado ausente na tela: {route.expect!r}", phase=ph))
+            page.add(Problem("erro" if route.expect_is_error else "aviso", "texto", f"expected text missing on screen: {route.expect!r}", phase=ph))
     return "ok"
 
 
@@ -529,13 +529,13 @@ def _do_actions(page: Page, route_hash: str, max_actions: int, label: str) -> in
                 page.add(Problem("erro", "errbox", t, phase=page.phase))
         if q["path"] != base:
             if q["notFound"]:
-                page.add(Problem("erro", "rota", f"'Página não encontrada' após {desc} (#/{q['path']})", phase=page.phase))
+                page.add(Problem("erro", "rota", f"'Page not found' after {desc} (#/{q['path']})", phase=page.phase))
             else:
                 page.settle(3000)
                 page.collect()
                 _check_state(page, None, f"{page.phase} -> #/{q['path']}")
                 page.collect()
-            page.set_phase(f"{label}: voltar à rota")
+            page.set_phase(f"{label}: back to the route")
             page.eval(f"__smoke.visit({json.dumps(route_hash)}); 0")
             page.settle(3000)
             page.collect()
@@ -574,21 +574,21 @@ def run_route(runtime, bundle: Bundle, bridge: ApiBridge | None, route: Route, m
     try:
         status = "ok"
         if not page.broken:
-            page.set_phase("carga da página")
+            page.set_phase("page load")
             page.eval("__smoke.load(); 0")
             page.settle(4000)
             page.collect()
-            status = _check_state(page, route, "carga da página")
+            status = _check_state(page, route, "page load")
             page.collect()
             if status == "ok" and not route.skip_actions and not page.broken:
-                res.actions = _do_actions(page, route.hash, max_actions, "interação")
-                _do_extras(page, "interação")
+                res.actions = _do_actions(page, route.hash, max_actions, "interaction")
+                _do_extras(page, "interaction")
                 page.settle(3000)
                 page.collect()
         res.problems = list(page.problems.values())
         res.status = "skipped" if status == "skipped" else ("failed" if res.errors else "ok")
         if res.status == "skipped":
-            res.note = "view ausente ('Em construção')"
+            res.note = "view missing ('Under construction')"
     finally:
         page.close()
         res.elapsed_s = time.monotonic() - t0
@@ -598,16 +598,16 @@ def run_route(runtime, bundle: Bundle, bridge: ApiBridge | None, route: Route, m
 def run_sequence(runtime, bundle: Bundle, bridge: ApiBridge, routes: list[Route], verbose: bool = False) -> RouteResult:
     """Todas as rotas numa só página, uma após a outra (hashchange), com algumas ações em cada."""
     t0 = time.monotonic()
-    res = RouteResult("(sequência de navegação)")
+    res = RouteResult("(navigation sequence)")
     page = Page(runtime, bundle, bridge, "", verbose=verbose)
     try:
         if not page.broken:
-            page.set_phase("carga da página")
+            page.set_phase("page load")
             page.eval("__smoke.load(); 0")
             page.settle(4000)
             page.collect()
             for r in routes:
-                label = f"sequência {r.hash}"
+                label = f"sequence {r.hash}"
                 page.set_phase(label)
                 page.eval(f"__smoke.visit({json.dumps(r.hash)}); 0")
                 page.settle(4000)
@@ -698,7 +698,7 @@ def _expand_user_route(raw: str, ids: dict) -> Route:
     for key, name in (("runs", "run"), ("sessions", "session"), ("configs", "config")):
         if "{" + name + "}" in h:
             if not ids[key]:
-                raise SystemExit(f"--route {raw}: não há {name} nos dados")
+                raise SystemExit(f"--route {raw}: there is no {name} in the data")
             h = h.replace("{" + name + "}", ids[key][0])
     return Route(h)
 
@@ -708,25 +708,25 @@ def _expand_user_route(raw: str, ids: dict) -> Route:
 # ---------------------------------------------------------------------------------------------------------------------
 
 def _fmt_problem(p: Problem, verbose: bool) -> list[str]:
-    tag = "erro " if p.severity == "erro" else "aviso"
+    tag = "error" if p.severity == "erro" else "warn "
     cnt = f" (x{p.count})" if p.count > 1 else ""
     lines = [f"      [{tag}] {p.kind}: {p.message}{cnt}"]
     if p.phase:
-        lines.append(f"             durante: {p.phase}")
+        lines.append(f"             during: {p.phase}")
     if p.stack:
         stack = p.stack.splitlines()
         shown = stack if verbose else stack[:6]
         lines.extend("             " + s.strip() for s in shown)
         if len(shown) < len(stack):
-            lines.append(f"             ... (+{len(stack) - len(shown)} linhas; use --smoke-verbose)")
+            lines.append(f"             ... (+{len(stack) - len(shown)} lines; use --smoke-verbose)")
     return lines
 
 
 def format_result(r: RouteResult, verbose: bool = False, strict: bool = False) -> str:
-    tag = {"ok": "OK     ", "failed": "FALHOU ", "skipped": "PULADA "}[r.status]
+    tag = {"ok": "OK     ", "failed": "FAILED ", "skipped": "SKIPPED"}[r.status]
     extra = f"{r.elapsed_s:.1f}s"
     if r.actions:
-        extra += f", {r.actions} ações"
+        extra += f", {r.actions} actions"
     head = f"  {tag} {r.route}  ({extra})"
     if r.note:
         head += f"  {r.note}"
@@ -734,22 +734,22 @@ def format_result(r: RouteResult, verbose: bool = False, strict: bool = False) -
     probs = r.problems
     if r.status == "ok" and not verbose:
         if probs:
-            lines[0] += f"  [{len(r.warnings)} aviso(s)]"
+            lines[0] += f"  [{len(r.warnings)} warning(s)]"
         return "\n".join(lines)
     ordered = sorted(probs, key=lambda p: (p.severity != "erro",))
     limit = len(ordered) if verbose else 8
     for p in ordered[:limit]:
         lines.extend(_fmt_problem(p, verbose))
     if len(ordered) > limit:
-        lines.append(f"      ... (+{len(ordered) - limit} problemas)")
+        lines.append(f"      ... (+{len(ordered) - limit} problems)")
     return "\n".join(lines)
 
 
 def format_report(rep: Report, verbose: bool = False) -> str:
-    out = [f"Smoke do tracing_app  (dados: {rep.data_dir}; API: {rep.api_label})"]
+    out = [f"Tracing smoke  (data: {rep.data_dir}; API: {rep.api_label})"]
     out.extend(format_result(r, verbose) for r in rep.results)
     c = rep.counts()
-    out.append(f"Resumo: {c['ok']} OK, {c['skipped']} puladas, {c['failed']} FALHARAM  ({len(rep.results)} rotas)")
+    out.append(f"Summary: {c['ok']} OK, {c['skipped']} skipped, {c['failed']} FAILED  ({len(rep.results)} routes)")
     return "\n".join(out)
 
 
@@ -772,14 +772,14 @@ def run(data_dir: Path, routes: list[str] | None = None, out: Callable[[str], An
     data_dir = Path(data_dir)
     bridge = open_bridge(data_dir, api)
     rep = Report(api_label=bridge.label, data_dir=str(data_dir), strict=strict)
-    out(f"Smoke do tracing_app  (dados: {data_dir}; API: {bridge.label})")
+    out(f"Tracing smoke  (data: {data_dir}; API: {bridge.label})")
     bundle = build_bundle(True)
     runtime = quickjs_rs.Runtime(memory_limit=512 * 1024 * 1024, stack_limit=2 * 1024 * 1024)
     try:
         found, ids = discover(bridge, max_runs)
         todo = [_expand_user_route(r, ids) for r in routes] if routes else found
         if not ids["runs"]:
-            out("  (aviso: nenhum run nos dados; só as rotas estáticas serão testadas)")
+            out("  (warning: no runs in the data; only the static routes will be tested)")
         for route in todo:
             res = run_route(runtime, bundle, bridge, route, max_actions, verbose)
             if strict and res.status == "ok" and res.warnings:
@@ -800,5 +800,5 @@ def run(data_dir: Path, routes: list[str] | None = None, out: Callable[[str], An
         except Exception:
             pass
     c = rep.counts()
-    out(f"Resumo: {c['ok']} OK, {c['skipped']} puladas, {c['failed']} FALHARAM  ({len(rep.results)} rotas)")
+    out(f"Summary: {c['ok']} OK, {c['skipped']} skipped, {c['failed']} FAILED  ({len(rep.results)} routes)")
     return rep
