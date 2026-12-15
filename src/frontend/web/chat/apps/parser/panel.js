@@ -1,6 +1,7 @@
 import { el } from "../../js/ui/dom.js";
 import { toggle } from "../../js/ui/controls.js";
 import { logger } from "../../js/core/log.js";
+import { modelName, providerName } from "../../js/core/model_name.js";
 import { templateById } from "./templates.js";
 import { TYPES } from "./schema.js";
 
@@ -107,7 +108,7 @@ export class Panel {
   modelTab() {
     const { config } = this.draft;
     const select = el("select", { class: "set-select pp-wide", "aria-label": "Model" },
-      ...this.draft.models.map((value) => el("option", { value, text: value.replace(":", " · ") })));
+      ...this.draft.models.map((value) => el("option", { value, text: value.includes(":") ? `${modelName(value)} (${providerName(value.split(":")[0])})` : modelName(value) })));
     select.value = config.model;
     select.addEventListener("change", () => this.commit({ model: select.value }));
 

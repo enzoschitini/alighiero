@@ -3,6 +3,7 @@ import { group, row, toggle } from "../../ui/controls.js";
 import { developerCard } from "../../ui/developer.js";
 import { el } from "../../ui/dom.js";
 import { shortModel } from "../composer.js";
+import { providerName } from "../../core/model_name.js";
 
 const log = logger("settings-general");
 export const MAX_INSTRUCTIONS = 4000;
@@ -102,7 +103,7 @@ export class GeneralSection {
   update(state, busy) {
     const specs = state.models?.length ? state.models : [state.model];
     this.model.replaceChildren(...specs.map((spec) => el("option", {
-      value: spec, text: spec.includes(":") ? `${shortModel(spec)} (${spec.split(":")[0]})` : spec,
+      value: spec, text: spec.includes(":") ? `${shortModel(spec)} (${providerName(spec.split(":")[0])})` : spec,
     })));
     this.model.value = state.model;
     this.model.disabled = busy || !state.model;
