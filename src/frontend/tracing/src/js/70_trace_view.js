@@ -9,11 +9,11 @@
 
   const TABS = [
     { id: 'trace', label: 'Trace' },
-    { id: 'conversation', label: 'Conversa' },
-    { id: 'events', label: 'Eventos' },
-    { id: 'sources', label: 'Fontes' },
-    { id: 'errors', label: 'Erros' },
-    { id: 'files', label: 'Arquivos JSON' },
+    { id: 'conversation', label: 'Conversation' },
+    { id: 'events', label: 'Events' },
+    { id: 'sources', label: 'Sources' },
+    { id: 'errors', label: 'Errors' },
+    { id: 'files', label: 'JSON files' },
     { id: 'config', label: 'Config & prompt' },
   ];
   const KIND_COLOR = {
@@ -191,15 +191,15 @@
   function tipContent(r, P) {
     const b = r.b || {};
     const lines = [`${TA.ui.kindMeta(r.kind)[1]} · ${TA.util.statusLabel(r.s.status)}`];
-    lines.push(`início +${TA.fmt.dur(r.off)}  ·  duração ${r.open ? 'em andamento' : TA.fmt.dur(r.dur)}`);
+    lines.push(`start +${TA.fmt.dur(r.off)}  ·  duration ${r.open ? 'running' : TA.fmt.dur(r.dur)}`);
     if (r.kind === 'llm') {
       if (b.input_tokens !== undefined || b.output_tokens !== undefined) lines.push(`tokens ${TA.fmt.num(b.input_tokens)} → ${TA.fmt.num(b.output_tokens)}`);
-      if (b.cost_usd !== undefined && b.cost_usd !== null) lines.push(`custo ${TA.fmt.cost(b.cost_usd)}`);
+      if (b.cost_usd !== undefined && b.cost_usd !== null) lines.push(`cost ${TA.fmt.cost(b.cost_usd)}`);
       if (num(b.ttft_s) !== null) lines.push(`TTFT ${TA.fmt.dur(b.ttft_s)}`);
     }
-    if (r.s.agent) lines.push(`agente ${r.s.agent}`);
-    if (r.s.error) lines.push(`erro: ${TA.fmt.trunc(typeof r.s.error === 'string' ? r.s.error : (r.s.error.message || TA.util.pretty(r.s.error)), 200)}`);
-    lines.push(`${TA.fmt.pct(r.dur !== null ? r.dur / P.total : (P.total - r.off) / P.total, 0)} do run`);
+    if (r.s.agent) lines.push(`agent ${r.s.agent}`);
+    if (r.s.error) lines.push(`error: ${TA.fmt.trunc(typeof r.s.error === 'string' ? r.s.error : (r.s.error.message || TA.util.pretty(r.s.error)), 200)}`);
+    lines.push(`${TA.fmt.pct(r.dur !== null ? r.dur / P.total : (P.total - r.off) / P.total, 0)} of the run`);
     return h('div', null, h('b', null, r.label), '\n' + lines.join('\n'));
   }
 
@@ -216,36 +216,36 @@
 
     const countEl = h('span', { class: 'tv-count muted xs' });
     const hiddenLbl = h('span', null);
-    const empty = h('div', { class: 'tv-tree-empty hidden' }, 'Nenhum span corresponde à busca');
+    const empty = h('div', { class: 'tv-tree-empty hidden' }, 'No span matches the search');
     const inner = h('div', { class: 'tv-inner' });
 
     const search = TA.ui.searchInput({
-      placeholder: 'Buscar span…', delay: 150,
+      placeholder: 'Search span…', delay: 150,
       onInput: (v) => { st.q = v; applyFilter(); },
     });
-    const btnExpand = h('button', { class: 'btn sm icon', title: 'Expandir tudo', 'aria-label': 'Expandir tudo', onClick: () => { st.collapsed.clear(); reflow(true); } }, TA.ui.icon('layers'));
-    const btnCollapse = h('button', { class: 'btn sm icon', title: 'Recolher tudo (mantém a raiz aberta)', 'aria-label': 'Recolher tudo', onClick: () => collapseAll() }, TA.ui.icon('chevR'));
+    const btnExpand = h('button', { class: 'btn sm icon', title: 'Expand all', 'aria-label': 'Expand all', onClick: () => { st.collapsed.clear(); reflow(true); } }, TA.ui.icon('layers'));
+    const btnCollapse = h('button', { class: 'btn sm icon', title: 'Collapse all (keeps the root open)', 'aria-label': 'Collapse all', onClick: () => collapseAll() }, TA.ui.icon('chevR'));
     const allChk = TA.ui.check({
       label: hiddenLbl, checked: st.showAll,
       onChange: (v) => { st.showAll = v; hooks.onShowAll(v); rebuild(); },
     });
-    allChk.title = 'Mostra também os chains de middleware e os nós internos do LangGraph';
+    allChk.title = 'Also shows the middleware chains and the LangGraph internal nodes';
 
     const legend = h('div', { class: 'tv-legend' },
       [['llm', 'LLM'], ['tool', 'Tool'], ['subagent', 'Subagent'], ['chain', 'Chain']].map(([k, l]) =>
         h('span', { class: 'tv-leg' }, h('i', { class: 'tv-leg-dot', style: { background: kcolor(k) } }), l)),
-      h('span', { class: 'tv-leg' }, h('i', { class: 'tv-leg-dot', style: { background: 'var(--err)' } }), 'Erro'),
-      h('span', { class: 'tv-leg' }, h('i', { class: 'tv-leg-dot tv-leg-open' }), 'Sem fim'));
+      h('span', { class: 'tv-leg' }, h('i', { class: 'tv-leg-dot', style: { background: 'var(--err)' } }), 'Error'),
+      h('span', { class: 'tv-leg' }, h('i', { class: 'tv-leg-dot tv-leg-open' }), 'No end'));
 
     /* régua de tempo */
     const ticks = [0, 1, 2, 3, 4].map((i) => h('span', { class: ['tv-tick', 'tv-t' + i], style: { left: (i * 25) + '%' } },
       h('span', null, i === 0 ? '0' : TA.fmt.dur(P.total * i / 4))));
     const ruler = h('div', { class: 'tv-ruler' },
       h('div', { class: 'tv-name tv-ruler-name' }, 'Span'),
-      h('div', { class: 'tv-dur' }, 'Duração'),
+      h('div', { class: 'tv-dur' }, 'Duration'),
       h('div', { class: 'tv-barcol tv-ruler-bar' }, ticks));
 
-    const scroller = h('div', { class: 'tv-scroll', tabindex: '0', role: 'tree', 'aria-label': 'Árvore de spans' }, ruler, inner, empty);
+    const scroller = h('div', { class: 'tv-scroll', tabindex: '0', role: 'tree', 'aria-label': 'Span tree' }, ruler, inner, empty);
 
     const el = h('div', { class: 'tv-tree' },
       h('div', { class: 'tv-tools' },
@@ -284,9 +284,9 @@
     }
     function updateLabels() {
       TA.util.clear(hiddenLbl);
-      hiddenLbl.appendChild(document.createTextNode(vis.hidden || st.showAll ? `Mostrar chains internos${st.showAll ? '' : ` (${vis.hidden} ocultos)`}` : 'Mostrar chains internos'));
+      hiddenLbl.appendChild(document.createTextNode(vis.hidden || st.showAll ? `Show internal chains${st.showAll ? '' : ` (${vis.hidden} ocultos)`}` : 'Show internal chains'));
       const n = vis.nodes.size;
-      countEl.textContent = matchSet ? `${rows.length} de ${n} spans` : `${n} spans`;
+      countEl.textContent = matchSet ? `${rows.length} of ${n} spans` : `${n} spans`;
       empty.classList.toggle('hidden', rows.length > 0);
     }
     function reflow(full) {
@@ -301,21 +301,21 @@
       const open = hasKids && (matchSet ? true : !st.collapsed.has(n.id));
       const selected = n.id === st.sel;
       const tog = hasKids
-        ? h('button', { class: 'tv-tog', tabindex: '-1', 'aria-label': open ? 'Recolher' : 'Expandir', dataset: { act: 'toggle' } }, TA.ui.icon(open ? 'chevD' : 'chevR', 'sm'))
+        ? h('button', { class: 'tv-tog', tabindex: '-1', 'aria-label': open ? 'Collapse' : 'Expand', dataset: { act: 'toggle' } }, TA.ui.icon(open ? 'chevD' : 'chevR', 'sm'))
         : h('span', { class: 'tv-tog tv-tog-empty' });
       const b = r.b || {};
       const pills = [];
-      if (r.kind === 'llm' && b.purpose === 'summary') pills.push(h('span', { class: 'tv-pill tv-pill-sum' }, 'resumo'));
+      if (r.kind === 'llm' && b.purpose === 'summary') pills.push(h('span', { class: 'tv-pill tv-pill-sum' }, 'summary'));
       if (r.kind === 'llm' && (num(b.input_tokens) !== null || num(b.output_tokens) !== null)) {
-        pills.push(h('span', { class: 'tv-tok num', title: `Tokens: ${TA.fmt.num(b.input_tokens)} entrada → ${TA.fmt.num(b.output_tokens)} saída` },
+        pills.push(h('span', { class: 'tv-tok num', title: `Tokens: ${TA.fmt.num(b.input_tokens)} input → ${TA.fmt.num(b.output_tokens)} output` },
           `${TA.fmt.compact(b.input_tokens)}→${TA.fmt.compact(b.output_tokens)}`));
       }
-      if (r.err) pills.push(h('span', { class: 'tv-pill tv-pill-err' }, 'erro'));
-      else if (r.open) pills.push(h('span', { class: 'tv-pill tv-pill-run' }, r.s.status === 'running' ? 'rodando' : 'sem fim'));
+      if (r.err) pills.push(h('span', { class: 'tv-pill tv-pill-err' }, 'error'));
+      else if (r.open) pills.push(h('span', { class: 'tv-pill tv-pill-run' }, r.s.status === 'running' ? 'rodando' : 'no end'));
       if (hasKids && !open) {
         const sum = groupSummary(r);
         if (sum) pills.push(h('span', { class: 'tv-grp' }, sum));
-        if (r.dsc && r.dsc.err) pills.push(h('span', { class: 'tv-pill tv-pill-err' }, `${r.dsc.err} ${r.dsc.err === 1 ? 'erro' : 'erros'}`));
+        if (r.dsc && r.dsc.err) pills.push(h('span', { class: 'tv-pill tv-pill-err' }, `${r.dsc.err} ${r.dsc.err === 1 ? 'error' : 'errors'}`));
       }
 
       let left = Math.min(100, Math.max(0, r.off / P.total * 100));
@@ -518,28 +518,28 @@
     const firstLine = (msg.split('\n').find((l) => l.trim()) || '').trim();
     const expandable = msg.length > firstLine.length || msg.length > 140;
     let expanded = false;
-    const msgEl = h('div', { class: 'tv-msg' }, msg ? firstLine : h('span', { class: 'muted' }, '(sem mensagem do usuário)'));
+    const msgEl = h('div', { class: 'tv-msg' }, msg ? firstLine : h('span', { class: 'muted' }, '(no user message)'));
     const expBtn = expandable ? h('button', { class: 'btn sm ghost', type: 'button', onClick: () => {
       expanded = !expanded;
       TA.util.clear(msgEl); msgEl.appendChild(document.createTextNode(expanded ? msg : firstLine));
       msgEl.classList.toggle('tv-msg-open', expanded);
-      expBtn.textContent = expanded ? 'Recolher' : 'Expandir';
-    } }, 'Expandir') : null;
+      expBtn.textContent = expanded ? 'Collapse' : 'Expand';
+    } }, 'Expand') : null;
 
     const foldKey = 'tv.headFold';
     let folded = !!TA.util.store.get(foldKey, false);
-    const foldBtn = h('button', { class: 'btn sm icon ghost', type: 'button', title: 'Mostrar/ocultar detalhes do cabeçalho', 'aria-label': 'Alternar detalhes' });
+    const foldBtn = h('button', { class: 'btn sm icon ghost', type: 'button', title: 'Show/hide header details', 'aria-label': 'Toggle details' });
     const paintFold = () => { TA.util.clear(foldBtn); foldBtn.appendChild(TA.ui.icon(folded ? 'chevD' : 'sortUp', 'sm')); };
 
     const sid = run.session_id;
     const models = modelsUsed(run);
     const cfg = run.config_hash;
     const meta = h('div', { class: 'tv-meta' },
-      metaItem('Quando', run.started_at ? h('span', { title: TA.fmt.datetime(run.started_at) }, `${TA.fmt.datetime(run.started_at)} (${TA.fmt.rel(run.started_at)})`) : null),
-      metaItem('Duração', num(run.duration_s) !== null ? TA.fmt.dur(run.duration_s) : null),
-      metaItem(models.length > 1 ? 'Modelos' : 'Modelo', models.length ? models.map((m) => h('span', { class: 'chip mono' }, m)) : null),
-      metaItem('Sessão', sid ? [TA.router.link('sessions/' + sid, null, TA.fmt.short(sid, 12)), run.turn !== undefined && run.turn !== null ? ` · turno ${run.turn}` : ''] : null),
-      metaItem('Origem', run.origin ? TA.ui.badge(run.origin, 'info') : null),
+      metaItem('When', run.started_at ? h('span', { title: TA.fmt.datetime(run.started_at) }, `${TA.fmt.datetime(run.started_at)} (${TA.fmt.rel(run.started_at)})`) : null),
+      metaItem('Duration', num(run.duration_s) !== null ? TA.fmt.dur(run.duration_s) : null),
+      metaItem(models.length > 1 ? 'Models' : 'Model', models.length ? models.map((m) => h('span', { class: 'chip mono' }, m)) : null),
+      metaItem('Session', sid ? [TA.router.link('sessions/' + sid, null, TA.fmt.short(sid, 12)), run.turn !== undefined && run.turn !== null ? ` · turn ${run.turn}` : ''] : null),
+      metaItem('Origin', run.origin ? TA.ui.badge(run.origin, 'info') : null),
       metaItem('Config', cfg ? TA.router.link('prompts/' + cfg, null, TA.fmt.short(cfg, 8)) : null),
       metaItem('Run', h('span', { class: 'mono' }, TA.fmt.short(run.run_id || '', 12), TA.ui.copyBtn(run.run_id || ''))));
 
@@ -550,23 +550,23 @@
     const dyn = tot(run, 'dynamic_subagents');
     const tm = run.timing || {};
     const chips = h('div', { class: 'tv-chips' },
-      metric('Latência', TA.fmt.dur(num(run.duration_s) ?? num(tm.wall_time_s)), {
+      metric('Latency', TA.fmt.dur(num(run.duration_s) ?? num(tm.wall_time_s)), {
         title: `LLM ${TA.fmt.dur(num(tm.llm_time_s))} · tools ${TA.fmt.dur(num(tm.tool_time_s))}`,
         sub: num(tm.llm_time_s) !== null ? `LLM ${TA.fmt.dur(tm.llm_time_s)}` : null }),
-      metric('TTFT', TA.fmt.dur(ttftOf(run)), { title: 'Tempo até o primeiro token' }),
+      metric('TTFT', TA.fmt.dur(ttftOf(run)), { title: 'Time to first token' }),
       metric('Tokens', `${TA.fmt.compact(inTok)} → ${TA.fmt.compact(outTok)}`, {
-        title: `Entrada ${TA.fmt.num(inTok)} · saída ${TA.fmt.num(outTok)} · cache lido ${TA.fmt.num(cache)}${reasoning ? ' · raciocínio ' + TA.fmt.num(reasoning) : ''}`,
-        sub: cache ? `cache ${TA.fmt.compact(cache)}` : 'entrada → saída' }),
-      metric('Custo', TA.fmt.cost(tot(run, 'cost_usd'))),
-      metric('Chamadas LLM', TA.fmt.num(tot(run, 'llm_calls')), {
-        title: `Principal ${TA.fmt.num(tot(run, 'main_llm_calls'))} · subagents ${TA.fmt.num(tot(run, 'subagent_llm_calls'))} · resumo ${TA.fmt.num(tot(run, 'summary_llm_calls'))}` }),
+        title: `Input ${TA.fmt.num(inTok)} · output ${TA.fmt.num(outTok)} · cache read ${TA.fmt.num(cache)}${reasoning ? ' · reasoning ' + TA.fmt.num(reasoning) : ''}`,
+        sub: cache ? `cache ${TA.fmt.compact(cache)}` : 'input → output' }),
+      metric('Cost', TA.fmt.cost(tot(run, 'cost_usd'))),
+      metric('LLM calls', TA.fmt.num(tot(run, 'llm_calls')), {
+        title: `Main ${TA.fmt.num(tot(run, 'main_llm_calls'))} · subagents ${TA.fmt.num(tot(run, 'subagent_llm_calls'))} · summary ${TA.fmt.num(tot(run, 'summary_llm_calls'))}` }),
       metric('Tools', TA.fmt.num(tot(run, 'tool_calls'))),
-      metric('Subagents', TA.fmt.num(nSub), { title: dyn ? `${dyn} dinâmicos` : null }),
-      metric('Erros', TA.fmt.num(errs), { kind: errs > 0 ? 'err' : null, onClick: errs > 0 ? () => hooks.showTab('errors') : null,
-        title: errs > 0 ? 'Ver a aba de erros' : null }));
+      metric('Subagents', TA.fmt.num(nSub), { title: dyn ? `${dyn} dynamic` : null }),
+      metric('Errors', TA.fmt.num(errs), { kind: errs > 0 ? 'err' : null, onClick: errs > 0 ? () => hooks.showTab('errors') : null,
+        title: errs > 0 ? 'See the errors tab' : null }));
 
     const runErr = run.error && (run.error.message || run.error.type)
-      ? h('div', { class: 'tv-runerr' }, TA.ui.icon('alert', 'sm'), h('b', null, `${run.error.type || 'Erro'}: `), TA.fmt.trunc(run.error.message || '', 400))
+      ? h('div', { class: 'tv-runerr' }, TA.ui.icon('alert', 'sm'), h('b', null, `${run.error.type || 'Error'}: `), TA.fmt.trunc(run.error.message || '', 400))
       : null;
 
     const details = h('div', { class: 'tv-details' }, meta, chips, runErr);
@@ -584,14 +584,14 @@
     const s = rec.s;
     const err = s.error ? (typeof s.error === 'string' ? s.error : (s.error.message || TA.util.pretty(s.error))) : null;
     return h('div', { class: 'tv-fb' },
-      withNotice ? h('div', { class: 'tv-note' }, 'Módulo de detalhe do span ainda não carregado: mostrando um resumo mínimo.') : null,
+      withNotice ? h('div', { class: 'tv-note' }, 'Span detail module not loaded yet: showing a minimal summary.') : null,
       h('div', { class: 'tv-fb-head' }, kindIconCached(rec.kind), h('h3', null, rec.label), TA.ui.statusBadge(s.status)),
       TA.ui.kv([
-        ['Nome', s.name], ['Tipo', `${TA.ui.kindMeta(rec.kind)[1]} (${s.type || '—'})`], ['Agente', s.agent],
-        ['Início', `+${TA.fmt.dur(rec.off)}`], ['Duração', rec.open ? 'em andamento' : TA.fmt.dur(rec.dur)], ['ID', h('span', { class: 'mono' }, s.span_id)],
+        ['Name', s.name], ['Type', `${TA.ui.kindMeta(rec.kind)[1]} (${s.type || '—'})`], ['Agent', s.agent],
+        ['Start', `+${TA.fmt.dur(rec.off)}`], ['Duration', rec.open ? 'running' : TA.fmt.dur(rec.dur)], ['ID', h('span', { class: 'mono' }, s.span_id)],
       ]),
       err ? h('div', { class: 'tv-runerr' }, TA.ui.icon('alert', 'sm'), err) : null,
-      TA.ui.card('Resumo (brief)', TA.ui.jsonTree(rec.b || {}, { expand: 2 })),
+      TA.ui.card('Summary (brief)', TA.ui.jsonTree(rec.b || {}, { expand: 2 })),
       TA.ui.card('Span (JSON)', TA.ui.jsonTree(s, { expand: 1 })));
   }
 
@@ -618,8 +618,8 @@
 
       ctx.crumbs([{ label: 'Traces', href: TA.router.hashFor('runs') }, { label: TA.fmt.short(runId) }]);
       const baseActions = () => [
-        h('button', { class: 'btn sm', type: 'button', title: 'Copiar o link desta página', onClick: () => TA.util.copy(location.href) }, TA.ui.icon('link', 'sm'), 'Copiar link'),
-        h('button', { class: 'btn sm', type: 'button', title: 'Copiar o ID do run', onClick: () => TA.util.copy(runId) }, TA.ui.icon('copy', 'sm'), 'Copiar ID'),
+        h('button', { class: 'btn sm', type: 'button', title: 'Copy this page link', onClick: () => TA.util.copy(location.href) }, TA.ui.icon('link', 'sm'), 'Copy link'),
+        h('button', { class: 'btn sm', type: 'button', title: 'Copy the run ID', onClick: () => TA.util.copy(runId) }, TA.ui.icon('copy', 'sm'), 'Copy ID'),
       ];
       ctx.actions(baseActions());
 
@@ -629,7 +629,7 @@
         const my = ++detailToken;
         TA.util.clear(detailHost);
         const rec = P.recs.get(id);
-        if (!rec) { detailHost.appendChild(TA.ui.empty('Nenhum span selecionado', 'Escolha um span na árvore ao lado.')); return; }
+        if (!rec) { detailHost.appendChild(TA.ui.empty('No span selected', 'Pick a span in the tree next to it.')); return; }
         const host = h('div', { class: 'tv-detail-host' });
         detailHost.appendChild(host);
         const fail = (e) => { if (my === detailToken) { TA.util.clear(host); host.appendChild(TA.ui.error(e)); } };
@@ -654,7 +654,7 @@
         mounted.add(id);
         const el = panes[id];
         const fn = TA.runTabs && TA.runTabs[id];
-        if (typeof fn !== 'function') { el.appendChild(TA.ui.empty('Módulo ainda não carregado', `A aba "${id}" depende de TA.runTabs.${id}.`)); return; }
+        if (typeof fn !== 'function') { el.appendChild(TA.ui.empty('Module not loaded yet', `The "${id}" tab depends on TA.runTabs.${id}.`)); return; }
         const fail = (e) => { TA.util.clear(el); el.appendChild(TA.ui.error(e)); };
         try {
           const r = fn(el, { runId, run: P.run, trace: P.data });
@@ -697,10 +697,10 @@
         if (isPartial(run)) {
           root.appendChild(h('div', { class: 'tv-warn' }, TA.ui.icon('alert', 'sm'),
             h('span', null, run.status === 'running'
-              ? 'Este run ainda está em andamento: os detalhes (spans, chamadas, eventos) só são gravados ao fim. Os dados abaixo podem estar incompletos.'
-              : 'Este run foi gravado de forma parcial (incompleto): alguns spans podem não ter fim.'),
+              ? 'This run is still in progress: the details (spans, calls, events) are only written at the end. The data below may be incomplete.'
+              : 'This run was recorded partially (incomplete): some spans may have no end.'),
             h('span', { class: 'spacer' }),
-            h('button', { class: 'btn sm', type: 'button', onClick: () => load(true) }, TA.ui.icon('refresh', 'sm'), 'Recarregar')));
+            h('button', { class: 'btn sm', type: 'button', onClick: () => load(true) }, TA.ui.icon('refresh', 'sm'), 'Reload')));
         }
 
         const nErr = Math.max(Number(tot(run, 'errors')) || 0, P.spanErrors);
@@ -720,8 +720,8 @@
         // aba trace: árvore + detalhe
         detailHost = h('div', { class: 'tv-detail', tabindex: '-1' });
         if (!P.recs.size) {
-          panes.trace = h('div', { class: 'tv-pane' }, TA.ui.empty('Este run não tem spans gravados',
-            isPartial(run) ? 'Os spans só são gravados quando o run termina. Recarregue mais tarde.' : 'Nenhum span foi encontrado em spans.json.'));
+          panes.trace = h('div', { class: 'tv-pane' }, TA.ui.empty('This run has no recorded spans',
+            isPartial(run) ? 'Spans are only written when the run ends. Reload later.' : 'No span was found in spans.json.'));
           tree = null;
         } else {
           tree = makeTree(P, st, hooks);
@@ -736,7 +736,7 @@
 
         // ações do topo
         const acts = baseActions();
-        if (run.session_id) acts.push(h('a', { class: 'btn sm tv-act', href: TA.router.hashFor('sessions/' + run.session_id) }, TA.ui.icon('chat', 'sm'), 'Ver sessão'));
+        if (run.session_id) acts.push(h('a', { class: 'btn sm tv-act', href: TA.router.hashFor('sessions/' + run.session_id) }, TA.ui.icon('chat', 'sm'), 'View session'));
         ctx.actions(acts);
 
         clearInterval(pollTimer);
@@ -746,7 +746,7 @@
       /* ---- carga ---- */
       async function load(force, silent) {
         const my = ++loadToken;
-        if (!silent) { TA.util.clear(root); root.appendChild(TA.ui.loading('Carregando o trace…')); }
+        if (!silent) { TA.util.clear(root); root.appendChild(TA.ui.loading('Loading the trace…')); }
         try {
           let data;
           if (!force && CACHE.id === runId && Date.now() - CACHE.at < 30000 && CACHE.data) data = CACHE.data;
@@ -755,7 +755,7 @@
             if (data && data.run && !isPartial(data.run)) { CACHE.id = runId; CACHE.at = Date.now(); CACHE.data = data; } else CACHE.id = null;
           }
           if (!alive || my !== loadToken) return;
-          if (!data) throw new Error('Resposta vazia do servidor');
+          if (!data) throw new Error('Empty response from the server');
           if (silent && P && data.run && P.run.status === data.run.status && P.recs.size === (data.spans || []).length) return; // nada mudou
           render(data);
         } catch (e) {
@@ -763,7 +763,7 @@
           clearInterval(pollTimer);
           TA.util.clear(root);
           root.appendChild(TA.ui.error(e));
-          root.appendChild(h('div', { class: 'tv-retry' }, h('button', { class: 'btn', type: 'button', onClick: () => load(true) }, TA.ui.icon('refresh', 'sm'), 'Tentar de novo')));
+          root.appendChild(h('div', { class: 'tv-retry' }, h('button', { class: 'btn', type: 'button', onClick: () => load(true) }, TA.ui.icon('refresh', 'sm'), 'Try again')));
         }
       }
 

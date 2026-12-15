@@ -187,7 +187,7 @@ export default class ImagesWorkspace {
       pending.remove();
       if (error.name === "AbortError") this.draft.add({ role: "note", text: "Generation stopped." });
       else {
-        log.error("geração falhou", error);
+        log.error("generation failed", error);
         this.draft.add({ role: "note", text: "Something went wrong while creating the image. Try again." });
       }
       this.thread.render();
@@ -237,7 +237,7 @@ export default class ImagesWorkspace {
       await navigator.clipboard.writeText(text);
       this.notify("Prompt copied.");
     } catch (error) {
-      log.error("cópia falhou", error);
+      log.error("copy failed", error);
       this.notify("Couldn't copy the prompt.");
     }
   }

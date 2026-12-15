@@ -218,7 +218,7 @@
       TA.util.clear(root);
       root.appendChild(h('pre', { class: 'ms-pre' }, s));
     }
-    if (cut) root.appendChild(h('div', { class: 'ms-cut' }, 'Texto cortado para exibição (use "Texto" ou copie para ver tudo).'));
+    if (cut) root.appendChild(h('div', { class: 'ms-cut' }, 'Text truncated for display (use "Text" or copy to see everything).'));
     return root;
   };
 
@@ -246,11 +246,11 @@
   }
 
   const ROLE = {
-    system: { label: 'Sistema', icon: 'layers' },
-    human: { label: 'Usuário', icon: 'user' },
-    ai: { label: 'Assistente', icon: 'bot' },
+    system: { label: 'System', icon: 'layers' },
+    human: { label: 'User', icon: 'user' },
+    ai: { label: 'Assistant', icon: 'bot' },
     tool: { label: 'Tool', icon: 'tool' },
-    other: { label: 'Mensagem', icon: 'chat' },
+    other: { label: 'Message', icon: 'chat' },
   };
 
   /** conteúdo da mensagem -> { text, reasoning[], other[], blockCalls[] } */
@@ -259,7 +259,7 @@
     const c = m ? m.content : null;
     if (c === null || c === undefined) return res;
     if (typeof c === 'string') { res.text = c; return res; }
-    if (!Array.isArray(c)) { res.other.push({ label: 'conteúdo', value: c }); return res; }
+    if (!Array.isArray(c)) { res.other.push({ label: 'content', value: c }); return res; }
     const texts = [];
     c.forEach((b) => {
       if (b === null || b === undefined) return;
@@ -318,7 +318,7 @@
     const list = Array.isArray(messages) ? messages : [];
     let chars = 0;
     list.forEach((m) => { if (!m) return; const p = splitContent(m); chars += charsOf(m, p, callsOf(m, p)); });
-    return `${TA.fmt.num(list.length)} ${list.length === 1 ? 'mensagem' : 'mensagens'} · ${TA.fmt.num(chars)} caracteres`;
+    return `${TA.fmt.num(list.length)} ${list.length === 1 ? 'message' : 'messages'} · ${TA.fmt.num(chars)} characters`;
   };
 
   /* ================================================================== resultados de busca */
@@ -357,11 +357,11 @@
   TA.ui.searchResults = function searchResults(src) {
     const items = searchItems(src);
     if (!items) return null;
-    const list = h('div', { class: 'ms-results' }, h('div', { class: 'ms-res-count' }, `${items.length} ${items.length === 1 ? 'resultado' : 'resultados'}`));
+    const list = h('div', { class: 'ms-results' }, h('div', { class: 'ms-res-count' }, `${items.length} ${items.length === 1 ? 'result' : 'results'}`));
     items.forEach((r) => {
       const long = r.content.length > 360;
       const snip = h('div', { class: 'ms-res-snip' }, long ? r.content.slice(0, 360) + '… ' : r.content);
-      if (long) snip.appendChild(h('button', { type: 'button', class: 'ms-more', onClick: () => { snip.textContent = r.content; } }, 'mais'));
+      if (long) snip.appendChild(h('button', { type: 'button', class: 'ms-more', onClick: () => { snip.textContent = r.content; } }, 'more'));
       const safe = /^https?:\/\//i.test(r.url);
       list.appendChild(h('div', { class: 'ms-res' },
         h('span', { class: 'ms-res-n' }, r.n),
@@ -374,21 +374,21 @@
   };
 
   /* ================================================================== lista de mensagens */
-  const MODE_LABEL = { md: 'MD', text: 'Texto', results: 'Resultados', json: 'Árvore', raw: 'JSON' };
+  const MODE_LABEL = { md: 'MD', text: 'Text', results: 'Results', json: 'Tree', raw: 'JSON' };
 
   function reasoningBlock(r) {
     const body = r.text
       ? TA.ui.markdown(r.text)
-      : h('div', { class: 'ms-note' }, r.encrypted ? `Raciocínio criptografado pelo provedor (${TA.fmt.num(r.size)} caracteres), sem resumo disponível.` : '(vazio)');
+      : h('div', { class: 'ms-note' }, r.encrypted ? `Reasoning encrypted by the provider (${TA.fmt.num(r.size)} characters), no summary available.` : '(vazio)');
     return h('details', { class: 'ms-reason' },
-      h('summary', null, TA.ui.icon('zap', 'sm'), ` Raciocínio${r.text ? ` · ${TA.fmt.num(r.text.length)} caracteres` : ''}`), body);
+      h('summary', null, TA.ui.icon('zap', 'sm'), ` Reasoning${r.text ? ` · ${TA.fmt.num(r.text.length)} caracteres` : ''}`), body);
   }
 
   function otherBlock(o) {
     if (o.url !== undefined && o.label === 'imagem') {
-      return h('div', { class: 'ms-note' }, o.url ? ['Imagem: ', extLink(o.url, TA.fmt.trunc(o.url, 80))] : `Imagem embutida (${TA.fmt.num(o.size)} caracteres)`);
+      return h('div', { class: 'ms-note' }, o.url ? ['Image: ', extLink(o.url, TA.fmt.trunc(o.url, 80))] : `Embedded image (${TA.fmt.num(o.size)} characters)`);
     }
-    return h('details', { class: 'ms-reason' }, h('summary', null, ` Bloco "${o.label}"`), TA.ui.jsonTree(o.value, { expand: 1 }));
+    return h('details', { class: 'ms-reason' }, h('summary', null, ` Block "${o.label}"`), TA.ui.jsonTree(o.value, { expand: 1 }));
   }
 
   function callBlock(c, opts) {
@@ -397,12 +397,12 @@
     return h('div', { class: 'ms-call' },
       h('div', { class: 'ms-call-head' },
         TA.ui.icon('tool', 'sm'),
-        h('span', { class: 'ms-call-name' }, c.name || '(sem nome)'),
-        c.id ? h('button', { type: 'button', class: 'chip mono ms-id', title: 'Copiar tool_call_id: ' + c.id, onClick: () => TA.util.copy(c.id) }, TA.fmt.short(c.id, 14)) : null,
+        h('span', { class: 'ms-call-name' }, c.name || '(no name)'),
+        c.id ? h('button', { type: 'button', class: 'chip mono ms-id', title: 'Copy tool_call_id: ' + c.id, onClick: () => TA.util.copy(c.id) }, TA.fmt.short(c.id, 14)) : null,
         ref && ref.status ? h('span', { class: ['badge', refKind] }, h('span', { class: 'dot' }), TA.util.statusLabel(ref.status)) : null,
         ref && ref.duration_s !== undefined && ref.duration_s !== null ? h('span', { class: 'ms-stat' }, TA.fmt.dur(ref.duration_s)) : null,
         h('span', { class: 'spacer' }),
-        ref && ref.href ? h('a', { class: 'btn sm', href: ref.href, onClick: ref.onClick || null }, 'Abrir span ', TA.ui.icon('external', 'sm')) : null,
+        ref && ref.href ? h('a', { class: 'btn sm', href: ref.href, onClick: ref.onClick || null }, 'Open span ', TA.ui.icon('external', 'sm')) : null,
         TA.ui.copyBtn(() => TA.util.pretty(c.args === undefined ? {} : c.args))),
       h('div', { class: 'ms-call-args' }, c.args !== null && typeof c.args === 'object'
         ? TA.ui.jsonTree(c.args, { expand: 2 }) : h('pre', { class: 'ms-pre' }, String(c.args === undefined ? '' : c.args))));
@@ -437,26 +437,26 @@
 
     const bodyHost = h('div', { class: 'ms-body' });
     const modeBtns = {};
-    const modeBar = h('div', { class: 'ms-modes', role: 'group', 'aria-label': 'Formato' }, modes.map((k) => {
-      const b = h('button', { type: 'button', class: 'ms-modebtn', title: k === 'raw' ? 'Mensagem inteira em JSON' : k === 'text' ? 'Texto bruto' : MODE_LABEL[k], onClick: (e) => { e.stopPropagation(); setMode(k); } }, MODE_LABEL[k]);
+    const modeBar = h('div', { class: 'ms-modes', role: 'group', 'aria-label': 'Format' }, modes.map((k) => {
+      const b = h('button', { type: 'button', class: 'ms-modebtn', title: k === 'raw' ? 'Whole message as JSON' : k === 'text' ? 'Raw text' : MODE_LABEL[k], onClick: (e) => { e.stopPropagation(); setMode(k); } }, MODE_LABEL[k]);
       modeBtns[k] = b;
       return b;
     }));
-    const chev = h('button', { type: 'button', class: 'ms-chev', 'aria-label': 'Recolher ou expandir', onClick: (e) => { e.stopPropagation(); setOpen(!open); } }, TA.ui.icon('chevR', 'sm'));
+    const chev = h('button', { type: 'button', class: 'ms-chev', 'aria-label': 'Collapse or expand', onClick: (e) => { e.stopPropagation(); setOpen(!open); } }, TA.ui.icon('chevR', 'sm'));
     const usage = role === 'ai' && m.usage_metadata ? m.usage_metadata : null;
-    const preview = h('span', { class: 'ms-preview' }, TA.fmt.trunc(text || (calls[0] ? `chama ${calls.map((c) => c.name).join(', ')}` : ''), 160));
+    const preview = h('span', { class: 'ms-preview' }, TA.fmt.trunc(text || (calls[0] ? `calls ${calls.map((c) => c.name).join(', ')}` : ''), 160));
     const head = h('div', { class: 'ms-head', onClick: (e) => { if (!e.target.closest('a,button')) setOpen(!open); } },
       chev,
       h('span', { class: 'ms-avatar' }, TA.ui.icon(meta.icon, 'sm')),
       h('span', { class: 'ms-role' }, role === 'other' ? (m.type || m.role || meta.label) : meta.label),
       toolName ? h('span', { class: 'chip mono ms-toolname' }, toolName) : (m.name && role !== 'tool' ? h('span', { class: 'chip mono' }, m.name) : null),
-      role === 'tool' && m.status ? h('span', { class: ['badge', isErr ? 'err' : 'ok'] }, h('span', { class: 'dot' }), isErr ? 'erro' : 'sucesso') : null,
-      role === 'tool' && m.tool_call_id ? h('button', { type: 'button', class: 'chip mono ms-id', title: 'Copiar tool_call_id: ' + m.tool_call_id, onClick: (e) => { e.stopPropagation(); TA.util.copy(m.tool_call_id); } }, TA.fmt.short(m.tool_call_id, 14)) : null,
+      role === 'tool' && m.status ? h('span', { class: ['badge', isErr ? 'err' : 'ok'] }, h('span', { class: 'dot' }), isErr ? 'error' : 'sucesso') : null,
+      role === 'tool' && m.tool_call_id ? h('button', { type: 'button', class: 'chip mono ms-id', title: 'Copy tool_call_id: ' + m.tool_call_id, onClick: (e) => { e.stopPropagation(); TA.util.copy(m.tool_call_id); } }, TA.fmt.short(m.tool_call_id, 14)) : null,
       ref && ref.href ? h('a', { class: 'ms-reflink', href: ref.href, onClick: ref.onClick || null }, 'span ', TA.ui.icon('external', 'sm')) : null,
       preview,
       h('span', { class: 'spacer' }),
-      usage ? h('span', { class: 'ms-stat', title: 'tokens da resposta (usage_metadata)' }, `${TA.fmt.num(usage.input_tokens)} → ${TA.fmt.num(usage.output_tokens)} tok`) : null,
-      h('span', { class: 'ms-stat', title: 'caracteres · tokens estimados (caracteres / 4)' }, `${TA.fmt.num(chars)} car · ~${TA.fmt.num(estimateTokens(chars))} tok`),
+      usage ? h('span', { class: 'ms-stat', title: 'response tokens (usage_metadata)' }, `${TA.fmt.num(usage.input_tokens)} → ${TA.fmt.num(usage.output_tokens)} tok`) : null,
+      h('span', { class: 'ms-stat', title: 'characters · estimated tokens (characters / 4)' }, `${TA.fmt.num(chars)} chars · ~${TA.fmt.num(estimateTokens(chars))} tok`),
       modeBar,
       TA.ui.copyBtn(() => (mode === 'raw' ? TA.util.pretty(m) : (text || (calls.length ? TA.util.pretty(calls.map((c) => ({ name: c.name, args: c.args }))) : '')))));
 
@@ -470,7 +470,7 @@
       if (text.length <= CLIP_CHARS) return node;
       const clip = h('div', { class: ['ms-clip', !expanded && 'ms-clipped'] }, node);
       const btn = h('button', { type: 'button', class: 'ms-showall', onClick: () => { expanded = !expanded; paint(); } },
-        expanded ? 'Recolher' : `Mostrar tudo (${TA.fmt.num(text.length)} caracteres)`);
+        expanded ? 'Collapse' : `Show all (${TA.fmt.num(text.length)} characters)`);
       return h('div', null, clip, btn);
     }
 
@@ -479,7 +479,7 @@
       const kids = [];
       parts.reasoning.forEach((r) => kids.push(reasoningBlock(r)));
       if (text) kids.push(textNode(md));
-      else if (!calls.length && !parts.reasoning.length && !parts.other.length) kids.push(h('div', { class: 'ms-note' }, '(sem conteúdo)'));
+      else if (!calls.length && !parts.reasoning.length && !parts.other.length) kids.push(h('div', { class: 'ms-note' }, '(no content)'));
       parts.other.forEach((o) => kids.push(otherBlock(o)));
       calls.forEach((c) => kids.push(callBlock(c, opts)));
       const ak = m.additional_kwargs;
@@ -519,7 +519,7 @@
     opts = Object.assign({ collapseSystem: true, markdown: true, toolbar: true }, opts || {});
     const msgs = Array.isArray(list) ? list.filter((m) => m !== null && m !== undefined && typeof m === 'object') : [];
     const root = h('div', { class: 'ms-wrap' });
-    if (!msgs.length) { root.appendChild(h('div', { class: 'ms-note' }, 'Nenhuma mensagem.')); return root; }
+    if (!msgs.length) { root.appendChild(h('div', { class: 'ms-note' }, 'No messages.')); return root; }
     const callMap = {};
     msgs.forEach((m) => callsOf(m).forEach((c) => { if (c.id) callMap[c.id] = c; }));
     const cards = msgs.map((m) => {
@@ -527,14 +527,14 @@
     });
     if (opts.toolbar !== false && msgs.length > 0) {
       const seg = TA.ui.seg({
-        options: [{ value: 'auto', label: 'Markdown' }, { value: 'text', label: 'Texto' }, { value: 'raw', label: 'JSON' }], value: 'auto',
+        options: [{ value: 'auto', label: 'Markdown' }, { value: 'text', label: 'Text' }, { value: 'raw', label: 'JSON' }], value: 'auto',
         onChange: (v) => cards.forEach((c) => c.setMode(v)),
       });
       root.appendChild(h('div', { class: 'ms-toolbar' },
         h('span', { class: 'ms-statline' }, TA.ui.messageStats(msgs)),
         h('span', { class: 'spacer' }),
-        h('button', { type: 'button', class: 'btn sm ghost', onClick: () => cards.forEach((c) => c.setOpen(true)) }, 'Expandir tudo'),
-        h('button', { type: 'button', class: 'btn sm ghost', onClick: () => cards.forEach((c) => c.setOpen(false)) }, 'Recolher tudo'),
+        h('button', { type: 'button', class: 'btn sm ghost', onClick: () => cards.forEach((c) => c.setOpen(true)) }, 'Expand all'),
+        h('button', { type: 'button', class: 'btn sm ghost', onClick: () => cards.forEach((c) => c.setOpen(false)) }, 'Collapse all'),
         seg.el));
     }
     root.appendChild(h('div', { class: 'ms-list' }, cards.map((c) => c.el)));

@@ -60,7 +60,7 @@ def check_syntax() -> list[str]:
                 errors.append(f"{name}: {str(e).splitlines()[0] if str(e) else type(e).__name__}")
         for name, text in _read_all("css", ".css"):
             if text.count("{") != text.count("}"):
-                errors.append(f"{name}: chaves desbalanceadas ({text.count('{')} '{{' x {text.count('}')} '}}')")
+                errors.append(f"{name}: unbalanced braces ({text.count('{')} '{{' x {text.count('}')} '}}')")
     finally:
         ctx.close() if hasattr(ctx, "close") else None
     return errors

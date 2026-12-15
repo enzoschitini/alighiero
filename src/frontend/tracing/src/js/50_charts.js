@@ -86,7 +86,7 @@
   }
 
   function emptyBox(text, height) {
-    return h('div', { class: 'ch-empty', style: { height: (height || 120) + 'px' } }, text || 'Sem dados no período');
+    return h('div', { class: 'ch-empty', style: { height: (height || 120) + 'px' } }, text || 'No data in this period');
   }
   function hideTip() { if (TA.ui && TA.ui.tipHide) TA.ui.tipHide(); }
   function addTip(el, content) { if (TA.ui && TA.ui.tip) TA.ui.tip(el, content); }
@@ -94,7 +94,7 @@
 
   function legendEl(list, st, redraw) {
     return h('div', { class: 'ch-legend' }, list.map((s) => h('button', {
-      type: 'button', class: ['ch-leg', st.hidden.has(s.name) && 'off'], title: st.hidden.has(s.name) ? 'Mostrar série' : 'Ocultar série',
+      type: 'button', class: ['ch-leg', st.hidden.has(s.name) && 'off'], title: st.hidden.has(s.name) ? 'Show series' : 'Hide series',
       onClick: () => { if (st.hidden.has(s.name)) st.hidden.delete(s.name); else st.hidden.add(s.name); redraw(); },
     }, swatch(s.color), h('span', null, s.name))));
   }
@@ -130,7 +130,7 @@
       } catch (e) {
         console.error('[charts]', e);
         TA.util.clear(root);
-        root.appendChild(emptyBox('Não foi possível desenhar o gráfico', 80));
+        root.appendChild(emptyBox("Couldn't draw the chart", 80));
       }
     }
     function paint(force) {
@@ -173,7 +173,7 @@
         if (Number.isFinite(x)) pts.push({ x, y: toNum(py) });
       });
       pts.sort((a, b) => a.x - b.x);
-      return { name: (s && s.name) || `Série ${i + 1}`, color: (s && s.color) || defColor(i), pts };
+      return { name: (s && s.name) || `Series ${i + 1}`, color: (s && s.color) || defColor(i), pts };
     });
   }
 
@@ -340,7 +340,7 @@
     const fmtY = o.yFormat || fmtCompact;
     const cats = (Array.isArray(o.categories) ? o.categories : []).map(catInfo);
     const all = (Array.isArray(o.series) ? o.series : []).map((s, i) => ({
-      name: (s && s.name) || `Série ${i + 1}`, color: (s && s.color) || defColor(i),
+      name: (s && s.name) || `Series ${i + 1}`, color: (s && s.color) || defColor(i),
       values: cats.map((_, j) => { const v = toNum(s && s.values ? s.values[j] : null); return v === null ? 0 : Math.max(0, v); }),
     }));
     const n = cats.length;

@@ -53,11 +53,11 @@ TA.router = (function () {
     teardown();
     TA.util.clear(container);
     TA.shell.setCrumbs([]); TA.shell.setActions([]);
-    if (!m) { TA.shell.setNav('');   container.appendChild(TA.ui.empty('Página não encontrada', '#/' + segs.join('/'))); return; }
+    if (!m) { TA.shell.setNav('');   container.appendChild(TA.ui.empty('Page not found', '#/' + segs.join('/'))); return; }
     TA.shell.setNav(m.nav);
     current = { ...m, query };
     const view = TA.views[m.view];
-    if (!view) { container.appendChild(TA.ui.empty('Em construção', `A view "${m.view}" ainda não foi carregada.`)); return; }
+    if (!view) { container.appendChild(TA.ui.empty('Under construction', `The view "${m.view}" has not been loaded yet.`)); return; }
     const ctx = {
       el: container, params: m.params, query,
       nav: (path, q) => { location.hash = hashFor(path, q); },

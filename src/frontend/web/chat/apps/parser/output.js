@@ -90,7 +90,7 @@ export class OutputDock {
         el("header", { class: "po-head" }, el("div", { class: "po-tabs", role: "tablist" }, ...tabs), el("span", { class: "po-spacer" }), copy, close),
         this.tab === "schema" ? this.schemaBody() : this.resultBody());
     } catch (error) {
-      log.error("gaveta não desenhada", error);
+      log.error("drawer not rendered", error);
     }
   }
 
@@ -116,7 +116,7 @@ export class OutputDock {
       await navigator.clipboard.writeText(this.json());
       this.onNotice("Copied.");
     } catch (error) {
-      log.error("cópia falhou", error);
+      log.error("copy failed", error);
       this.onNotice("Couldn't copy.");
     }
   }

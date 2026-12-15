@@ -84,7 +84,7 @@ export class Panel {
         this.commit({ text, fileName: file.name });
         this.draw();
       } catch (error) {
-        log.error("arquivo não lido", file.name, error);
+        log.error("file not read", file.name, error);
         this.onNotice("Couldn't read the file.");
       }
     });
@@ -142,7 +142,7 @@ export class Panel {
         prompt.value = await picked.text();
         this.commit({ systemPrompt: prompt.value });
       } catch (error) {
-        log.error("prompt não lido", picked.name, error);
+        log.error("prompt not read", picked.name, error);
         this.onNotice("Couldn't read the file.");
       }
     });

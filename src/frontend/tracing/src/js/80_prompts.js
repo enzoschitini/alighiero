@@ -24,8 +24,8 @@
   function textStats(text, extra) {
     const chars = text ? String(text).length : 0;
     return h('div', { class: 'pm-stats' },
-      stat('Caracteres', TA.fmt.num(chars)), stat('Palavras', TA.fmt.num(words(text))),
-      stat('Linhas', TA.fmt.num(linesOf(text))), stat('Tokens (≈ chars/4)', '≈ ' + TA.fmt.num(tokensOf(chars))), extra || null);
+      stat('Characters', TA.fmt.num(chars)), stat('Words', TA.fmt.num(words(text))),
+      stat('Lines', TA.fmt.num(linesOf(text))), stat('Tokens (≈ chars/4)', '≈ ' + TA.fmt.num(tokensOf(chars))), extra || null);
   }
   function stat(label, value) { return h('div', { class: 'pm-stat' }, h('div', { class: 'v num' }, value), h('div', { class: 'l' }, label)); }
 
@@ -53,8 +53,8 @@
       return { root, set };
     });
     const tools = h('div', { class: 'pm-acc-tools' },
-      h('button', { class: 'btn sm ghost', onClick: () => parts.forEach((p) => p.set(true)) }, 'Expandir tudo'),
-      h('button', { class: 'btn sm ghost', onClick: () => parts.forEach((p) => p.set(false)) }, 'Recolher tudo'));
+      h('button', { class: 'btn sm ghost', onClick: () => parts.forEach((p) => p.set(true)) }, 'Expand all'),
+      h('button', { class: 'btn sm ghost', onClick: () => parts.forEach((p) => p.set(false)) }, 'Collapse all'));
     return h('div', { class: 'pm-acc' }, parts.length > 1 ? tools : null, parts.map((p) => p.root));
   }
 
@@ -63,19 +63,19 @@
     const chars = f.chars !== undefined && f.chars !== null ? f.chars : String(f.text || '').length;
     const truncated = f.text && String(f.text).length < chars;
     return {
-      title: f.path || '(sem caminho)',
+      title: f.path || '(no path)',
       meta: h('span', { class: 'pm-meta' },
-        f.sha256 ? h('span', { class: 'pm-sha', title: 'sha256 (16 primeiros)' }, String(f.sha256).slice(0, 12)) : null,
-        h('span', { class: 'muted num' }, TA.fmt.num(chars) + ' car.'),
+        f.sha256 ? h('span', { class: 'pm-sha', title: 'sha256 (first 16)' }, String(f.sha256).slice(0, 12)) : null,
+        h('span', { class: 'muted num' }, TA.fmt.num(chars) + ' chars'),
         h('span', { class: 'faint num' }, '≈ ' + TA.fmt.num(tokensOf(chars)) + ' tok.'),
-        truncated ? TA.ui.badge('truncado', 'warn', 'O snapshot guarda só parte do texto') : null),
+        truncated ? TA.ui.badge('truncado', 'warn', 'The snapshot stores only part of the text') : null),
       render() {
         const raw = textBlock(f.text, 560);
         if (typeof TA.ui.markdown !== 'function') return raw;
         const mdBox = h('div', { class: 'pm-md hidden' });
         let mdBuilt = false;
         const sw = TA.ui.seg({
-          options: [{ value: 'raw', label: 'Texto' }, { value: 'md', label: 'Markdown' }], value: 'raw',
+          options: [{ value: 'raw', label: 'Text' }, { value: 'md', label: 'Markdown' }], value: 'raw',
           onChange: (v) => {
             if (v === 'md' && !mdBuilt) { mdBuilt = true; try { mdBox.appendChild(TA.ui.markdown(String(f.text || ''))); } catch (e) { mdBox.appendChild(TA.ui.error(e)); } }
             raw.classList.toggle('hidden', v === 'md'); mdBox.classList.toggle('hidden', v !== 'md');
@@ -98,17 +98,17 @@
       const page = h('div', { class: 'page pm' });
       ctx.el.appendChild(page);
       page.appendChild(h('div', { class: 'page-head' },
-        h('div', null, h('h1', null, 'Prompts & configurações'),
-          h('div', { class: 'sub' }, 'Cada hash é uma versão da configuração do agente: system prompt (com a data do dia), regras, skills, subagents e limites. Selecione duas versões para comparar.'))));
+        h('div', null, h('h1', null, 'Prompts & configurations'),
+          h('div', { class: 'sub' }, 'Each hash is a version of the agent configuration: system prompt (with the date of the day), rules, skills, subagents and limits. Select two versions to compare.'))));
       const kpis = h('div', { class: 'grid grid-4 pm-kpis' });
       const bar = h('div', { class: 'pm-bar' });
       const tableBox = h('div', { class: 'pm-tablebox' }, TA.ui.loading());
       page.append(kpis, bar, tableBox);
 
-      const compareBtn = h('button', { class: 'btn primary', onClick: goCompare }, TA.ui.icon('branch', 'sm'), 'Comparar');
+      const compareBtn = h('button', { class: 'btn primary', onClick: goCompare }, TA.ui.icon('branch', 'sm'), 'Compare');
       const selInfo = h('span', { class: 'muted small' });
       bar.append(compareBtn, selInfo, h('span', { class: 'spacer' }));
-      const clearBtn = h('button', { class: 'btn sm ghost', onClick: () => { state.sel = []; syncSel(); } }, 'Limpar seleção');
+      const clearBtn = h('button', { class: 'btn sm ghost', onClick: () => { state.sel = []; syncSel(); } }, 'Clear selection');
       bar.appendChild(clearBtn);
 
       let table = null;
@@ -125,7 +125,7 @@
         ctx.setQuery({ sel: state.sel.join(',') });
         compareBtn.disabled = state.sel.length !== 2;
         clearBtn.classList.toggle('hidden', !state.sel.length);
-        selInfo.textContent = state.sel.length === 2 ? '2 versões selecionadas' : state.sel.length === 1 ? 'Selecione mais uma versão' : 'Selecione 2 versões para comparar';
+        selInfo.textContent = state.sel.length === 2 ? '2 versions selected' : state.sel.length === 1 ? 'Select one more version' : 'Select 2 versions to compare';
         if (table) table.setRows(sorted());
       }
       function toggle(hash, on) {
@@ -148,20 +148,20 @@
       function columns(latest) {
         return [
           { key: 'sel', label: '', width: '34px', render: (r) => h('input', {
-            type: 'checkbox', class: 'pm-check', checked: state.sel.includes(r.hash), title: 'Selecionar para comparar', 'aria-label': 'Selecionar ' + r.hash,
+            type: 'checkbox', class: 'pm-check', checked: state.sel.includes(r.hash), title: 'Select to compare', 'aria-label': 'Select ' + r.hash,
             onClick: (e) => { e.stopPropagation(); toggle(r.hash, e.target.checked); },
           }) },
-          { key: 'hash', label: 'Versão', sortable: true, render: (r) => h('span', { class: 'pm-hashcell' },
+          { key: 'hash', label: 'Version', sortable: true, render: (r) => h('span', { class: 'pm-hashcell' },
             link('prompts/' + r.hash, null, h('span', { class: 'pm-hash' }, TA.fmt.short(r.hash, 8))),
-            r.hash === latest ? TA.ui.badge('mais recente', 'accent') : null) },
-          { key: 'model', label: 'Modelo', sortable: true, render: (r) => h('span', { class: 'mono small' }, r.model || '—') },
-          { key: 'created_at', label: 'Criada em', sortable: true, render: (r) => h('span', { class: 'nowrap', title: r.created_at || '' }, TA.fmt.datetime(r.created_at)) },
-          { key: 'system_prompt_chars', label: 'System prompt', sortable: true, align: 'r', title: 'Caracteres do system prompt', render: (r) => TA.fmt.num(r.system_prompt_chars) },
-          { key: 'n_rules', label: 'Regras', sortable: true, align: 'r', render: (r) => TA.fmt.num(r.n_rules) },
+            r.hash === latest ? TA.ui.badge('latest', 'accent') : null) },
+          { key: 'model', label: 'Model', sortable: true, render: (r) => h('span', { class: 'mono small' }, r.model || '—') },
+          { key: 'created_at', label: 'Created at', sortable: true, render: (r) => h('span', { class: 'nowrap', title: r.created_at || '' }, TA.fmt.datetime(r.created_at)) },
+          { key: 'system_prompt_chars', label: 'System prompt', sortable: true, align: 'r', title: 'System prompt characters', render: (r) => TA.fmt.num(r.system_prompt_chars) },
+          { key: 'n_rules', label: 'Rules', sortable: true, align: 'r', render: (r) => TA.fmt.num(r.n_rules) },
           { key: 'n_skills', label: 'Skills', sortable: true, align: 'r', render: (r) => TA.fmt.num(r.n_skills) },
           { key: 'n_subagents', label: 'Subagents', sortable: true, align: 'r', render: (r) => TA.fmt.num(r.n_subagents) },
-          { key: 'runs', label: 'Runs', sortable: true, align: 'r', title: 'Runs que usaram esta versão', render: (r) => TA.fmt.num(r.runs) },
-          { key: 'last_used_at', label: 'Último uso', sortable: true, render: (r) => h('span', { class: 'nowrap muted', title: r.last_used_at || '' }, TA.fmt.rel(r.last_used_at)) },
+          { key: 'runs', label: 'Runs', sortable: true, align: 'r', title: 'Runs that used this version', render: (r) => TA.fmt.num(r.runs) },
+          { key: 'last_used_at', label: 'Last used', sortable: true, render: (r) => h('span', { class: 'nowrap muted', title: r.last_used_at || '' }, TA.fmt.rel(r.last_used_at)) },
         ];
       }
 
@@ -177,12 +177,12 @@
           const maxChars = Math.max(0, ...state.items.map((i) => i.system_prompt_chars || 0));
           TA.util.clear(kpis);
           kpis.append(
-            TA.ui.kpi({ label: 'Versões', value: TA.fmt.num(state.items.length), sub: latest ? 'última: ' + TA.fmt.rel(latest.created_at) : null }),
-            TA.ui.kpi({ label: 'Modelos distintos', value: TA.fmt.num(models.size), sub: Array.from(models).slice(0, 2).join(', ') }),
-            TA.ui.kpi({ label: 'Runs cobertos', value: TA.fmt.num(totalRuns) }),
-            TA.ui.kpi({ label: 'Maior system prompt', value: TA.fmt.num(maxChars) + ' car.', sub: '≈ ' + TA.fmt.num(tokensOf(maxChars)) + ' tokens' }));
+            TA.ui.kpi({ label: 'Versions', value: TA.fmt.num(state.items.length), sub: latest ? 'latest: ' + TA.fmt.rel(latest.created_at) : null }),
+            TA.ui.kpi({ label: 'Distinct models', value: TA.fmt.num(models.size), sub: Array.from(models).slice(0, 2).join(', ') }),
+            TA.ui.kpi({ label: 'Runs covered', value: TA.fmt.num(totalRuns) }),
+            TA.ui.kpi({ label: 'Largest system prompt', value: TA.fmt.num(maxChars) + ' chars', sub: '≈ ' + TA.fmt.num(tokensOf(maxChars)) + ' tokens' }));
           TA.util.clear(tableBox);
-          if (!state.items.length) { tableBox.appendChild(TA.ui.empty('Nenhuma configuração ainda', 'As versões aparecem aqui depois do primeiro run rastreado.')); return; }
+          if (!state.items.length) { tableBox.appendChild(TA.ui.empty('No configuration yet', 'Versions show up here after the first traced run.')); return; }
           table = TA.ui.table({
             columns: columns(latest && latest.hash), rows: sorted(), sort: { key: state.sort, order: state.order },
             rowId: (r) => r.hash, onRowClick: (r) => ctx.nav('prompts/' + r.hash),
@@ -200,8 +200,8 @@
 
   /* ================================================================== DETALHE */
   const TABS = [
-    ['system', 'System prompt'], ['harness', 'Perfil do harness'], ['rules', 'Regras'], ['skills', 'Skills'], ['subagents', 'Subagents'],
-    ['model', 'Modelo & limites'], ['perms', 'Permissões'], ['json', 'JSON'], ['diff', 'Comparar'],
+    ['system', 'System prompt'], ['harness', 'Harness profile'], ['rules', 'Rules'], ['skills', 'Skills'], ['subagents', 'Subagents'],
+    ['model', 'Model & limits'], ['perms', 'Permissions'], ['json', 'JSON'], ['diff', 'Compare'],
   ];
 
   TA.views.prompt = {
@@ -233,25 +233,25 @@
         const created = cfg.created_at || (meta && meta.created_at);
         head.append(
           h('div', { class: 'pm-title' },
-            h('h1', null, 'Configuração ', h('span', { class: 'pm-hash big' }, TA.fmt.short(hash, 8))),
-            TA.ui.badge(M.spec || (meta && meta.model) || 'modelo ?', 'purple'),
+            h('h1', null, 'Configuration ', h('span', { class: 'pm-hash big' }, TA.fmt.short(hash, 8))),
+            TA.ui.badge(M.spec || (meta && meta.model) || 'model ?', 'purple'),
             h('span', { class: 'spacer' }),
-            TA.ui.copyBtn(hash, 'Copiar hash'),
-            link('prompts', null, '← todas as versões')),
-          h('div', { class: 'sub pm-sub' }, h('span', { class: 'mono', title: hash }, hash), ' · criada em ', TA.fmt.datetime(created),
-            meta && meta.last_used_at ? ' · último uso ' + TA.fmt.rel(meta.last_used_at) : ''),
+            TA.ui.copyBtn(hash, 'Copy hash'),
+            link('prompts', null, '← all versions')),
+          h('div', { class: 'sub pm-sub' }, h('span', { class: 'mono', title: hash }, hash), ' · created at ', TA.fmt.datetime(created),
+            meta && meta.last_used_at ? ' · last used ' + TA.fmt.rel(meta.last_used_at) : ''),
           h('div', { class: 'grid grid-5 pm-kpis' },
-            TA.ui.kpi({ label: 'Runs que usaram', value: TA.fmt.num(runs.length), sub: runs.length ? link('runs', { model: M.spec }, 'ver no Traces →') : null }),
+            TA.ui.kpi({ label: 'Runs that used', value: TA.fmt.num(runs.length), sub: runs.length ? link('runs', { model: M.spec }, 'see in Traces →') : null }),
             TA.ui.kpi({ label: 'System prompt', value: TA.fmt.num(sysChars), sub: '≈ ' + TA.fmt.num(tokensOf(sysChars)) + ' tokens' }),
-            TA.ui.kpi({ label: 'Regras · Skills', value: `${(P.rules || []).length} · ${(P.skills || []).length}` }),
-            TA.ui.kpi({ label: 'Subagents', value: TA.fmt.num(entries(cfg.subagents).length), sub: entries(cfg.subagents).filter(([, s]) => s && s.enabled).length + ' habilitados' }),
-            TA.ui.kpi({ label: 'Limite de chamadas', value: cfg.limits && cfg.limits.model_call_limit !== undefined ? TA.fmt.num(cfg.limits.model_call_limit) : '—', sub: 'ao modelo por resposta' })),
+            TA.ui.kpi({ label: 'Rules · Skills', value: `${(P.rules || []).length} · ${(P.skills || []).length}` }),
+            TA.ui.kpi({ label: 'Subagents', value: TA.fmt.num(entries(cfg.subagents).length), sub: entries(cfg.subagents).filter(([, s]) => s && s.enabled).length + ' enabled' }),
+            TA.ui.kpi({ label: 'Call limit', value: cfg.limits && cfg.limits.model_call_limit !== undefined ? TA.fmt.num(cfg.limits.model_call_limit) : '—', sub: 'to the model per response' })),
           runsBlock(runs));
       }
 
       /** lista dos runs que usaram esta versão */
       function runsBlock(runs) {
-        if (!runs.length) return h('div', { class: 'pm-runs muted small' }, 'Nenhum run registrado com esta versão.');
+        if (!runs.length) return h('div', { class: 'pm-runs muted small' }, 'No run recorded with this version.');
         let showAll = false;
         const box = h('div', { class: 'pm-runbox' });
         const paint = () => {
@@ -260,20 +260,20 @@
           const t = TA.ui.table({
             rows, rowId: (r) => r.run_id, onRowClick: (r) => ctx.nav('runs/' + r.run_id),
             columns: [
-              { key: 'started_at', label: 'Quando', render: (r) => h('span', { class: 'nowrap', title: r.started_at || '' }, TA.fmt.datetime(r.started_at)) },
+              { key: 'started_at', label: 'When', render: (r) => h('span', { class: 'nowrap', title: r.started_at || '' }, TA.fmt.datetime(r.started_at)) },
               { key: 'run_id', label: 'Run', render: (r) => link('runs/' + r.run_id, null, h('span', { class: 'pm-hash' }, TA.fmt.short(r.run_id))) },
               { key: 'status', label: 'Status', render: (r) => TA.ui.statusBadge(r.status) },
-              { key: 'user_message', label: 'Mensagem', render: (r) => h('span', { class: 'pm-trunc', title: r.user_message || '' }, TA.fmt.trunc(r.user_message, 110)) },
+              { key: 'user_message', label: 'Message', render: (r) => h('span', { class: 'pm-trunc', title: r.user_message || '' }, TA.fmt.trunc(r.user_message, 110)) },
               { key: 'total_tokens', label: 'Tokens', align: 'r', render: (r) => TA.fmt.num(r.total_tokens) },
-              { key: 'cost_usd', label: 'Custo', align: 'r', render: (r) => TA.fmt.cost(r.cost_usd) },
-              { key: 'duration_s', label: 'Duração', align: 'r', render: (r) => TA.fmt.dur(r.duration_s) },
+              { key: 'cost_usd', label: 'Cost', align: 'r', render: (r) => TA.fmt.cost(r.cost_usd) },
+              { key: 'duration_s', label: 'Duration', align: 'r', render: (r) => TA.fmt.dur(r.duration_s) },
             ],
           });
           box.appendChild(t.el);
-          if (runs.length > 6) box.appendChild(h('button', { class: 'btn sm ghost', onClick: () => { showAll = !showAll; paint(); } }, showAll ? 'Mostrar menos' : `Mostrar todos os ${runs.length} runs`));
+          if (runs.length > 6) box.appendChild(h('button', { class: 'btn sm ghost', onClick: () => { showAll = !showAll; paint(); } }, showAll ? 'Show less' : `Show all ${runs.length} runs`));
         };
         paint();
-        return h('details', { class: 'pm-runs', open: runs.length <= 6 }, h('summary', null, `Runs que usaram esta versão (${runs.length})`), box);
+        return h('details', { class: 'pm-runs', open: runs.length <= 6 }, h('summary', null, `Runs that used this version (${runs.length})`), box);
       }
 
       /* ---------------------------------------------------------------- abas */
@@ -282,24 +282,24 @@
           const P = cfg.prompts || {};
           if (P.error) return TA.ui.error(P.error);
           return h('div', null,
-            textStats(P.system_prompt, h('div', { class: 'pm-stat grow' }, h('div', { class: 'l' }, 'Texto exatamente como enviado como system prompt (inclui a data do dia). O perfil do harness e as regras entram à parte.'))),
+            textStats(P.system_prompt, h('div', { class: 'pm-stat grow' }, h('div', { class: 'l' }, 'Text exactly as sent as the system prompt (includes the date of the day). The harness profile and the rules come separately.'))),
             textBlock(P.system_prompt, 680));
         },
 
         harness() {
           const P = cfg.prompts || {};
           const hp = P.harness_profile;
-          if (!hp) return TA.ui.empty('Sem perfil do harness', 'Este snapshot não registrou o perfil.');
+          if (!hp) return TA.ui.empty('No harness profile', 'This snapshot did not record the profile.');
           if (hp.error) return TA.ui.error(hp.error);
           const over = entries(hp.tool_description_overrides);
           const excl = hp.excluded_tools || [];
           return h('div', { class: 'pm-stack' },
-            section('Prompt base', h('div', null, h('p', { class: 'pm-note' }, 'Substitui o system prompt base do harness para o modelo.'), textBlock(hp.base_system_prompt, 320))),
-            section('Sufixo do system prompt', h('div', null, h('p', { class: 'pm-note' }, 'Anexado ao final do prompt do agente principal.'), textBlock(hp.system_prompt_suffix, 320))),
-            section('Descrições de tools sobrescritas', over.length
+            section('Base prompt', h('div', null, h('p', { class: 'pm-note' }, 'Replaces the harness base system prompt for the model.'), textBlock(hp.base_system_prompt, 320))),
+            section('System prompt suffix', h('div', null, h('p', { class: 'pm-note' }, 'Appended to the end of the main agent prompt.'), textBlock(hp.system_prompt_suffix, 320))),
+            section('Overridden tool descriptions', over.length
               ? h('div', { class: 'pm-stack' }, over.map(([name, txt]) => h('div', { class: 'pm-over' }, h('div', { class: 'pm-over-name' }, TA.ui.kindIcon('tool'), h('span', { class: 'mono bold' }, name)), textBlock(txt, 220))))
-              : h('div', { class: 'pm-none' }, 'nenhuma sobrescrita'), { hint: over.length + ' tool(s)' }),
-            section('Tools excluídas', excl.length ? h('div', { class: 'pm-chips' }, excl.map((t) => TA.ui.chip(t, true))) : h('div', { class: 'pm-none' }, 'nenhuma'), { hint: 'o agente não enxerga estas tools' }));
+              : h('div', { class: 'pm-none' }, 'no overrides'), { hint: over.length + ' tool(s)' }),
+            section('Excluded tools', excl.length ? h('div', { class: 'pm-chips' }, excl.map((t) => TA.ui.chip(t, true))) : h('div', { class: 'pm-none' }, 'none'), { hint: 'the agent cannot see these tools' }));
         },
 
         rules() {
@@ -308,9 +308,9 @@
           const mem = P.memory_files || [];
           const total = TA.util.sum(rules, (r) => r.chars || 0);
           return h('div', { class: 'pm-stack' },
-            h('div', { class: 'pm-stats' }, stat('Regras', TA.fmt.num(rules.length)), stat('Caracteres', TA.fmt.num(total)), stat('Tokens (≈)', '≈ ' + TA.fmt.num(tokensOf(total)))),
-            rules.length ? accordion(rules.map(fileItem)) : TA.ui.empty('Sem regras', 'Nenhum arquivo .md em prompts/rules neste snapshot.'),
-            mem.length ? section('Ordem de carga (memory=)', h('ol', { class: 'pm-ol' }, mem.map((m) => h('li', { class: 'mono small' }, m))), { hint: 'as regras entram no prompt nesta ordem' }) : null);
+            h('div', { class: 'pm-stats' }, stat('Rules', TA.fmt.num(rules.length)), stat('Characters', TA.fmt.num(total)), stat('Tokens (≈)', '≈ ' + TA.fmt.num(tokensOf(total)))),
+            rules.length ? accordion(rules.map(fileItem)) : TA.ui.empty('No rules', 'No .md file in prompts/rules in this snapshot.'),
+            mem.length ? section('Load order (memory=)', h('ol', { class: 'pm-ol' }, mem.map((m) => h('li', { class: 'mono small' }, m))), { hint: 'the rules enter the prompt in this order' }) : null);
         },
 
         skills() {
@@ -318,10 +318,10 @@
           const sk = P.skills || [];
           const dirs = P.skills_dirs || [];
           return h('div', { class: 'pm-stack' },
-            h('div', { class: 'pm-stats' }, stat('Skills', TA.fmt.num(sk.length)), stat('Caracteres', TA.fmt.num(TA.util.sum(sk, (r) => r.chars || 0)))),
-            sk.length ? accordion(sk.map(fileItem)) : TA.ui.empty('Sem skills', 'Nenhum SKILL.md neste snapshot.'),
-            h('p', { class: 'pm-note' }, 'O agente só vê nome e descrição da skill no prompt; o SKILL.md completo é lido sob demanda.'),
-            dirs.length ? section('Pastas de skills', h('div', { class: 'pm-chips' }, dirs.map((d) => TA.ui.chip(d, true)))) : null);
+            h('div', { class: 'pm-stats' }, stat('Skills', TA.fmt.num(sk.length)), stat('Characters', TA.fmt.num(TA.util.sum(sk, (r) => r.chars || 0)))),
+            sk.length ? accordion(sk.map(fileItem)) : TA.ui.empty('No skills', 'No SKILL.md in this snapshot.'),
+            h('p', { class: 'pm-note' }, 'The agent only sees the skill name and description in the prompt; the full SKILL.md is read on demand.'),
+            dirs.length ? section('Skill folders', h('div', { class: 'pm-chips' }, dirs.map((d) => TA.ui.chip(d, true)))) : null);
         },
 
         subagents() {
@@ -332,37 +332,37 @@
           const parts = [];
           parts.push(h('div', { class: 'pm-stats' },
             stat('Subagents', TA.fmt.num(subs.length)),
-            stat('Habilitados', TA.fmt.num(subs.filter(([, s]) => s && s.enabled).length)),
-            stat('Runs com delegação', `${withSub} de ${runs.length}`),
-            dyn ? stat('Dinâmicos', dyn.enabled ? 'ligados' : 'desligados') : null,
+            stat('Enabled', TA.fmt.num(subs.filter(([, s]) => s && s.enabled).length)),
+            stat('Runs with delegation', `${withSub} of ${runs.length}`),
+            dyn ? stat('Dynamic', dyn.enabled ? 'ligados' : 'desligados') : null,
             h('span', { class: 'spacer' }),
-            link('runs', { tool: 'task' }, h('span', { class: 'btn sm' }, TA.ui.icon('external', 'sm'), 'Ver runs que chamaram task'))));
-          if (!subs.length) parts.push(TA.ui.empty('Sem subagents', 'Esta versão não declara subagents.'));
+            link('runs', { tool: 'task' }, h('span', { class: 'btn sm' }, TA.ui.icon('external', 'sm'), 'See runs that called task'))));
+          if (!subs.length) parts.push(TA.ui.empty('No subagents', 'This version does not declare subagents.'));
           else parts.push(accordion(subs.map(([name, s]) => {
             s = s || {};
             return {
               title: name,
               open: subs.length === 1,
               meta: h('span', { class: 'pm-meta' }, TA.ui.badge(s.enabled ? 'habilitado' : 'desabilitado', s.enabled ? 'ok' : ''),
-                h('span', { class: 'faint num' }, TA.fmt.num(String(s.system_prompt || '').length) + ' car.')),
+                h('span', { class: 'faint num' }, TA.fmt.num(String(s.system_prompt || '').length) + ' chars')),
               render() {
                 const tk = entries(s.toolkit);
                 return h('div', { class: 'pm-stack' },
-                  h('div', null, h('div', { class: 'pm-label' }, 'Descrição (o que o agente principal lê para decidir delegar)'), h('div', { class: 'pm-desc' }, s.description || '—')),
+                  h('div', null, h('div', { class: 'pm-label' }, 'Description (what the main agent reads to decide on delegating)'), h('div', { class: 'pm-desc' }, s.description || '—')),
                   h('div', null, h('div', { class: 'pm-label' }, 'Tools'),
                     tk.length ? h('div', { class: 'pm-chips' }, tk.map(([g, v]) => {
                       const tools = v && v.tools;
-                      return TA.ui.chip(`${g}: ${Array.isArray(tools) ? tools.join(', ') : 'todas as tools'}${v && v.enabled === false ? ' (desligado)' : ''}`, true);
-                    })) : h('span', { class: 'pm-none' }, 'nenhuma')),
+                      return TA.ui.chip(`${g}: ${Array.isArray(tools) ? tools.join(', ') : 'all tools'}${v && v.enabled === false ? ' (off)' : ''}`, true);
+                    })) : h('span', { class: 'pm-none' }, 'none')),
                   h('div', null, h('div', { class: 'pm-label' }, 'System prompt'), textStats(s.system_prompt), textBlock(s.system_prompt, 460)),
-                  link('runs', { tool: 'task' }, 'Ver eventos reais de delegação em Traces →'));
+                  link('runs', { tool: 'task' }, 'See real delegation events in Traces →'));
               },
             };
           })));
           if (dyn) {
-            parts.push(section('Subagents dinâmicos', TA.ui.kv([
-              ['Habilitados', dyn.enabled ? 'sim' : 'não'], ['Concorrência máxima', dyn.max_concurrency === null || dyn.max_concurrency === undefined ? 'padrão (' + ((cfg.limits || {}).dynamic_max_concurrency ?? '—') + ')' : dyn.max_concurrency]]),
-            { hint: 'tool eval (REPL JavaScript) despacha os papéis registrados' }));
+            parts.push(section('Dynamic subagents', TA.ui.kv([
+              ['Enabled', dyn.enabled ? 'yes' : 'no'], ['Max concurrency', dyn.max_concurrency === null || dyn.max_concurrency === undefined ? 'default (' + ((cfg.limits || {}).dynamic_max_concurrency ?? '—') + ')' : dyn.max_concurrency]]),
+            { hint: 'eval tool (JavaScript REPL) dispatches the registered roles' }));
           }
           return h('div', { class: 'pm-stack' }, parts);
         },
@@ -373,48 +373,48 @@
           const L = cfg.limits || {};
           const S = cfg.streaming || {};
           const LIMIT_DESC = {
-            model_call_limit: 'Teto de chamadas ao modelo por resposta (agente principal)',
-            subagent_call_limit: 'Teto de chamadas por tarefa delegada a um subagent',
-            dynamic_max_concurrency: 'Paralelismo máximo dos subagents dinâmicos',
-            summary_trigger_tokens: 'Tokens de contexto que disparam o resumo',
-            trim_tokens_to_summarize: 'Tokens enviados ao resumo (vazio = tudo)',
-            keep_messages: 'Mensagens recentes mantidas depois do resumo',
+            model_call_limit: 'Model call cap per response (main agent)',
+            subagent_call_limit: 'Call cap per task delegated to a subagent',
+            dynamic_max_concurrency: 'Max parallelism of dynamic subagents',
+            summary_trigger_tokens: 'Context tokens that trigger the summary',
+            trim_tokens_to_summarize: 'Tokens sent to the summary (empty = all)',
+            keep_messages: 'Recent messages kept after the summary',
           };
           const val = (v) => (v === null || v === undefined ? h('span', { class: 'faint' }, '—') : typeof v === 'object' ? h('span', { class: 'mono' }, JSON.stringify(v)) : h('span', { class: 'mono' }, String(v)));
           return h('div', { class: 'pm-stack' },
             h('div', { class: 'grid grid-2' },
-              section('Modelo', TA.ui.kv([
-                ['Spec', val(M.spec)], ['Provedor', val(M.provider)], ['Modelo', val(M.model_id)], ['Temperature', val(M.temperature)],
+              section('Model', TA.ui.kv([
+                ['Spec', val(M.spec)], ['Provider', val(M.provider)], ['Model', val(M.model_id)], ['Temperature', val(M.temperature)],
                 ['Thinking', val(M.thinking)], ['Max tokens', val(M.max_tokens)], ['Timeout (s)', val(M.timeout)], ['Max retries', val(M.max_retries)]])),
-              section('Limites', h('div', { class: 'pm-limits' }, entries(L).map(([k, v]) => h('div', { class: 'pm-limit' },
+              section('Limits', h('div', { class: 'pm-limits' }, entries(L).map(([k, v]) => h('div', { class: 'pm-limit' },
                 h('div', { class: 'pm-limit-k' }, h('span', { class: 'mono' }, k), h('div', { class: 'muted xs' }, LIMIT_DESC[k] || '')),
                 h('div', { class: 'pm-limit-v num' }, v === null || v === undefined ? '—' : TA.fmt.num(v))))))),
             h('div', { class: 'grid grid-2' },
-              section('Parâmetros resolvidos (resolved_kwargs)', h('div', null,
-                h('p', { class: 'pm-note' }, 'O que as regras do provedor (ProviderRules) fazem com a configuração antes de chamar a API.'),
+              section('Resolved parameters (resolved_kwargs)', h('div', null,
+                h('p', { class: 'pm-note' }, 'What the provider rules (ProviderRules) do with the configuration before calling the API.'),
                 entries(M.resolved_kwargs).length ? TA.ui.jsonTree(M.resolved_kwargs, { expand: 2 }) : h('div', { class: 'pm-none' }, 'vazio'))),
-              section('Extra', entries(M.extra).length ? TA.ui.jsonTree(M.extra, { expand: 2 }) : h('div', { class: 'pm-none' }, 'sem parâmetros extras'))),
-            section('Resumo de contexto (summary prompt)', h('div', null,
-              h('p', { class: 'pm-note' }, `Dispara quando o contexto passa de ${L.summary_trigger_tokens !== undefined && L.summary_trigger_tokens !== null ? TA.fmt.num(L.summary_trigger_tokens) : '?'} tokens; mantém as ${L.keep_messages ?? '?'} últimas mensagens.`),
+              section('Extra', entries(M.extra).length ? TA.ui.jsonTree(M.extra, { expand: 2 }) : h('div', { class: 'pm-none' }, 'no extra parameters'))),
+            section('Context summary (summary prompt)', h('div', null,
+              h('p', { class: 'pm-note' }, `Triggers when the context exceeds ${L.summary_trigger_tokens !== undefined && L.summary_trigger_tokens !== null ? TA.fmt.num(L.summary_trigger_tokens) : '?'} tokens; keeps the last ${L.keep_messages ?? '?'} messages.`),
               textStats(P.summary_prompt), textBlock(P.summary_prompt, 320))),
-            section('Streaming', entries(S).length ? TA.ui.kv(entries(S).map(([k, v]) => [h('span', { class: 'mono' }, k), val(typeof v === 'string' ? TA.fmt.trunc(v, 80) : v)])) : h('div', { class: 'pm-none' }, 'sem opções registradas')),
+            section('Streaming', entries(S).length ? TA.ui.kv(entries(S).map(([k, v]) => [h('span', { class: 'mono' }, k), val(typeof v === 'string' ? TA.fmt.trunc(v, 80) : v)])) : h('div', { class: 'pm-none' }, 'no options recorded')),
             section('Toolkit', entries(cfg.toolkit).length ? h('div', { class: 'pm-chips' }, entries(cfg.toolkit).map(([g, v]) =>
-              TA.ui.chip(`${g}: ${v && Array.isArray(v.tools) ? v.tools.join(', ') : 'todas as tools'}${v && v.enabled === false ? ' (desligado)' : ''}`, true))) : h('div', { class: 'pm-none' }, 'nenhum grupo')));
+              TA.ui.chip(`${g}: ${v && Array.isArray(v.tools) ? v.tools.join(', ') : 'all tools'}${v && v.enabled === false ? ' (off)' : ''}`, true))) : h('div', { class: 'pm-none' }, 'no group')));
         },
 
         perms() {
           const P = cfg.prompts || {};
           const perms = Array.isArray(P.permissions) ? P.permissions : [];
-          if (!perms.length) return TA.ui.empty('Sem permissões registradas', 'O snapshot não traz regras de acesso ao disco.');
+          if (!perms.length) return TA.ui.empty('No permissions recorded', 'The snapshot has no disk access rules.');
           return h('div', { class: 'pm-stack' },
-            h('p', { class: 'pm-note' }, 'Avaliadas em ordem: a primeira regra que casa com a operação e o caminho vale; sem nenhuma que case, a operação é permitida.'),
+            h('p', { class: 'pm-note' }, 'Evaluated in order: the first rule that matches the operation and the path wins; if none match, the operation is allowed.'),
             TA.ui.table({
               rows: perms,
               columns: [
                 { key: 'i', label: '#', width: '40px', render: (r, i) => h('span', { class: 'muted num' }, i + 1) },
-                { key: 'mode', label: 'Modo', width: '90px', render: (r) => TA.ui.badge(r.mode || '—', r.mode === 'deny' ? 'err' : r.mode === 'allow' ? 'ok' : '') },
-                { key: 'operations', label: 'Operações', render: (r) => h('div', { class: 'pm-chips' }, (r.operations || []).map((o) => TA.ui.chip(o))) },
-                { key: 'paths', label: 'Caminhos', render: (r) => h('div', { class: 'pm-chips' }, (r.paths || []).map((p) => TA.ui.chip(p, true))) },
+                { key: 'mode', label: 'Mode', width: '90px', render: (r) => TA.ui.badge(r.mode || '—', r.mode === 'deny' ? 'err' : r.mode === 'allow' ? 'ok' : '') },
+                { key: 'operations', label: 'Operations', render: (r) => h('div', { class: 'pm-chips' }, (r.operations || []).map((o) => TA.ui.chip(o))) },
+                { key: 'paths', label: 'Paths', render: (r) => h('div', { class: 'pm-chips' }, (r.paths || []).map((p) => TA.ui.chip(p, true))) },
               ],
             }).el);
         },
@@ -424,9 +424,9 @@
           const text = TA.util.pretty(rest);
           return h('div', { class: 'pm-stack' },
             h('div', { class: 'pm-body-tools' },
-              TA.ui.copyBtn(() => text, 'Copiar JSON'),
-              h('button', { class: 'btn sm ghost', onClick: () => downloadText(`config_${hash}.json`, text) }, TA.ui.icon('download', 'sm'), 'Baixar'),
-              h('span', { class: 'muted small' }, TA.fmt.bytes(text.length) + ' · arquivo configs/' + hash + '.json')),
+              TA.ui.copyBtn(() => text, 'Copy JSON'),
+              h('button', { class: 'btn sm ghost', onClick: () => downloadText(`config_${hash}.json`, text) }, TA.ui.icon('download', 'sm'), 'Download'),
+              h('span', { class: 'muted small' }, TA.fmt.bytes(text.length) + ' · file configs/' + hash + '.json')),
             h('div', { class: 'pm-json' }, TA.ui.jsonTree(rest, { expand: 1 })));
         },
 
@@ -446,17 +446,17 @@
         const results = h('div', { class: 'pm-diffres' });
         const others = all.filter((c) => c.hash !== hash);
         if (!others.length) {
-          box.appendChild(TA.ui.empty('Só existe uma versão', 'Não há outra configuração para comparar. Uma nova versão nasce quando prompts, regras, skills, subagents ou limites mudam.'));
+          box.appendChild(TA.ui.empty('Only one version exists', 'There is no other configuration to compare. A new version is created when prompts, rules, skills, subagents or limits change.'));
           return box;
         }
-        const opts = [{ value: '', label: 'Escolha a versão para comparar…' }].concat(
+        const opts = [{ value: '', label: 'Pick the version to compare…' }].concat(
           others.slice().sort((a, b) => ((b.created_at || '') > (a.created_at || '') ? 1 : -1)).map((c) => ({
-            value: c.hash, label: `${TA.fmt.short(c.hash, 8)} · ${c.model || '?'} · ${c.created_at ? TA.fmt.datetime(c.created_at) : 'sem data'}`,
+            value: c.hash, label: `${TA.fmt.short(c.hash, 8)} · ${c.model || '?'} · ${c.created_at ? TA.fmt.datetime(c.created_at) : 'no date'}`,
           })));
-        const sel = TA.ui.select({ options: opts, value: state.diff, onChange: (v) => { state.diff = v; ctx.setQuery({ diff: v, tab: 'diff' }); run(); }, title: 'Versão B' });
-        const swap = h('button', { class: 'btn sm', title: 'Inverter A e B', onClick: () => { if (state.diff) ctx.nav('prompts/' + state.diff, { diff: hash }); } }, '⇄ Inverter');
+        const sel = TA.ui.select({ options: opts, value: state.diff, onChange: (v) => { state.diff = v; ctx.setQuery({ diff: v, tab: 'diff' }); run(); }, title: 'Version B' });
+        const swap = h('button', { class: 'btn sm', title: 'Swap A and B', onClick: () => { if (state.diff) ctx.nav('prompts/' + state.diff, { diff: hash }); } }, '⇄ Swap');
         box.appendChild(h('div', { class: 'pm-diffbar' },
-          h('span', { class: 'pm-ab a' }, 'A'), h('span', { class: 'pm-hash' }, TA.fmt.short(hash, 8)), h('span', { class: 'muted' }, '(esta versão)'),
+          h('span', { class: 'pm-ab a' }, 'A'), h('span', { class: 'pm-hash' }, TA.fmt.short(hash, 8)), h('span', { class: 'muted' }, '(this version)'),
           h('span', { class: 'pm-arrow' }, '→'), h('span', { class: 'pm-ab b' }, 'B'), sel.el, swap));
         box.appendChild(results);
         let myTok = 0;
@@ -464,8 +464,8 @@
         function run() {
           const t = ++myTok;
           TA.util.clear(results);
-          if (!state.diff) { results.appendChild(TA.ui.empty('Escolha a versão B', 'Linhas em vermelho existem só em A; em verde, só em B.')); return; }
-          results.appendChild(TA.ui.loading('Comparando…'));
+          if (!state.diff) { results.appendChild(TA.ui.empty('Pick version B', 'Red lines exist only in A; green ones only in B.')); return; }
+          results.appendChild(TA.ui.loading('Comparing…'));
           TA.api.configDiff(hash, state.diff).then((d) => {
             if (gone || t !== myTok) return;
             TA.util.clear(results);
@@ -484,22 +484,22 @@
         let showSame = false;
         const list = h('div', { class: 'pm-diffsecs' });
         const summary = h('div', { class: 'pm-diffsum' },
-          h('b', null, changed.length === 0 ? 'Nenhuma diferença' : `${changed.length} ${changed.length === 1 ? 'seção alterada' : 'seções alteradas'}`),
-          h('span', { class: 'muted' }, ` de ${secs.length}`),
+          h('b', null, changed.length === 0 ? 'No difference' : `${changed.length} ${changed.length === 1 ? 'section changed' : 'sections changed'}`),
+          h('span', { class: 'muted' }, ` of ${secs.length}`),
           h('span', { class: 'pm-add num' }, '+' + TA.fmt.num(adds)), h('span', { class: 'pm-del num' }, '−' + TA.fmt.num(dels)),
           h('span', { class: 'spacer' }),
-          secs.length !== changed.length ? TA.ui.check({ label: `Mostrar ${secs.length - changed.length} iguais`, checked: false, onChange: (v) => { showSame = v; paint(); } }) : null);
+          secs.length !== changed.length ? TA.ui.check({ label: `Show ${secs.length - changed.length} identical`, checked: false, onChange: (v) => { showSame = v; paint(); } }) : null);
         function paint() {
           TA.util.clear(list);
           const vis = secs.filter((s) => showSame || (s.status && s.status !== 'same'));
-          if (!vis.length) list.appendChild(TA.ui.empty('Versões idênticas', 'Todas as seções são iguais.'));
+          if (!vis.length) list.appendChild(TA.ui.empty('Identical versions', 'All sections are identical.'));
           vis.forEach((s) => list.appendChild(diffSection(s)));
         }
         paint();
         return h('div', { class: 'pm-stack' }, summary, list);
       }
 
-      const STATUS = { same: ['igual', ''], changed: ['alterada', 'warn'], added: ['adicionada em B', 'ok'], removed: ['removida em B', 'err'] };
+      const STATUS = { same: ['igual', ''], changed: ['alterada', 'warn'], added: ['added in B', 'ok'], removed: ['removed in B', 'err'] };
 
       function diffSection(s) {
         const lines = s.lines || [];
@@ -510,7 +510,7 @@
         const open = s.status !== 'same';
         const root = h('div', { class: ['pm-diffsec', open && 'open'] });
         const head = h('button', { type: 'button', class: 'pm-diffhead', 'aria-expanded': String(open) },
-          TA.ui.icon('chevR', 'pm-chev'), h('span', { class: 'pm-acc-title' }, s.name || '(sem nome)'), TA.ui.badge(st[0], st[1]),
+          TA.ui.icon('chevR', 'pm-chev'), h('span', { class: 'pm-acc-title' }, s.name || '(no name)'), TA.ui.badge(st[0], st[1]),
           h('span', { class: 'spacer' }), a ? h('span', { class: 'pm-add num' }, '+' + a) : null, r ? h('span', { class: 'pm-del num' }, '−' + r) : null);
         let built = false;
         const set = (o) => {
@@ -543,12 +543,12 @@
           let j = i;
           while (j < n && !keep[j]) j++;
           const hidden = lines.slice(i, j);
-          const fold = h('button', { type: 'button', class: 'pm-fold' }, `⋯ ${hidden.length} ${hidden.length === 1 ? 'linha igual' : 'linhas iguais'} (clique para mostrar)`);
+          const fold = h('button', { type: 'button', class: 'pm-fold' }, `⋯ ${hidden.length} ${hidden.length === 1 ? 'identical line' : 'identical lines'} (click to show)`);
           fold.addEventListener('click', () => { const frag = document.createDocumentFragment(); hidden.forEach((l) => frag.appendChild(rowOf(l))); fold.replaceWith(frag); });
           wrap.appendChild(fold);
           i = j;
         }
-        if (!n) wrap.appendChild(h('div', { class: 'pm-none' }, 'sem linhas'));
+        if (!n) wrap.appendChild(h('div', { class: 'pm-none' }, 'no lines'));
         return wrap;
       }
 

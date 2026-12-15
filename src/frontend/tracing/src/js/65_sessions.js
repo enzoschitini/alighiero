@@ -12,7 +12,7 @@
     if (!iso) return '—';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '—';
-    return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString('en-US', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   }
   /** texto de um `content` que pode ser string ou lista de blocos */
   function textOf(content) {
@@ -54,17 +54,17 @@
       const summaryEl = h('div', { class: 'sv-summary' });
       const body = h('div', { class: 'sv-listbody' });
       const search = TA.ui.searchInput({
-        placeholder: 'Buscar por mensagem, modelo ou id…', value: st.q,
+        placeholder: 'Search by message, model or id…', value: st.q,
         onInput: (v) => { st.q = v; sync(); paint(); },
       });
-      search.input.setAttribute('aria-label', 'Buscar sessões');
+      search.input.setAttribute('aria-label', 'Search sessions');
 
       ctx.el.appendChild(h('div', { class: 'page sv' },
         h('div', { class: 'page-head' },
-          h('div', null, h('h1', null, 'Sessões ', countEl), h('div', { class: 'sub' }, 'Uma sessão é uma conversa: cada turno dela é um trace.')),
+          h('div', null, h('h1', null, 'Sessions ', countEl), h('div', { class: 'sub' }, 'A session is a conversation: each of its turns is a trace.')),
           h('span', { class: 'spacer' }), search.el),
         summaryEl, body));
-      ctx.crumbs([{ label: 'Sessões' }]);
+      ctx.crumbs([{ label: 'Sessions' }]);
       ctx.actions([]);
 
       function sync() {
@@ -73,16 +73,16 @@
 
       const columns = [
         {
-          key: 'first_message', label: 'Conversa',
+          key: 'first_message', label: 'Conversation',
           render(s) {
             return h('div', { class: 'sv-first' },
-              h('div', { class: 'sv-first-t truncate', title: s.first_message || '' }, fmt.trunc(s.first_message, 150) || '(sem mensagem)'),
+              h('div', { class: 'sv-first-t truncate', title: s.first_message || '' }, fmt.trunc(s.first_message, 150) || '(no message)'),
               h('div', { class: 'sv-first-id mono' }, fmt.short(s.session_id, 12)));
           },
         },
-        { key: 'n_runs', label: 'Turnos', sortable: true, align: 'r', render: (s) => (s.n_runs == null ? dash() : fmt.num(s.n_runs)) },
+        { key: 'n_runs', label: 'Turns', sortable: true, align: 'r', render: (s) => (s.n_runs == null ? dash() : fmt.num(s.n_runs)) },
         {
-          key: 'models', label: 'Modelos',
+          key: 'models', label: 'Models',
           render(s) {
             const m = arr(s.models);
             if (!m.length) return dash();
@@ -91,7 +91,7 @@
           },
         },
         {
-          key: 'last_run_at', label: 'Período', sortable: true,
+          key: 'last_run_at', label: 'Period', sortable: true,
           render(s) {
             return h('div', { class: 'sv-period', title: `${fmt.datetime(s.started_at)} → ${fmt.datetime(s.last_run_at)}` },
               h('span', { class: 'nowrap' }, `${shortDT(s.started_at)} → ${shortDT(s.last_run_at)}`),
@@ -99,23 +99,23 @@
           },
         },
         {
-          key: 'calls', label: 'Chamadas', sortable: true, align: 'r', title: 'LLM / tools',
+          key: 'calls', label: 'Calls', sortable: true, align: 'r', title: 'LLM / tools',
           render(s) { const t = tot(s); return h('span', { class: 'nowrap' }, `${fmt.num(numOr0(t.llm_calls))} / ${fmt.num(numOr0(t.tool_calls))}`); },
         },
         {
-          key: 'tokens', label: 'Tokens', sortable: true, align: 'r', title: 'Entrada → saída',
+          key: 'tokens', label: 'Tokens', sortable: true, align: 'r', title: 'Input → output',
           render(s) {
             const t = tot(s);
             const el = h('span', { class: 'nowrap' }, `${fmt.compact(t.input_tokens)} → ${fmt.compact(t.output_tokens)}`);
             return TA.ui.tip(el, `Total: ${fmt.num(sTokens(s))}`);
           },
         },
-        { key: 'cost', label: 'Custo', sortable: true, align: 'r', render: (s) => (tot(s).cost_usd == null ? dash() : fmt.cost(tot(s).cost_usd)) },
+        { key: 'cost', label: 'Cost', sortable: true, align: 'r', render: (s) => (tot(s).cost_usd == null ? dash() : fmt.cost(tot(s).cost_usd)) },
         {
-          key: 'n_errors', label: 'Erros', sortable: true, align: 'r',
+          key: 'n_errors', label: 'Errors', sortable: true, align: 'r',
           render: (s) => (numOr0(s.n_errors) > 0 ? TA.ui.badge(String(s.n_errors), 'err') : h('span', { class: 'faint' }, '0')),
         },
-        { key: 'duration_s', label: 'Duração', sortable: true, align: 'r', render: (s) => (typeof s.duration_s === 'number' ? fmt.dur(s.duration_s) : dash()) },
+        { key: 'duration_s', label: 'Duration', sortable: true, align: 'r', render: (s) => (typeof s.duration_s === 'number' ? fmt.dur(s.duration_s) : dash()) },
       ];
 
       let table = null;
@@ -144,17 +144,17 @@
           const errs = rows.reduce((s, x) => s + numOr0(x.n_errors), 0);
           const it = (...c) => h('span', { class: 'sv-sum-item' }, ...c);
           summaryEl.append(
-            it(h('b', null, fmt.num(rows.length)), rows.length === 1 ? ' sessão' : ' sessões'),
-            it(h('b', null, fmt.num(turns)), turns === 1 ? ' turno' : ' turnos'),
+            it(h('b', null, fmt.num(rows.length)), rows.length === 1 ? ' session' : ' sessions'),
+            it(h('b', null, fmt.num(turns)), turns === 1 ? ' turn' : ' turns'),
             it(h('b', null, fmt.compact(tokens)), ' tokens'),
             it(h('b', null, fmt.cost(cost))),
-            it(h('b', { class: errs ? 'sv-err-n' : '' }, fmt.num(errs)), errs === 1 ? ' erro' : ' erros'));
+            it(h('b', { class: errs ? 'sv-err-n' : '' }, fmt.num(errs)), errs === 1 ? ' error' : ' errors'));
         }
         const sort = { key: st.sort, order: st.order };
         if (table) { table.setRows(rows); table.setSort(sort); return; }
         U.clear(body);
         table = TA.ui.table({
-          columns, rows, sort, empty: st.q ? 'Nenhuma sessão com essa busca' : 'Nenhuma sessão no intervalo',
+          columns, rows, sort, empty: st.q ? 'No sessions match this search' : 'No sessions in this range',
           onRowClick: (s) => ctx.nav('sessions/' + s.session_id),
           rowClass: (s) => (numOr0(s.n_errors) > 0 ? 'sv-row-err' : ''),
           onSort: (key, order) => { st.sort = SORTS[key] ? key : st.sort; st.order = order; sync(); paint(); },
@@ -185,9 +185,9 @@
 
   /* ================================================================== detalhe da sessão */
   const METRICS = [
-    { value: 'latency', label: 'Latência', get: (r) => r.duration_s, fmt: (v) => fmt.dur(v) },
+    { value: 'latency', label: 'Latency', get: (r) => r.duration_s, fmt: (v) => fmt.dur(v) },
     { value: 'tokens', label: 'Tokens', get: (r) => (r.total_tokens != null ? r.total_tokens : numOr0(r.input_tokens) + numOr0(r.output_tokens)), fmt: (v) => fmt.num(v) },
-    { value: 'cost', label: 'Custo', get: (r) => r.cost_usd, fmt: (v) => fmt.cost(v) },
+    { value: 'cost', label: 'Cost', get: (r) => r.cost_usd, fmt: (v) => fmt.cost(v) },
   ];
 
   function bubbleBody(text, md) {
@@ -205,10 +205,10 @@
     const long = text.length > 1400 || text.split('\n').length > 22;
     if (long) {
       box.classList.add('sv-clamped');
-      const btn = h('button', { type: 'button', class: 'btn sm sv-more' }, 'Mostrar tudo');
+      const btn = h('button', { type: 'button', class: 'btn sm sv-more' }, 'Show all');
       btn.addEventListener('click', () => {
         const open = box.classList.toggle('sv-clamped');
-        btn.textContent = open ? 'Mostrar tudo' : 'Recolher';
+        btn.textContent = open ? 'Show all' : 'Collapse';
       });
       box.appendChild(btn);
     }
@@ -224,7 +224,7 @@
       const id = ctx.params.id;
       const root = h('div', { class: 'page sv sv-detail' });
       ctx.el.appendChild(root);
-      ctx.crumbs([{ label: 'Sessões', href: TA.router.hashFor('sessions') }, { label: fmt.short(id, 12) }]);
+      ctx.crumbs([{ label: 'Sessions', href: TA.router.hashFor('sessions') }, { label: fmt.short(id, 12) }]);
       ctx.actions([]);
       let seq = 0;
       let metric = U.store.get('session.metric', 'latency');
@@ -253,7 +253,7 @@
         /* cabeçalho */
         root.appendChild(h('div', { class: 'sv-head' },
           h('div', { class: 'sv-head-main' },
-            h('h1', { class: 'sv-title' }, fmt.trunc(first, 220) || '(sem mensagem)'),
+            h('h1', { class: 'sv-title' }, fmt.trunc(first, 220) || '(no message)'),
             h('div', { class: 'sv-sub' },
               h('span', { class: 'mono' }, id), TA.ui.copyBtn(id),
               h('span', { class: 'faint' }, '·'),
@@ -261,14 +261,14 @@
               models.map((m) => h('span', { class: 'chip mono', title: m }, fmt.trunc(m, 30)))))));
 
         root.appendChild(h('div', { class: 'sv-kpis' },
-          TA.ui.kpi({ label: 'Turnos', value: fmt.num(s.n_runs != null ? s.n_runs : runs.length) }),
+          TA.ui.kpi({ label: 'Turns', value: fmt.num(s.n_runs != null ? s.n_runs : runs.length) }),
           TA.ui.kpi({ label: 'Tokens', value: fmt.compact(numOr0(t.input_tokens) + numOr0(t.output_tokens)), sub: `${fmt.compact(t.input_tokens)} in / ${fmt.compact(t.output_tokens)} out`, title: fmt.num(numOr0(t.input_tokens) + numOr0(t.output_tokens)) + ' tokens' }),
-          TA.ui.kpi({ label: 'Custo', value: t.cost_usd == null ? '—' : fmt.cost(t.cost_usd) }),
-          TA.ui.kpi({ label: 'Chamadas LLM', value: fmt.num(numOr0(t.llm_calls)), sub: plural(numOr0(t.tool_calls), 'chamada de tool', 'chamadas de tools') }),
-          TA.ui.kpi({ label: 'Erros', value: fmt.num(numOr0(nErr)), kind: numOr0(nErr) ? 'err' : '' }),
-          TA.ui.kpi({ label: 'Duração', value: fmt.dur(dur), sub: 'soma dos turnos' })));
+          TA.ui.kpi({ label: 'Cost', value: t.cost_usd == null ? '—' : fmt.cost(t.cost_usd) }),
+          TA.ui.kpi({ label: 'LLM calls', value: fmt.num(numOr0(t.llm_calls)), sub: plural(numOr0(t.tool_calls), 'tool call', 'tool calls') }),
+          TA.ui.kpi({ label: 'Errors', value: fmt.num(numOr0(nErr)), kind: numOr0(nErr) ? 'err' : '' }),
+          TA.ui.kpi({ label: 'Duration', value: fmt.dur(dur), sub: 'sum of turns' })));
 
-        if (!runs.length && !messages.length) { root.appendChild(TA.ui.empty('Sessão sem traces', 'Nenhum run desta sessão está no intervalo de tempo escolhido.')); return; }
+        if (!runs.length && !messages.length) { root.appendChild(TA.ui.empty('Session without traces', 'No run of this session falls in the selected time range.')); return; }
 
         /* mini-gráfico por turno */
         const turnEls = new Map();
@@ -294,7 +294,7 @@
         const orphans = messages.filter((m) => m && (!m.run_id || !known.has(m.run_id)) && textOf(m.content));
         if (orphans.length) {
           timeline.appendChild(h('div', { class: 'sv-orphans' },
-            h('div', { class: 'sv-orph-title' }, 'Mensagens sem trace nesta lista'),
+            h('div', { class: 'sv-orph-title' }, 'Messages without a trace in this list'),
             orphans.map((m) => bubble(m.role === 'human' || m.role === 'user' ? 'user' : 'ai', textOf(m.content), { md: m.role === 'ai', title: fmt.datetime(m.at) }))));
         }
         root.appendChild(timeline);
@@ -309,29 +309,29 @@
 
         const nodes = [];
         nodes.push(h('div', { class: 'sv-turn-head' },
-          h('span', { class: 'sv-turn-n' }, `Turno ${n}`),
+          h('span', { class: 'sv-turn-n' }, `Turn ${n}`),
           h('span', { class: 'muted xs', title: fmt.datetime(r.started_at) }, fmt.rel(r.started_at))));
-        nodes.push(bubble('user', user || '(sem mensagem)', { title: 'Usuário' }));
-        if (answer) nodes.push(bubble('ai', answer, { md: true, title: r.model || 'Agente' }));
+        nodes.push(bubble('user', user || '(no message)', { title: 'User' }));
+        if (answer) nodes.push(bubble('ai', answer, { md: true, title: r.model || 'Agent' }));
         else nodes.push(h('div', { class: 'sv-msg sv-msg-ai' }, h('div', { class: 'sv-av' }, TA.ui.icon('bot')),
           h('div', { class: ['sv-bubble', 'sv-bubble-empty', isErr && 'sv-bubble-err'] },
-            r.status === 'running' ? 'Resposta em andamento…' : isErr ? 'O turno terminou com erro e não gerou resposta.' : 'Sem resposta registrada.')));
+            r.status === 'running' ? 'Response in progress…' : isErr ? 'The turn ended with an error and produced no response.' : 'No response recorded.')));
 
         const nTools = numOr0(r.tool_calls), nSub = numOr0(r.subagent_calls);
         const sb = TA.ui.statusBadge(r.status);
         if (r.status === 'running') sb.classList.add('sv-running');
         nodes.push(h('div', { class: 'sv-strip' },
           sb,
-          stat('clock', fmt.dur(r.duration_s), 'Latência'),
-          stat('zap', `${fmt.compact(r.input_tokens)} → ${fmt.compact(r.output_tokens)}`, `Tokens: entrada → saída (${fmt.num(r.total_tokens)} no total)`),
-          r.cost_usd != null ? stat(null, fmt.cost(r.cost_usd), 'Custo') : null,
-          stat('tool', plural(nTools, 'tool', 'tools'), arr(r.tools).join(', ') || 'Chamadas a tools'),
-          nSub ? stat('bot', plural(nSub, 'subagent', 'subagents'), 'Subagents acionados') : null,
-          numOr0(r.errors) > 0 ? stat('alert', plural(r.errors, 'erro', 'erros'), 'Erros durante o run', 'sv-stat-err') : null,
+          stat('clock', fmt.dur(r.duration_s), 'Latency'),
+          stat('zap', `${fmt.compact(r.input_tokens)} → ${fmt.compact(r.output_tokens)}`, `Tokens: input → output (${fmt.num(r.total_tokens)} in total)`),
+          r.cost_usd != null ? stat(null, fmt.cost(r.cost_usd), 'Cost') : null,
+          stat('tool', plural(nTools, 'tool', 'tools'), arr(r.tools).join(', ') || 'Tool calls'),
+          nSub ? stat('bot', plural(nSub, 'subagent', 'subagents'), 'Subagents triggered') : null,
+          numOr0(r.errors) > 0 ? stat('alert', plural(r.errors, 'error', 'errors'), 'Errors during the run', 'sv-stat-err') : null,
           h('span', { class: 'spacer' }),
-          h('a', { class: 'sv-trace', href }, 'Ver trace', TA.ui.icon('chevR', 'sm'))));
+          h('a', { class: 'sv-trace', href }, 'View trace', TA.ui.icon('chevR', 'sm'))));
 
-        return h('section', { class: ['sv-turn', isErr && 'sv-turn-err'], id: 'sv-turn-' + r.run_id, 'aria-label': `Turno ${n}` }, nodes);
+        return h('section', { class: ['sv-turn', isErr && 'sv-turn-err'], id: 'sv-turn-' + r.run_id, 'aria-label': `Turn ${n}` }, nodes);
       }
 
       function chartCard(runs, turnEls) {
@@ -346,22 +346,22 @@
           U.clear(holder);
           const vals = runs.map((r) => m.get(r));
           const max = Math.max(0, ...vals.map(numOr0));
-          legend.textContent = `pico: ${max > 0 ? m.fmt(max) : '—'}`;
+          legend.textContent = `peak: ${max > 0 ? m.fmt(max) : '—'}`;
           runs.forEach((r, i) => {
             const v = vals[i];
             const pct = max > 0 && typeof v === 'number' ? U.clamp((v / max) * 100, 3, 100) : 3;
             const n = r.turn != null ? r.turn : i + 1;
             const b = h('button', {
-              type: 'button', class: ['sv-bar', r.status === 'error' && 'err', r.status === 'running' && 'run'], role: 'listitem', 'aria-label': `Turno ${n}: ${v == null ? 'sem dado' : m.fmt(v)}`,
+              type: 'button', class: ['sv-bar', r.status === 'error' && 'err', r.status === 'running' && 'run'], role: 'listitem', 'aria-label': `Turn ${n}: ${v == null ? 'no data' : m.fmt(v)}`,
               onClick: () => { const el = turnEls.get(r.run_id); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
             }, h('i', { style: { height: pct + '%' } }));
-            TA.ui.tip(b, `Turno ${n} · ${m.label}: ${v == null ? '—' : m.fmt(v)}\n${U.statusLabel(r.status)}`);
+            TA.ui.tip(b, `Turn ${n} · ${m.label}: ${v == null ? '—' : m.fmt(v)}\n${U.statusLabel(r.status)}`);
             holder.appendChild(b);
           });
         }
         paint();
         return h('div', { class: 'card sv-chartcard' },
-          h('div', { class: 'card-head' }, h('h3', null, 'Por turno'), legend, h('span', { class: 'spacer' }), seg.el),
+          h('div', { class: 'card-head' }, h('h3', null, 'Per turn'), legend, h('span', { class: 'spacer' }), seg.el),
           h('div', { class: 'card-body' }, holder));
       }
 
@@ -376,7 +376,7 @@
           if (my !== seq) return;
           U.clear(root);
           root.appendChild(TA.ui.error(e));
-          root.appendChild(h('div', { style: 'padding:0 16px' }, TA.router.link('sessions', null, '← Voltar para as sessões')));
+          root.appendChild(h('div', { style: 'padding:0 16px' }, TA.router.link('sessions', null, '← Back to sessions')));
         }
       }
       ctx.onCleanup(() => { seq++; });

@@ -281,7 +281,7 @@ export default class ContentWorkspace {
       await navigator.clipboard.writeText(text);
       this.notify("Copied.");
     } catch (error) {
-      log.error("cópia falhou", error);
+      log.error("copy failed", error);
       this.notify("Couldn't copy the text.");
     }
   }

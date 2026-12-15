@@ -45,8 +45,8 @@
       head: squash(text).slice(0, 140),
       errboxes: S.qsa('.errbox', view || G.document).map((e) => squash(e.textContent).slice(0, 300)),
       loading: view ? S.qsa('.loading, .spinner', view).length : 0,
-      construction: !!view && view.children.length === 1 && /Em construção/.test(view.textContent),
-      notFound: !!view && /Página não encontrada/.test(text),
+      construction: !!view && view.children.length === 1 && /Under construction/.test(view.textContent),
+      notFound: !!view && /Page not found/.test(text),
       missingModule: /ainda não (foi )?carregad[oa]/i.test(text) ? squash(text.match(/[^.]{0,60}ainda não (foi )?carregad[oa][^.]{0,40}/i)[0]) : '',
       suspicious: sus,
       theme: G.document.documentElement.getAttribute('data-theme'),
@@ -56,7 +56,7 @@
   S.hasText = (s) => G.document.body.textContent.includes(s);
   S.quick = () => {
     const view = viewEl();
-    return JSON.stringify({ path: S.path(), errboxes: S.qsa('.errbox', view || G.document).map((e) => squash(e.textContent).slice(0, 300)), notFound: !!view && /Página não encontrada/.test(view.textContent) });
+    return JSON.stringify({ path: S.path(), errboxes: S.qsa('.errbox', view || G.document).map((e) => squash(e.textContent).slice(0, 300)), notFound: !!view && /Page not found/.test(view.textContent) });
   };
 
   /* ------------------------------------------------------------------ ações de interação */
@@ -115,7 +115,7 @@
     if (!c) return null;
     S.done.add(c.sig);
     pending = c;
-    return { desc: (c.kind === 'type' ? 'digitar em ' : c.kind === 'select' ? 'trocar ' : c.kind === 'link' ? 'seguir link ' : 'clicar em ') + label(c.el) };
+    return { desc: (c.kind === 'type' ? 'type into ' : c.kind === 'select' ? 'switch ' : c.kind === 'link' ? 'follow link ' : 'click ') + label(c.el) };
   };
   S.perform = function () {
     const c = pending; pending = null;
@@ -171,25 +171,25 @@
   S.globalAction = function (name) {
     const q = (sel) => G.document.querySelector(sel);
     if (name === 'theme') {
-      const b = q('button[title="Alternar tema"]');
-      if (!b) return 'botão de tema ausente';
+      const b = q('button[title^="Theme"]');
+      if (!b) return 'theme button missing';
       b.click();
       return G.document.documentElement.getAttribute('data-theme');
     }
     if (name === 'refresh') {
-      const b = q('button[title="Atualizar"]');
-      if (!b) return 'botão atualizar ausente';
+      const b = q('button[title="Refresh"]');
+      if (!b) return 'refresh button missing';
       b.click();
       G.TA.bus.emit('refresh', { reason: 'smoke' });
       return 'ok';
     }
     if (name === 'range' || name === 'range-restore') {
       const s = q('.topbar select');
-      if (!s) return 'seletor de intervalo ausente';
+      if (!s) return 'time range selector missing';
       s.value = name === 'range' ? '7d' : 'all';
       s.dispatchEvent(new G.Event('change', { bubbles: true }));
       return s.value;
     }
-    return 'ação desconhecida';
+    return 'unknown action';
   };
 }(globalThis));

@@ -65,7 +65,7 @@ const MOSAIC = [
 const SCREENS = [
   ["chat", "Web chat", "Each answer keeps its trail: which subagent ran, which tool it used, how long it took and the sources."],
   ["home", "New chat", "Start from a blank box or a suggestion. Conversations are saved on your computer."],
-  ["trace_run", "Trace of a run", "Every model call and tool call on a timeline, with tokens and cost. The dashboard is in Portuguese for now."],
+  ["trace_run", "Trace of a run", "Every model call and tool call on a timeline, with tokens and cost."],
   ["trace_dash", "Usage and cost", "Error rate, latency, tokens and spend across your runs."],
   ["parser", "Parser", "Draw the fields you want, paste the text and get JSON that follows the schema."],
   ["knowledge", "Knowledge", "Group documents into bases and tick the ones an agent may search."],

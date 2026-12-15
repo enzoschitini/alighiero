@@ -1,23 +1,23 @@
 /* Utilitários: formatação (TA.fmt), helpers (TA.util), armazenamento local. */
 
 TA.fmt = {
-  /** 12345 -> "12.345" */
-  num(n) { return n === null || n === undefined || Number.isNaN(n) ? '—' : Number(n).toLocaleString('pt-BR'); },
-  /** 12345 -> "12,3 mil" | 1234567 -> "1,2 mi" */
+  /** 12345 -> "12,345" */
+  num(n) { return n === null || n === undefined || Number.isNaN(n) ? '—' : Number(n).toLocaleString('en-US'); },
+  /** 12345 -> "12.3K" | 1234567 -> "1.2M" */
   compact(n) {
     if (n === null || n === undefined || Number.isNaN(n)) return '—';
     const a = Math.abs(n);
-    if (a >= 1e9) return (n / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' bi';
-    if (a >= 1e6) return (n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi';
-    if (a >= 1e4) return (n / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil';
-    return Number(n).toLocaleString('pt-BR');
+    if (a >= 1e9) return (n / 1e9).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'B';
+    if (a >= 1e6) return (n / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'M';
+    if (a >= 1e4) return (n / 1e3).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'K';
+    return Number(n).toLocaleString('en-US');
   },
-  /** segundos -> "850 ms" | "3,2 s" | "1 min 12 s" */
+  /** segundos -> "850 ms" | "3.2 s" | "1 min 12 s" */
   dur(s) {
     if (s === null || s === undefined || Number.isNaN(s)) return '—';
     if (s < 0.001) return '<1 ms';
     if (s < 1) return Math.round(s * 1000) + ' ms';
-    if (s < 60) return s.toLocaleString('pt-BR', { maximumFractionDigits: s < 10 ? 2 : 1 }) + ' s';
+    if (s < 60) return s.toLocaleString('en-US', { maximumFractionDigits: s < 10 ? 2 : 1 }) + ' s';
     const m = Math.floor(s / 60), r = Math.round(s - m * 60);
     return m < 60 ? `${m} min ${r} s` : `${Math.floor(m / 60)} h ${m % 60} min`;
   },
@@ -26,29 +26,29 @@ TA.fmt = {
     if (c === 0) return '$0';
     return '$' + (c < 0.01 ? c.toFixed(5) : c < 1 ? c.toFixed(4) : c.toFixed(2));
   },
-  pct(x, digits = 1) { return x === null || x === undefined || Number.isNaN(x) ? '—' : (x * 100).toLocaleString('pt-BR', { maximumFractionDigits: digits }) + '%'; },
+  pct(x, digits = 1) { return x === null || x === undefined || Number.isNaN(x) ? '—' : (x * 100).toLocaleString('en-US', { maximumFractionDigits: digits }) + '%'; },
   bytes(n) {
     if (n === null || n === undefined) return '—';
     if (n < 1024) return n + ' B';
     if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
     return (n / 1048576).toFixed(1) + ' MB';
   },
-  date(iso) { return iso ? new Date(iso).toLocaleDateString('pt-BR') : '—'; },
-  time(iso) { return iso ? new Date(iso).toLocaleTimeString('pt-BR') : '—'; },
+  date(iso) { return iso ? new Date(iso).toLocaleDateString('en-US') : '—'; },
+  time(iso) { return iso ? new Date(iso).toLocaleTimeString('en-US') : '—'; },
   datetime(iso) {
     if (!iso) return '—';
     const d = new Date(iso);
-    return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR');
+    return d.toLocaleDateString('en-US') + ' ' + d.toLocaleTimeString('en-US');
   },
-  /** "há 5 min" */
+  /** "5 min ago" */
   rel(iso) {
     if (!iso) return '—';
     const s = (Date.now() - new Date(iso).getTime()) / 1000;
-    if (s < 0) return 'agora';
-    if (s < 60) return 'há ' + Math.round(s) + ' s';
-    if (s < 3600) return 'há ' + Math.round(s / 60) + ' min';
-    if (s < 86400) return 'há ' + Math.round(s / 3600) + ' h';
-    if (s < 86400 * 30) return 'há ' + Math.round(s / 86400) + ' d';
+    if (s < 0) return 'just now';
+    if (s < 60) return Math.round(s) + ' s ago';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    if (s < 86400) return Math.round(s / 3600) + ' h ago';
+    if (s < 86400 * 30) return Math.round(s / 86400) + ' d ago';
     return TA.fmt.date(iso);
   },
   /** corta em uma linha */
@@ -80,7 +80,7 @@ TA.util = {
     return s ? '?' + s : '';
   },
   copy(text) {
-    const done = () => TA.ui.toast('Copiado');
+    const done = () => TA.ui.toast('Copied');
     if (navigator.clipboard && window.isSecureContext !== false) {
       navigator.clipboard.writeText(text).then(done, () => TA.util._copyFallback(text, done));
     } else TA.util._copyFallback(text, done);
@@ -88,7 +88,7 @@ TA.util = {
   _copyFallback(text, done) {
     const ta = TA.h('textarea', { style: 'position:fixed;opacity:0' }, text);
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) { TA.ui.toast('Não consegui copiar', 'err'); }
+    try { document.execCommand('copy'); done(); } catch (e) { TA.ui.toast("Couldn't copy", 'err'); }
     ta.remove();
   },
   /** JSON legível (para copiar/exibir) */
@@ -102,7 +102,7 @@ TA.util = {
     return { completed: 'ok', error: 'err', cancelled: 'warn', running: 'info', unfinished: 'warn' }[status] || '';
   },
   statusLabel(status) {
-    return { completed: 'Concluído', error: 'Erro', cancelled: 'Cancelado', running: 'Em andamento', unfinished: 'Incompleto' }[status] || status || '—';
+    return { completed: 'Completed', error: 'Error', cancelled: 'Cancelled', running: 'Running', unfinished: 'Incomplete' }[status] || status || '—';
   },
   /** intervalo de tempo (chave) -> ISO inicial (ou null para "tudo") */
   sinceOf(key) {
