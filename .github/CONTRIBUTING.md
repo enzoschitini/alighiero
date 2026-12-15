@@ -13,7 +13,7 @@ uv sync                  # creates .venv and installs what uv.lock lists
 cp .env.example .env     # CMD: copy .env.example .env
 ```
 
-Fill in `.env`, which git ignores. The default agent needs only `ANTHROPIC_API_KEY`; the [README](../README.md#5-set-up-environment-variables) lists the other variables. You don't need any key to run the tests.
+Fill in `.env`, which git ignores. The default agent needs only `OPENAI_API_KEY`; the [README](../README.md#3-set-up-environment-variables) lists the other variables. You don't need any key to run the tests.
 
 ## Tests
 
