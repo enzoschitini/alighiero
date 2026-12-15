@@ -1,4 +1,4 @@
-"""Launcher: mostra o que dá para iniciar (web, tracing, CLI) e sobe o que for marcado, no mesmo terminal.
+"""Launcher: mostra o que dá para iniciar (web, tracing, website, CLI) e sobe o que for marcado, no mesmo terminal.
 
 Rodar: `uv run alighiero` (menu) ou `uv run alighiero web tracing` (direto, sem menu); `--agent laura-deep`
 vale para a web e a CLI. Também `uv run python -m src.frontend.launcher` ou o botão Play.
@@ -25,7 +25,7 @@ from src.harness.paths import LOCAL_DATABASE_DIR, REPO_ROOT  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     """Escolhe os alvos (argumentos ou menu) e os roda até Ctrl+C ou o fim da CLI."""
-    parser = argparse.ArgumentParser(prog="alighiero", description="Start the web chat, tracing and/or CLI from a single command.")
+    parser = argparse.ArgumentParser(prog="alighiero", description="Start the web chat, tracing, website and/or CLI from a single command.")
     parser.add_argument("targets", nargs="*", metavar="NAME", help=f"what to start, skipping the menu: {', '.join(t.key for t in TARGETS)}")
     parser.add_argument("--agent", help="agent for the web chat and CLI (default: each interface's own)")
     parser.add_argument("--list", action="store_true", help="list what can be started and exit")
