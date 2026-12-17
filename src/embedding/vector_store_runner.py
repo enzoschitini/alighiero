@@ -1,8 +1,8 @@
 """Autoteste do vector store no Pinecone real: monta as peças como um consumidor faria e roda o fluxo inteiro.
 
 Como testar, na raiz do repositório:
-    uv run python src/vector_store/pinecone/runner.py           (só leitura: índices e namespaces)
-    uv run python src/vector_store/pinecone/runner.py --write   (fluxo inteiro num namespace temporário)
+    uv run python src/embedding/vector_store_runner.py           (só leitura: índices e namespaces)
+    uv run python src/embedding/vector_store_runner.py --write   (fluxo inteiro num namespace temporário)
 
 Com --write: abre "selftest-<hora>" no índice padrão, quebra um manual de exemplo com MarkdownChunker, grava,
 espera ficar visível, confere a ida e volta das datas, atualiza metadados, busca com filtro de status e de datas,
@@ -18,7 +18,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parents[3]
+_ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 

@@ -4,7 +4,16 @@ Aplicação nova: criar a pasta dela e acrescentar uma linha em `APPLICATIONS`.
 Teste (sem custo): `uv run python src/applications/catalog.py`; esperado "catalog: ok".
 """
 
+import sys
 from dataclasses import dataclass
+from pathlib import Path
+
+# Permite rodar direto (botão Play / `python arquivo.py`): coloca a raiz do repo no sys.path.
+_RAIZ = Path(__file__).resolve().parents[2]
+if str(_RAIZ) not in sys.path:
+    sys.path.insert(0, str(_RAIZ))
+
+from src.applications.base import ApplicationError, ApplicationRunner  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -27,7 +36,7 @@ APPLICATIONS: dict[str, Application] = {
             "tries again, so what comes out is valid, typed and ready to plug into your code, spreadsheet or workflow."
         ),
     ),
-    # Front-end only for now: the screen simulates the images in the browser; there is no runner in `server/applications.py` yet.
+    # Front-end only for now: the screen simulates the images in the browser; there is no runner in `load_runners` yet.
     "images": Application(
         name="Image Studio",
         summary="Chat your way to images, with full control over size, style and model.",
@@ -38,7 +47,7 @@ APPLICATIONS: dict[str, Application] = {
             "temperature, guidance, seed, and the system and negative prompts that steer the result."
         ),
     ),
-    # Front-end only for now: the screen simulates the drafts in the browser; there is no runner in `server/applications.py` yet.
+    # Front-end only for now: the screen simulates the drafts in the browser; there is no runner in `load_runners` yet.
     "content": Application(
         name="Content Studio",
         summary="Turns one idea into ready-to-post copy for every social channel.",
@@ -52,6 +61,13 @@ APPLICATIONS: dict[str, Application] = {
         ),
     ),
 }
+
+
+def load_runners() -> dict[str, ApplicationRunner]:
+    """Quem executa cada aplicação. O import fica aqui dentro para o catálogo continuar leve."""
+    from src.applications.parser.service import ParserService
+
+    return {"parser": ParserService()}
 
 
 if __name__ == "__main__":

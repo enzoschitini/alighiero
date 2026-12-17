@@ -1,43 +1,28 @@
-"""A regra de dependência entre as camadas: `storage` <- `harness` <- `agents` e `applications` <- `frontend`."""
+"""A regra de dependência entre as camadas: cada uma só importa o que `ALLOWED` lista, e `frontend` só vê os catálogos."""
 import ast
 import re
 
 from tests.support.paths import REPO_ROOT
 
 PACKAGE = REPO_ROOT / "src"
-LAYERS = ("storage", "harness", "agents", "applications", "frontend")
+LAYERS = ("storage", "logging", "extract", "vector_store", "embedding", "harness", "agents", "applications", "frontend")
+# O que cada camada pode importar além de si mesma (`frontend` tem regras próprias, em `forbidden`).
+ALLOWED = {
+    "storage": (),
+    "logging": (),
+    "extract": ("storage", "logging"),
+    "vector_store": ("storage", "logging"),
+    "embedding": ("storage", "logging", "extract", "vector_store"),
+    "harness": ("storage", "logging"),
+    "agents": ("storage", "logging", "harness", "vector_store", "embedding"),
+    "applications": ("storage", "logging", "harness"),
+}
 AGENT_WORDS = ("Laura", "pesquisador", "redator", "internet_search", "similarity_search")
 
 # Dívida conhecida, listada item a item. O teste falha se aparecer algo novo (a dívida cresceu) e também se um
 # item sumir (a dívida diminuiu: tire-o daqui). Sem número de linha, para a lista não quebrar a cada edição.
-KNOWN_LOOSE_PACKAGES = frozenset({"embedding", "extract", "logging", "vector_store"})
-KNOWN_VIOLATIONS = frozenset({
-    "src.agents.shared.tools.vector_db importa src.embedding.config.CHUNK_OVERLAP",
-    "src.agents.shared.tools.vector_db importa src.embedding.config.DEFAULT_BASES",
-    "src.agents.shared.tools.vector_db importa src.embedding.config.NAMESPACE",
-    "src.agents.shared.tools.vector_db importa src.embedding.knowledge_base.KnowledgeBaseService",
-    "src.agents.shared.tools.vector_db importa src.embedding.pipeline.EmbeddingPipeline",
-    "src.agents.shared.tools.vector_db importa src.embedding.pipeline.open_pinecone_store",
-    "src.agents.shared.tools.vector_db importa src.vector_store.pinecone.vector_store.VectorRecord",
-    "src.agents.shared.tools.vector_db importa src.vector_store.pinecone.vector_store.VectorStore",
-    "src.applications.parser.__main__ importa src.logging.LogManager",
-    "src.applications.parser.__main__ importa src.logging.LoggingSetupError",
-    "src.frontend.cli.__main__ importa src.logging.LogManager",
-    "src.frontend.web.i18n importa src.embedding.config.DEFAULT_BASES",
-    "src.frontend.web.server.__main__ importa src.logging.Banner",
-    "src.frontend.web.server.__main__ importa src.logging.LogManager",
-    "src.frontend.web.server.app importa src.applications.base.ApplicationError",
-    "src.frontend.web.server.app importa src.embedding.errors.EmbeddingError",
-    "src.frontend.web.server.applications importa src.applications.base.ApplicationError",
-    "src.frontend.web.server.applications importa src.applications.base.ApplicationRunner",
-    "src.frontend.web.server.applications importa src.applications.parser.service.ParserService",
-    "src.frontend.web.server.knowledge importa src.embedding.config.DEFAULT_BASES",
-    "src.frontend.web.server.knowledge importa src.embedding.config.MAX_FILE_BYTES",
-    "src.frontend.web.server.knowledge importa src.embedding.errors.EmbeddingError",
-    "src.frontend.web.server.knowledge importa src.embedding.errors.guarded",
-    "src.frontend.web.server.knowledge importa src.embedding.knowledge_base.KnowledgeBaseService",
-    "src.frontend.web.server.knowledge importa src.embedding.pipeline.EmbeddingPipeline",
-})
+KNOWN_LOOSE_PACKAGES: frozenset[str] = frozenset()
+KNOWN_VIOLATIONS: frozenset[str] = frozenset()
 
 
 def imported_names(source: str, module: str) -> list[tuple[int, str]]:
@@ -63,14 +48,8 @@ def forbidden(module: str, name: str) -> bool:
     own, target = module.split(".")[1], parts[1]
     if target not in LAYERS:
         return True
-    if own == "storage":
-        return target != "storage"
-    if target == "storage":
-        return False
-    if own == "harness":
-        return target != "harness"
-    if own in ("agents", "applications"):
-        return target not in ("harness", own)
+    if own != "frontend":
+        return target != own and target not in ALLOWED[own]
     if target in ("agents", "applications"):
         return parts[:3] != ["src", target, "catalog"]
     return target == "frontend" and parts[2:3] != module.split(".")[2:3]
@@ -98,6 +77,9 @@ def test_the_check_catches_each_kind_of_violation():
         ("src.agents.x", "from src.applications.parser import parser"),
         ("src.frontend.web.x", "from src.applications.parser import parser"),
         ("src.storage.x", "from src.harness.paths import REPO_ROOT"),
+        ("src.vector_store.x", "from src.embedding.config import NAMESPACE"),
+        ("src.harness.x", "from src.embedding.pipeline import EmbeddingPipeline"),
+        ("src.frontend.web.x", "from src.applications.base import ApplicationError"),
     ]
     for module, source in cases:
         assert violations(source, module), f"{module} deveria ser barrado: {source}"
@@ -113,6 +95,9 @@ def test_the_check_accepts_the_allowed_directions():
         ("src.frontend.web.x", "from src.applications.catalog import APPLICATIONS"),
         ("src.harness.x", "from src.storage.factory import Storage"),
         ("src.frontend.web.x", "from src.storage.base import StorageError"),
+        ("src.agents.x", "from src.embedding.pipeline import EmbeddingPipeline"),
+        ("src.embedding.x", "from src.vector_store.pinecone.vector_store import VectorStore"),
+        ("src.frontend.web.x", "from src.embedding.errors import EmbeddingError"),
     ]
     for module, source in cases:
         assert not violations(source, module), f"{module} deveria poder: {source}"

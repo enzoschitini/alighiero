@@ -37,14 +37,20 @@ Many modules state in their docstring how to test them ("Teste (sem custo)" / "C
 `tests/architecture/test_layers.py` enforces the dependency direction inside `src/`:
 
 ```
-storage  <-  harness  <-  agents, applications  <-  frontend
+storage, logging  <-  extract, vector_store  <-  embedding
+storage, logging  <-  harness
+harness, vector_store, embedding  <-  agents
+harness  <-  applications
+agents, applications (catalogs only)  <-  frontend
 ```
+
+The exact table is `ALLOWED` in `test_layers.py`; `frontend` may also import `storage`, `logging`, `extract`, `vector_store` and `embedding`.
 
 - `harness` must not name any specific agent, subagent or tool (the test greps for those names).
 - `agents` and `applications` do not import each other.
 - `frontend` reaches them only through `agents/catalog.py` and `applications/catalog.py`; `frontend/cli`, `web`, `tracing` and `events` do not import one another.
 
-`src/embedding`, `src/extract`, `src/logging` and `src/vector_store` sit outside these layers. `test_layers.py` lists that debt item by item (`KNOWN_LOOSE_PACKAGES`, `KNOWN_VIOLATIONS`) and passes with it; it fails on a new forbidden import. Do not add to those lists to make a new import pass; remove an item when its import is gone.
+A new top-level package in `src/` fails the test until it is added to `LAYERS` and `ALLOWED`. `KNOWN_LOOSE_PACKAGES` and `KNOWN_VIOLATIONS` are empty: do not add to them to make a new import pass.
 
 ### How an agent is assembled
 
@@ -71,7 +77,7 @@ Both UIs are plain JavaScript with no build step, no framework and no CDN, serve
 - Chat (`frontend/web/chat/`): ES modules; CSP is `script-src 'self'`, so no inline scripts. The route list is in the docstring of `frontend/web/server/app.py`.
 - Tracing (`frontend/tracing/src/`): files concatenated in alphabetical order into one HTML page, under the global `TA` namespace (conventions in `frontend/tracing/README.md`).
 
-An application is registered in three places: `applications/catalog.py`, `RUNNERS` in `frontend/web/server/applications.py`, and `frontend/web/chat/apps/registry.js`. `images` and `content` are front-end previews with no runner.
+An application is registered in `APPLICATIONS` and, if it runs, `load_runners()` (both in `applications/catalog.py`), plus `frontend/web/chat/apps/registry.js`. `images` and `content` are front-end previews with no runner.
 
 ## Conventions
 

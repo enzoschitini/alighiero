@@ -73,9 +73,8 @@ Em [conftest.py](conftest.py):
 
 ## Pendências conhecidas
 
-- Dívida de camadas: `architecture/test_layers.py` lista uma a uma as importações proibidas que já existem
-  (`KNOWN_VIOLATIONS`) e os pacotes fora das camadas (`KNOWN_LOOSE_PACKAGES`). O teste passa com elas, falha
-  com uma nova e falha também quando uma some, pedindo para tirá-la da lista.
+- Camadas: `architecture/test_layers.py` tem as listas de dívida (`KNOWN_VIOLATIONS`, `KNOWN_LOOSE_PACKAGES`),
+  hoje vazias. Um pacote novo em `src/` precisa entrar em `LAYERS` e `ALLOWED`.
 - `src/frontend/tracing/dev_seed.py` importa `tests.support.fakes` para gerar dados sintéticos: o código da
   aplicação depende da pasta de testes. Se mudar um dublê usado ali, rode também
   `uv run python -m pytest tests/integration/http/tracing tests/smoke`.

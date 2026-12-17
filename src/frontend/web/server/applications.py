@@ -12,14 +12,10 @@ _RAIZ = Path(__file__).resolve().parents[4]
 if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
-from src.applications.base import ApplicationError, ApplicationRunner  # noqa: E402
-from src.applications.catalog import APPLICATIONS  # noqa: E402
-from src.applications.parser.service import ParserService  # noqa: E402
+from src.applications.catalog import APPLICATIONS, ApplicationError, ApplicationRunner, load_runners  # noqa: E402
 
-# Quem executa cada aplicação. Aplicação nova: uma linha aqui (e a entrada em `applications/catalog.py`).
-RUNNERS: dict[str, ApplicationRunner] = {
-    "parser": ParserService(),
-}
+# Aplicação nova: a entrada em `APPLICATIONS` e, se ela executa, uma linha em `load_runners` (`applications/catalog.py`).
+RUNNERS: dict[str, ApplicationRunner] = load_runners()
 
 
 def list_applications() -> list[dict[str, str]]:

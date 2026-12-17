@@ -84,13 +84,13 @@ O `vector_store.py` é o mais importante. Ele roda gravar, ler, atualizar, apaga
 **2. Só leitura no Pinecone real.** Lista os índices e os namespaces, sem gravar nada.
 
 ```powershell
-uv run python src/vector_store/pinecone/runner.py
+uv run python src/embedding/vector_store_runner.py
 ```
 
 **3. Fluxo completo no Pinecone real.**
 
 ```powershell
-uv run python src/vector_store/pinecone/runner.py --write
+uv run python src/embedding/vector_store_runner.py --write
 ```
 
 - **O que faz:** grava num namespace temporário `selftest-<hora>`, roda todas as operações e apaga o namespace no fim, mesmo quando dá erro.
@@ -123,4 +123,4 @@ Remove-Item Env:DEEP_AGENTS_LOG_LEVEL  # volta ao padrão: só avisos e erros
 | `uv run python src/vector_store/pinecone/vector_store.py` | CRUD completo e caminhos de falha, sobre o índice falso | Nenhum |
 | `uv run python src/vector_store/pinecone/vector_store_manager.py` | `open` com índice pronto, inexistente, não pronto e não serverless | Nenhum |
 | `uv run python src/vector_store/pinecone/index_manager.py [--write]` | Regras de nome e listagem. Com `--write`, cria e apaga `deep-agents-selftest` | Ocupa uma vaga de índice por alguns segundos |
-| `uv run python src/vector_store/pinecone/runner.py [--write]` | Fluxo completo no Pinecone real, num namespace `selftest-*` temporário | Embedding de poucos textos, uma fração de centavo |
+| `uv run python src/embedding/vector_store_runner.py [--write]` | Fluxo completo no Pinecone real, num namespace `selftest-*` temporário | Embedding de poucos textos, uma fração de centavo |

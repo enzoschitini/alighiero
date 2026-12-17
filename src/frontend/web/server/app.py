@@ -51,7 +51,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from src.harness.attachments.docx import docx_to_html
-from src.applications.base import ApplicationError
+from src.applications.catalog import ApplicationError
 from src.embedding.errors import EmbeddingError
 from src.frontend.web.server.agents import get_agent, list_agents, mode_scope, skill_scope
 from src.frontend.web.server.applications import application_options, list_applications, run_application
