@@ -1,3 +1,4 @@
+import { plural, tr } from "../../js/core/i18n.js";
 import { el } from "../../js/ui/dom.js";
 import { logger } from "../../js/core/log.js";
 import { NODE_H, NODE_W, TYPES, isContainer } from "./schema.js";
@@ -32,7 +33,7 @@ export class Board {
     this.layer = el("div", { class: "pb-layer" });
     this.world = el("div", { class: "pb-world" }, this.edges, this.layer);
     this.popover = el("div", { class: "pb-popover", role: "menu", hidden: true });
-    this.node = el("div", { class: "pb-board", tabindex: "0", "aria-label": "Schema board" }, this.world, this.popover);
+    this.node = el("div", { class: "pb-board", tabindex: "0", "aria-label": tr("Schema board") }, this.world, this.popover);
     this.node.addEventListener("pointerdown", (event) => this.onBoardDown(event));
     this.node.addEventListener("wheel", (event) => this.onWheel(event), { passive: false });
     this.node.addEventListener("keydown", (event) => this.onKey(event));
@@ -132,8 +133,8 @@ export class Board {
     const kids = this.model.children(node.id).length;
     const root = node.parentId === null;
     const parts = [spec.label];
-    if (spec.container) parts.push(kids === 1 ? "1 field" : `${kids} fields`);
-    if (!root && node.required) parts.push("required");
+    if (spec.container) parts.push(plural(kids, "{count} field", "{count} fields"));
+    if (!root && node.required) parts.push(tr("required"));
     card.querySelector(".pb-meta").textContent = parts.join(" · ");
     const add = card.querySelector(".pb-add");
     add.hidden = !this.model.canAdopt(node.id);
@@ -143,7 +144,7 @@ export class Board {
     const card = el("article", { class: "pb-node", "data-id": id },
       el("span", { class: "pb-glyph", "aria-hidden": "true" }),
       el("span", { class: "pb-text" }, el("span", { class: "pb-name" }), el("span", { class: "pb-meta" })),
-      el("button", { type: "button", class: "pb-add", title: "Add a field inside", "aria-label": "Add a field inside", text: "+" }));
+      el("button", { type: "button", class: "pb-add", title: tr("Add a field inside"), "aria-label": tr("Add a field inside"), text: "+" }));
     card.addEventListener("pointerdown", (event) => this.onNodeDown(event, id));
     card.querySelector(".pb-add").addEventListener("pointerdown", (event) => event.stopPropagation());
     card.querySelector(".pb-add").addEventListener("click", (event) => {
@@ -211,7 +212,7 @@ export class Board {
 
   removeSelected() {
     if (!this.selected) return;
-    if (!this.model.remove(this.selected)) this.onNotice?.("The root object can't be deleted.");
+    if (!this.model.remove(this.selected)) this.onNotice?.(tr("The root object can't be deleted."));
   }
 
   onDouble(event) {
@@ -274,7 +275,7 @@ export class Board {
       if (!moved) return;
       if (target && node.parentId !== null) {
         const placed = this.model.reparent(id, target, { x: node.x, y: node.y });
-        if (!placed) this.onNotice?.("Can't move it here.");
+        if (!placed) this.onNotice?.(tr("Can't move it here."));
       } else this.model.move(id, node.x, node.y);
     });
   }
@@ -322,7 +323,7 @@ export class Board {
     }
     parentId ??= this.defaultParent();
     if (!parentId) {
-      this.onNotice?.("There is no object or list with free space: select one.");
+      this.onNotice?.(tr("There is no object or list with free space: select one."));
       return null;
     }
     const node = this.model.add(type, parentId, position);

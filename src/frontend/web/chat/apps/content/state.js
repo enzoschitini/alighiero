@@ -1,3 +1,4 @@
+import { tr } from "../../js/core/i18n.js";
 import { logger } from "../../js/core/log.js";
 
 const log = logger("content:state");
@@ -6,57 +7,56 @@ const MAX_MESSAGES = 30;
 
 /** Canais de mentira. `limit` é o teto de caracteres (ou o recomendado), `tags` quantas hashtags entram. */
 export const PLATFORMS = [
-  { id: "instagram", name: "Instagram caption", short: "Instagram", limit: 2200, tags: 6, color: "#c13584", hint: "Hook, bullets and hashtags" },
-  { id: "linkedin", name: "LinkedIn post", short: "LinkedIn", limit: 3000, tags: 3, color: "#0a66c2", hint: "Short lines, one idea" },
-  { id: "x", name: "X post or thread", short: "X", limit: 280, tags: 2, color: "#5b6770", hint: "280 characters per post" },
-  { id: "facebook", name: "Facebook post", short: "Facebook", limit: 1000, tags: 2, color: "#1877f2", hint: "Conversational and warm" },
-  { id: "reels", name: "Reels / TikTok script", short: "Reels", limit: 900, tags: 4, color: "#ff3b5c", hint: "Hook, scenes and a closing line" },
-  { id: "blog", name: "Blog intro", short: "Blog", limit: 1500, tags: 0, color: "#d97757", hint: "Title and opening paragraphs" },
-  { id: "email", name: "Email newsletter", short: "Email", limit: 1800, tags: 0, color: "#7c8f6a", hint: "Subject, preview and body" },
-  { id: "ad", name: "Ad copy", short: "Ad", limit: 120, tags: 0, color: "#c9a14a", hint: "Headline, description, button" },
+  { id: "instagram", name: tr("Instagram caption"), short: "Instagram", limit: 2200, tags: 6, color: "#c13584", hint: tr("Hook, bullets and hashtags") },
+  { id: "linkedin", name: tr("LinkedIn post"), short: "LinkedIn", limit: 3000, tags: 3, color: "#0a66c2", hint: tr("Short lines, one idea") },
+  { id: "x", name: tr("X post or thread"), short: "X", limit: 280, tags: 2, color: "#5b6770", hint: tr("280 characters per post") },
+  { id: "facebook", name: tr("Facebook post"), short: "Facebook", limit: 1000, tags: 2, color: "#1877f2", hint: tr("Conversational and warm") },
+  { id: "reels", name: tr("Reels / TikTok script"), short: "Reels", limit: 900, tags: 4, color: "#ff3b5c", hint: tr("Hook, scenes and a closing line") },
+  { id: "blog", name: tr("Blog intro"), short: "Blog", limit: 1500, tags: 0, color: "#d97757", hint: tr("Title and opening paragraphs") },
+  { id: "email", name: tr("Email newsletter"), short: tr("Email"), limit: 1800, tags: 0, color: "#7c8f6a", hint: tr("Subject, preview and body") },
+  { id: "ad", name: tr("Ad copy"), short: tr("Ad"), limit: 120, tags: 0, color: "#c9a14a", hint: tr("Headline, description, button") },
 ];
 
 export const TONES = [
-  { id: "friendly", name: "Friendly", hint: "Warm and close" },
-  { id: "professional", name: "Professional", hint: "Clear and credible" },
-  { id: "playful", name: "Playful", hint: "Light and fun" },
-  { id: "bold", name: "Bold", hint: "Direct and punchy" },
-  { id: "inspiring", name: "Inspiring", hint: "Motivating" },
-  { id: "informative", name: "Informative", hint: "Useful and plain" },
+  { id: "friendly", name: tr("Friendly"), hint: tr("Warm and close") },
+  { id: "professional", name: tr("Professional"), hint: tr("Clear and credible") },
+  { id: "playful", name: tr("Playful"), hint: tr("Light and fun") },
+  { id: "bold", name: tr("Bold"), hint: tr("Direct and punchy") },
+  { id: "inspiring", name: tr("Inspiring"), hint: tr("Motivating") },
+  { id: "informative", name: tr("Informative"), hint: tr("Useful and plain") },
 ];
 
 export const LANGUAGES = [["en", "English", "EN"], ["pt", "Português", "PT"], ["es", "Español", "ES"]];
 
 /** Quantos pontos de apoio entram no texto. */
-export const LENGTHS = { short: { label: "Short", points: 1 }, medium: { label: "Medium", points: 3 }, long: { label: "Long", points: 5 } };
+export const LENGTHS = { short: { label: tr("Short"), points: 1 }, medium: { label: tr("Medium"), points: 3 }, long: { label: tr("Long"), points: 5 } };
 
 /** Modelos de mentira: `speed` escala a duração, `price` é o custo (US$) por mil tokens. */
 export const MODELS = [
-  { id: "quill-2-pro", name: "Quill 2 Pro", hint: "Best voice and the closest reading of your brief. Slower.", speed: 1, price: 0.012 },
-  { id: "quill-2-flash", name: "Quill 2 Flash", hint: "Fast drafts for exploring angles.", speed: 0.5, price: 0.003 },
-  { id: "muse-xl", name: "Muse XL", hint: "Looser, more expressive writing.", speed: 0.8, price: 0.008 },
+  { id: "quill-2-pro", name: "Quill 2 Pro", hint: tr("Best voice and the closest reading of your brief. Slower."), speed: 1, price: 0.012 },
+  { id: "quill-2-flash", name: "Quill 2 Flash", hint: tr("Fast drafts for exploring angles."), speed: 0.5, price: 0.003 },
+  { id: "muse-xl", name: "Muse XL", hint: tr("Looser, more expressive writing."), speed: 0.8, price: 0.008 },
 ];
 
-export const DEFAULT_SYSTEM_PROMPT = "You are a senior social media editor. Turn the brief into copy that fits each channel: "
-  + "open with a strong hook, keep one idea per post, stay true to the brand voice and never invent facts that are not in the sources.";
+export const DEFAULT_SYSTEM_PROMPT = tr("You are a senior social media editor. Turn the brief into copy that fits each channel: open with a strong hook, keep one idea per post, stay true to the brand voice and never invent facts that are not in the sources.");
 
 /** Pontos de partida da tela vazia: preenchem a ideia, os canais e o tom. */
 export const STARTERS = [
-  { title: "Launch a product", text: "Our new app that helps freelancers track their time and get paid faster", platforms: ["instagram", "linkedin", "x"], tone: "bold" },
-  { title: "Share a quick tip", text: "A five-minute morning routine that makes remote work less chaotic", platforms: ["linkedin", "instagram"], tone: "friendly" },
-  { title: "Announce an event", text: "Our free online workshop on building a personal brand, next Thursday at 6 pm", platforms: ["facebook", "instagram", "email"], tone: "friendly" },
-  { title: "Turn a document into posts", text: "The key takeaways from our latest report", platforms: ["linkedin", "x", "instagram"], tone: "informative", sources: true },
-  { title: "Behind the scenes", text: "A day behind the scenes at our small design studio", platforms: ["instagram", "reels"], tone: "playful" },
-  { title: "Promote an offer", text: "20% off our annual plan until Friday", platforms: ["email", "ad", "facebook"], tone: "bold" },
+  { title: tr("Launch a product"), text: tr("Our new app that helps freelancers track their time and get paid faster"), platforms: ["instagram", "linkedin", "x"], tone: "bold" },
+  { title: tr("Share a quick tip"), text: tr("A five-minute morning routine that makes remote work less chaotic"), platforms: ["linkedin", "instagram"], tone: "friendly" },
+  { title: tr("Announce an event"), text: tr("Our free online workshop on building a personal brand, next Thursday at 6 pm"), platforms: ["facebook", "instagram", "email"], tone: "friendly" },
+  { title: tr("Turn a document into posts"), text: tr("The key takeaways from our latest report"), platforms: ["linkedin", "x", "instagram"], tone: "informative", sources: true },
+  { title: tr("Behind the scenes"), text: tr("A day behind the scenes at our small design studio"), platforms: ["instagram", "reels"], tone: "playful" },
+  { title: tr("Promote an offer"), text: tr("20% off our annual plan until Friday"), platforms: ["email", "ad", "facebook"], tone: "bold" },
 ];
 
 export const SUGGESTIONS = [
-  "Why we stopped using long meetings and what happened next",
-  "A customer story: how a small bakery doubled its online orders",
-  "Three mistakes to avoid when you start a newsletter",
-  "Our team just hit 10,000 users, and here is what we learned",
-  "A beginner's guide to planning a content calendar",
-  "Meet the new feature that saves you an hour a week",
+  tr("Why we stopped using long meetings and what happened next"),
+  tr("A customer story: how a small bakery doubled its online orders"),
+  tr("Three mistakes to avoid when you start a newsletter"),
+  tr("Our team just hit 10,000 users, and here is what we learned"),
+  tr("A beginner's guide to planning a content calendar"),
+  tr("Meet the new feature that saves you an hour a week"),
 ];
 
 export const defaults = () => ({

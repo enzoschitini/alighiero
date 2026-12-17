@@ -1,3 +1,4 @@
+import { tr } from "../core/i18n.js";
 import { logger } from "../core/log.js";
 import { el } from "../ui/dom.js";
 
@@ -41,7 +42,7 @@ export class MessageRail {
     const text = message.dataset.text.trim();
     const preview = text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH - 1)}…` : text;
     const button = el("button", {
-      type: "button", class: "rail-tick", "aria-label": `Go to message: ${preview}`,
+      type: "button", class: "rail-tick", "aria-label": tr("Go to message: {preview}", { preview }),
       onclick: () => this.onSelect(message),
       onmouseenter: () => this.showPreview(button, preview),
       onfocus: () => this.showPreview(button, preview),

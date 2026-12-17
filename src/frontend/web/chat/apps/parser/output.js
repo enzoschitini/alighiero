@@ -1,3 +1,4 @@
+import { plural, tr } from "../../js/core/i18n.js";
 import { el, icon } from "../../js/ui/dom.js";
 import { logger } from "../../js/core/log.js";
 import { modelName } from "../../js/core/model_name.js";
@@ -31,7 +32,7 @@ export class OutputDock {
     this.result = null;
     this.error = null;
     this.running = false;
-    this.node = el("section", { class: "po-dock", "aria-label": "Result", hidden: true });
+    this.node = el("section", { class: "po-dock", "aria-label": tr("Result"), hidden: true });
   }
 
   get isOpen() {
@@ -82,11 +83,11 @@ export class OutputDock {
 
   draw() {
     try {
-      const tabs = [["risultato", "Result"], ["schema", "JSON Schema"]].map(([key, text]) => el("button", {
+      const tabs = [["risultato", tr("Result")], ["schema", "JSON Schema"]].map(([key, text]) => el("button", {
         type: "button", role: "tab", class: "po-tab", text, "aria-selected": String(key === this.tab), onclick: () => this.open(key),
       }));
-      const copy = el("button", { type: "button", class: "icon-btn", title: "Copy", "aria-label": "Copy", onclick: () => this.copy() }, icon("copy"));
-      const close = el("button", { type: "button", class: "icon-btn", title: "Close", "aria-label": "Close", onclick: () => this.close() }, icon("x"));
+      const copy = el("button", { type: "button", class: "icon-btn", title: tr("Copy"), "aria-label": tr("Copy"), onclick: () => this.copy() }, icon("copy"));
+      const close = el("button", { type: "button", class: "icon-btn", title: tr("Close"), "aria-label": tr("Close"), onclick: () => this.close() }, icon("x"));
       this.node.replaceChildren(
         el("header", { class: "po-head" }, el("div", { class: "po-tabs", role: "tablist" }, ...tabs), el("span", { class: "po-spacer" }), copy, close),
         this.tab === "schema" ? this.schemaBody() : this.resultBody());
@@ -100,25 +101,25 @@ export class OutputDock {
   }
 
   resultBody() {
-    if (this.running) return el("div", { class: "po-body po-wait" }, el("span", { class: "mark working", "aria-hidden": "true" }), el("span", { text: "Analyzing the text…" }));
-    if (this.error) return el("div", { class: "po-body" }, el("div", { class: "po-line" }, el("span", { class: "po-status is-bad", text: "Run failed" })), el("p", { class: "po-error", text: this.error }));
+    if (this.running) return el("div", { class: "po-body po-wait" }, el("span", { class: "mark working", "aria-hidden": "true" }), el("span", { text: tr("Analyzing the text…") }));
+    if (this.error) return el("div", { class: "po-body" }, el("div", { class: "po-line" }, el("span", { class: "po-status is-bad", text: tr("Run failed") })), el("p", { class: "po-error", text: this.error }));
     const result = this.result;
-    if (!result) return el("div", { class: "po-body po-wait", text: "Press “Run” to see the result." });
-    const parts = [`${result.usage.input} tokens in`, `${result.usage.output} out`, `${result.latency.toFixed(1)} s`, modelName(result.model)];
-    if (result.attempts > 1) parts.push(`${result.attempts} attempts`);
+    if (!result) return el("div", { class: "po-body po-wait", text: tr("Press “Run” to see the result.") });
+    const parts = [tr("{count} tokens in", { count: result.usage.input }), tr("{count} out", { count: result.usage.output }), tr("{seconds} s", { seconds: result.latency.toFixed(1) }), modelName(result.model)];
+    if (result.attempts > 1) parts.push(plural(result.attempts, "{count} attempt", "{count} attempts"));
     if (result.cost) parts.push(`$${result.cost.toFixed(4)}`);
     return el("div", { class: "po-body" },
-      el("div", { class: "po-line" }, el("span", { class: "po-status is-ok", text: "Valid against the schema" }), el("span", { class: "po-metrics", text: parts.join(" · ") })),
+      el("div", { class: "po-line" }, el("span", { class: "po-status is-ok", text: tr("Valid against the schema") }), el("span", { class: "po-metrics", text: parts.join(" · ") })),
       el("pre", { class: "po-code" }, ...highlight(this.json())));
   }
 
   async copy() {
     try {
       await navigator.clipboard.writeText(this.json());
-      this.onNotice("Copied.");
+      this.onNotice(tr("Copied."));
     } catch (error) {
       log.error("copy failed", error);
-      this.onNotice("Couldn't copy.");
+      this.onNotice(tr("Couldn't copy."));
     }
   }
 }

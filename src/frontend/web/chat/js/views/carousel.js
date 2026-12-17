@@ -1,3 +1,4 @@
+import { tr } from "../core/i18n.js";
 import { el, icon } from "../ui/dom.js";
 
 const SWIPE = 40;
@@ -7,18 +8,18 @@ const SWIPE = 40;
  * Setas, pontos, teclado (← →) e arrastar com o dedo; sem rotação automática.
  */
 export class Carousel {
-  constructor({ slides, label = "Screens" }) {
+  constructor({ slides, label = tr("Screens") }) {
     this.slides = slides;
     this.index = 0;
     this.track = el("div", { class: "car-track" }, ...slides.map((slide, position) => el("div", {
-      class: "car-slide", role: "group", "aria-roledescription": "slide", "aria-label": `${position + 1} of ${slides.length}`,
+      class: "car-slide", role: "group", "aria-roledescription": "slide", "aria-label": tr("{position} of {total}", { position: position + 1, total: slides.length }),
     }, slide.art())));
-    this.prev = this.arrow("Previous", "car-prev", -1);
-    this.next = this.arrow("Next", "car-next", 1);
+    this.prev = this.arrow(tr("Previous"), "car-prev", -1);
+    this.next = this.arrow(tr("Next"), "car-next", 1);
     this.title = el("h3", { class: "car-title" });
     this.text = el("p", { class: "car-text" });
     this.dots = slides.map((slide, position) => el("button", {
-      type: "button", class: "car-dot", "aria-label": `Show “${slide.title}”`, onclick: () => this.go(position),
+      type: "button", class: "car-dot", "aria-label": tr("Show “{title}”", { title: slide.title }), onclick: () => this.go(position),
     }));
     this.node = el("section", { class: "car", "aria-roledescription": "carousel", "aria-label": label, tabindex: "0" },
       el("div", { class: "car-view" }, this.track, this.prev, this.next),

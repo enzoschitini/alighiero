@@ -1,13 +1,14 @@
+import { tr } from "../core/i18n.js";
 import { logger } from "../core/log.js";
 import { PauseDetector } from "./pause_detector.js";
 
 const log = logger("dictation");
 const MAX_RECORDING_MS = 120000;
 const LABELS = {
-  idle: "Dictate (audio is sent to Groq or OpenAI to be transcribed)",
-  starting: "Waiting for the microphone…",
-  recording: "Stop recording",
-  transcribing: "Transcribing…",
+  idle: tr("Dictate (audio is sent to Groq or OpenAI to be transcribed)"),
+  starting: tr("Waiting for the microphone…"),
+  recording: tr("Stop recording"),
+  transcribing: tr("Transcribing…"),
 };
 
 /**
@@ -112,7 +113,7 @@ export class Dictation {
         log.error("dictation not completed", error);
         if (take !== this.take) return;
         this.cancel();
-        this.onNotice(`Dictation failed: ${error.message}`);
+        this.onNotice(tr("Dictation failed: {error}", { error: error.message }));
       } finally {
         if (take === this.take) {
           this.pending -= 1;
@@ -124,8 +125,8 @@ export class Dictation {
 
   finish(take) {
     if (take !== this.take) return;
-    if (!this.sent) this.onNotice("Nothing was recorded.");
-    else if (!this.wrote) this.onNotice("No speech was detected.");
+    if (!this.sent) this.onNotice(tr("Nothing was recorded."));
+    else if (!this.wrote) this.onNotice(tr("No speech was detected."));
     this.setState("idle");
   }
 
@@ -178,9 +179,9 @@ export class Dictation {
   }
 
   explain(error) {
-    if (error.name === "NotAllowedError") return "Microphone access was blocked. Allow it in the browser to dictate.";
-    if (error.name === "NotFoundError") return "No microphone was found.";
-    return "The microphone could not be started.";
+    if (error.name === "NotAllowedError") return tr("Microphone access was blocked. Allow it in the browser to dictate.");
+    if (error.name === "NotFoundError") return tr("No microphone was found.");
+    return tr("The microphone could not be started.");
   }
 
   setDisabled(disabled) {
@@ -194,7 +195,7 @@ export class Dictation {
 
   showStatus() {
     const writing = this.state === "transcribing" || (this.state === "recording" && this.pending > 0);
-    this.status.textContent = writing ? "Writing…" : this.state === "recording" ? "Listening…" : "";
+    this.status.textContent = writing ? tr("Writing…") : this.state === "recording" ? tr("Listening…") : "";
   }
 
   setState(state) {

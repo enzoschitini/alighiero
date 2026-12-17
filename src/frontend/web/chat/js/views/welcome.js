@@ -1,3 +1,4 @@
+import { tr } from "../core/i18n.js";
 import { logger } from "../core/log.js";
 import { developerCard } from "../ui/developer.js";
 import { el, icon } from "../ui/dom.js";
@@ -6,10 +7,10 @@ const log = logger("welcome");
 const SEEN_KEY = "deep-agents:welcome-seen";
 
 const HIGHLIGHTS = [
-  { title: "Agents that plan and delegate", text: "The main agent splits the work among subagents, and you watch every step live." },
-  { title: "Real answers from the web", text: "Research with sources you can open and check, not guesses." },
-  { title: "Applications one click away", text: "Ready-made tools like Parser and Image Studio, built on the same agents." },
-  { title: "Everything stays on your machine", text: "Every run is traced locally: tokens, cost and errors. Nothing leaves your computer." },
+  { title: tr("Agents that plan and delegate"), text: tr("The main agent splits the work among subagents, and you watch every step live.") },
+  { title: tr("Real answers from the web"), text: tr("Research with sources you can open and check, not guesses.") },
+  { title: tr("Applications one click away"), text: tr("Ready-made tools like Parser and Image Studio, built on the same agents.") },
+  { title: tr("Everything stays on your machine"), text: tr("Every run is traced locally: tokens, cost and errors. Nothing leaves your computer.") },
 ];
 
 /**
@@ -76,16 +77,16 @@ export class WelcomeDialog {
     const start = () => { close(); this.onStart?.(); };
     return el("div", { class: "welcome", tabindex: "-1" },
       el("div", { class: "welcome-hero" },
-        el("img", { src: "assets/welcome.jpg", alt: "Dante and Virgil in the mist", width: "1120", height: "466" }),
+        el("img", { src: "assets/welcome.jpg", alt: tr("Dante and Virgil in the mist"), width: "1120", height: "466" }),
       ),
       el("div", { class: "welcome-body" },
         el("p", { class: "welcome-eyebrow", text: "Alighiero · trasumanar" }),
-        el("h2", { id: "welcomeTitle", text: "Go beyond what one assistant can do" }),
+        el("h2", { id: "welcomeTitle", text: tr("Go beyond what one assistant can do") }),
         el("p", {
           class: "welcome-lead",
-          text: "A team of AI agents that plan, delegate and use tools to turn a question into finished work: research, posts, analyses and more.",
+          text: tr("A team of AI agents that plan, delegate and use tools to turn a question into finished work: research, posts, analyses and more."),
         }),
-        el("h3", { text: "What you can do here" }),
+        el("h3", { text: tr("What you can do here") }),
         el("ul", { class: "welcome-list" }, ...HIGHLIGHTS.map((item) =>
           el("li", {},
             el("span", { class: "welcome-check" }, icon("check")),
@@ -98,8 +99,8 @@ export class WelcomeDialog {
       ),
       el("div", { class: "welcome-developer" }, developerCard()),
       el("div", { class: "welcome-actions" },
-        el("button", { type: "button", class: "welcome-btn", text: "Close", onclick: close }),
-        el("button", { type: "button", class: "welcome-btn welcome-start", text: "Start a conversation", onclick: start }),
+        el("button", { type: "button", class: "welcome-btn", text: tr("Close"), onclick: close }),
+        el("button", { type: "button", class: "welcome-btn welcome-start", text: tr("Start a conversation"), onclick: start }),
       ),
     );
   }

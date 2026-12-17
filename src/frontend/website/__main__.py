@@ -22,7 +22,8 @@ if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
 # Caminhos (relativos à raiz) que o site pode pedir; as pastas valem com tudo o que há dentro.
-PUBLIC = ("index.html", "src/frontend/website/", "src/frontend/web/chat/icon.svg", "image/")
+PUBLIC = ("index.html", "src/frontend/website/", "src/frontend/web/chat/icon.svg", "image/",
+          "blog/index.json", "blog/posts/")   # o blog lê o índice e os artigos (não o build_index.py nem o resto de blog/)
 PRIVATE = ("src/frontend/website/templates/",)   # modelos do build: não são parte do site
 
 

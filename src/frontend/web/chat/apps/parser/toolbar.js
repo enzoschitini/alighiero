@@ -1,3 +1,4 @@
+import { tr } from "../../js/core/i18n.js";
 import { el, icon } from "../../js/ui/dom.js";
 import { TYPES } from "./schema.js";
 
@@ -7,7 +8,7 @@ const DRAG_THRESHOLD = 5;
 export function buildPalette(board) {
   const items = Object.entries(TYPES).map(([type, info]) => {
     const button = el("button", {
-      type: "button", class: "pb-tool", title: `${info.label}: ${info.hint}`, "aria-label": `Add ${info.label}`,
+      type: "button", class: "pb-tool", title: tr("{type}: {hint}", { type: info.label, hint: info.hint }), "aria-label": tr("Add {type}", { type: info.label }),
       style: `--tone:${info.color}`,
     }, el("span", { class: "pb-glyph pb-glyph-sm", text: info.glyph }), el("span", { class: "pb-tool-label", text: info.label }));
     button.addEventListener("pointerdown", (event) => startDrag(event, type, info, board));
@@ -16,8 +17,8 @@ export function buildPalette(board) {
     });
     return button;
   });
-  return el("div", { class: "pb-palette", role: "toolbar", "aria-label": "Field types" },
-    el("span", { class: "pb-palette-title", text: "Fields" }), ...items);
+  return el("div", { class: "pb-palette", role: "toolbar", "aria-label": tr("Field types") },
+    el("span", { class: "pb-palette-title", text: tr("Fields") }), ...items);
 }
 
 function startDrag(event, type, info, board) {
@@ -53,14 +54,14 @@ function startDrag(event, type, info, board) {
 
 /** Controles de zoom e organização, no canto inferior esquerdo do quadro. */
 export function buildZoomBar(board, schema) {
-  const label = el("button", { type: "button", class: "pb-zoom-value", title: "Reset to 100%", onclick: () => board.zoomAt(1 / board.view.zoom) }, "100%");
+  const label = el("button", { type: "button", class: "pb-zoom-value", title: tr("Reset to 100%"), onclick: () => board.zoomAt(1 / board.view.zoom) }, "100%");
   board.onZoom = (zoom) => { label.textContent = `${Math.round(zoom * 100)}%`; };
   const tool = (name, title, handler) => el("button", { type: "button", class: "pb-zoom-btn", title, "aria-label": title, onclick: handler }, icon(name));
-  return el("div", { class: "pb-zoom", role: "group", "aria-label": "View" },
-    tool("minus", "Zoom out", () => board.zoomAt(1 / 1.25)),
+  return el("div", { class: "pb-zoom", role: "group", "aria-label": tr("View") },
+    tool("minus", tr("Zoom out"), () => board.zoomAt(1 / 1.25)),
     label,
-    tool("plus", "Zoom in", () => board.zoomAt(1.25)),
+    tool("plus", tr("Zoom in"), () => board.zoomAt(1.25)),
     el("span", { class: "pb-zoom-sep" }),
-    tool("fit", "Fit to view", () => board.fit()),
-    tool("tidy", "Tidy up fields", () => { schema.tidy(); board.fit(); }));
+    tool("fit", tr("Fit to view"), () => board.fit()),
+    tool("tidy", tr("Tidy up fields"), () => { schema.tidy(); board.fit(); }));
 }

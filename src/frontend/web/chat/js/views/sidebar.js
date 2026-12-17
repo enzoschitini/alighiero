@@ -1,3 +1,4 @@
+import { tr } from "../core/i18n.js";
 import { logger } from "../core/log.js";
 import { sessionName } from "../core/store.js";
 import { byId, el, icon, iconButton } from "../ui/dom.js";
@@ -12,15 +13,15 @@ export function sessionItems(session, { onStar, onRename, onDelete, folders, onM
   const targets = () => [
     ...folders().filter((name) => name !== session.folder)
       .map((name) => ({ label: name, icon: "folder", onSelect: () => onMove([session.id], name) })),
-    { label: "New folder…", icon: "plus", onSelect: () => onNewFolder([session.id]) },
+    { label: tr("New folder…"), icon: "plus", onSelect: () => onNewFolder([session.id]) },
   ];
   return [
-    { label: session.starred ? "Unpin" : "Pin", icon: "pin", onSelect: () => onStar(session) },
-    { label: "Rename", icon: "pencil", onSelect: () => onRename(session) },
-    { label: "Move to folder", icon: "folder", submenu: targets },
-    ...(session.folder ? [{ label: "Remove from folder", icon: "x", onSelect: () => onMove([session.id], "") }] : []),
+    { label: session.starred ? tr("Unpin") : tr("Pin"), icon: "pin", onSelect: () => onStar(session) },
+    { label: tr("Rename"), icon: "pencil", onSelect: () => onRename(session) },
+    { label: tr("Move to folder"), icon: "folder", submenu: targets },
+    ...(session.folder ? [{ label: tr("Remove from folder"), icon: "x", onSelect: () => onMove([session.id], "") }] : []),
     { separator: true },
-    { label: "Delete", icon: "trash", danger: true, onSelect: () => onDelete(session) },
+    { label: tr("Delete"), icon: "trash", danger: true, onSelect: () => onDelete(session) },
   ];
 }
 
@@ -44,6 +45,8 @@ export class Sidebar {
     this.applicationsButton.addEventListener("click", () => { this.closeDrawer(); actions.onApplications(); });
     this.knowledgeButton = byId("knowledgeBtn");
     this.knowledgeButton.addEventListener("click", () => { this.closeDrawer(); actions.onKnowledge(); });
+    this.soonButton = byId("soonBtn");
+    this.soonButton.addEventListener("click", () => { this.closeDrawer(); actions.onSoon(); });
     this.blogButton = byId("blogBtn");
     this.blogButton.addEventListener("click", () => { this.closeDrawer(); actions.onBlog(); });
     this.history.addEventListener("scroll", () => menu.close(), { passive: true });
@@ -59,7 +62,7 @@ export class Sidebar {
   setCollapsed(collapsed) {
     this.app.classList.toggle("collapsed", collapsed);
     this.prefs.set("sidebarClosed", collapsed);
-    const label = collapsed ? "Show sidebar" : "Close sidebar";
+    const label = collapsed ? tr("Show sidebar") : tr("Close sidebar");
     this.toggleButton.setAttribute("aria-label", label);
     this.toggleButton.title = `${label} (Ctrl+B)`;
   }
@@ -72,6 +75,11 @@ export class Sidebar {
   setKnowledgeActive(active) {
     if (active) this.knowledgeButton.setAttribute("aria-current", "page");
     else this.knowledgeButton.removeAttribute("aria-current");
+  }
+
+  setSoonActive(active) {
+    if (active) this.soonButton.setAttribute("aria-current", "page");
+    else this.soonButton.removeAttribute("aria-current");
   }
 
   setBlogActive(active) {
@@ -92,24 +100,37 @@ export class Sidebar {
       const recent = sessions.filter((item) => !item.starred && !item.folder);
       const folders = folderNames(sessions);
       const nodes = [
-        ...(starred.length ? [this.section("Pinned", starred.map((item) => this.row(item)))] : []),
-        ...(folders.length ? [this.section("Folders", folders.map((name) => this.folder(name)))] : []),
+        ...(starred.length ? [this.section(tr("Pinned"), starred.map((item) => this.row(item)))] : []),
+        ...(folders.length ? [this.section(tr("Folders"), folders.map((name) => this.folder(name)), this.foldersToggle(folders))] : []),
         ...(recent.length || folders.length ? [this.recent(recent)] : []),
       ];
-      this.history.replaceChildren(...(nodes.length ? nodes : [el("p", { class: "side-empty", text: "No conversations" })]));
+      this.history.replaceChildren(...(nodes.length ? nodes : [el("p", { class: "side-empty", text: tr("No conversations") })]));
     } catch (error) {
       log.error("list not rendered", error);
     }
   }
 
-  section(title, nodes) {
-    return el("div", { class: "side-section" }, el("h2", { class: "side-heading", text: title }), ...nodes);
+  section(title, nodes, action = null) {
+    const heading = action
+      ? el("div", { class: "side-heading-row" }, el("h2", { class: "side-heading", text: title }), action)
+      : el("h2", { class: "side-heading", text: title });
+    return el("div", { class: "side-section" }, heading, ...nodes);
+  }
+
+  /** Botão do cabeçalho "Folders": fecha todas as pastas e, depois, volta a abri-las. */
+  foldersToggle(folders) {
+    const allClosed = folders.every((name) => this.closedFolders().includes(name));
+    const label = allClosed ? tr("Expand all folders") : tr("Collapse all folders");
+    return iconButton(allClosed ? "expand-all" : "collapse-all", label, "icon-btn side-heading-action", () => {
+      this.prefs.set("closedFolders", allClosed ? [] : [...folders]);
+      this.render({ sessions: this.sessions, session: this.current });
+    });
   }
 
   /** La sezione delle chat sciolte accetta il rilascio di una chat che sta in una cartella. */
   recent(sessions) {
     const rows = sessions.map((item) => this.row(item));
-    const node = this.section("Recent", rows.length ? rows : [el("p", { class: "side-empty", text: "Drag a chat here to take it out of its folder" })]);
+    const node = this.section(tr("Recent"), rows.length ? rows : [el("p", { class: "side-empty", text: tr("Drag a chat here to take it out of its folder") })]);
     this.dropTarget(node, (source) => Boolean(source.folder), (source) => this.actions.onMove([source.id], ""));
     return node;
   }
@@ -132,8 +153,8 @@ export class Sidebar {
   folderItems(name, sessions) {
     const ids = sessions.map((item) => item.id);
     return [
-      { label: "Rename folder", icon: "pencil", onSelect: () => this.actions.onRenameFolder(name, ids) },
-      { label: "Ungroup chats", icon: "x", onSelect: () => this.actions.onMove(ids, "") },
+      { label: tr("Rename folder"), icon: "pencil", onSelect: () => this.actions.onRenameFolder(name, ids) },
+      { label: tr("Ungroup chats"), icon: "x", onSelect: () => this.actions.onMove(ids, "") },
     ];
   }
 
@@ -176,7 +197,7 @@ export class Sidebar {
       row.classList.add("menu-open");
       this.menu.open(anchor, items(), { onClose: () => row.classList.remove("menu-open") });
     };
-    const more = iconButton("dots", `More options for ${name}`, "icon-btn chat-more", () => open(more));
+    const more = iconButton("dots", tr("More options for {name}", { name }), "icon-btn chat-more", () => open(more));
     more.setAttribute("aria-haspopup", "menu");
     row.addEventListener("contextmenu", (event) => {
       event.preventDefault();

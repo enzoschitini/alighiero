@@ -1,4 +1,6 @@
+import { tr } from "./i18n.js";
 import { logger } from "./log.js";
+import { localizeAgent, localizeAgents, localizeApplications, localizeBases, localizeState } from "./server_texts.js";
 
 const log = logger("api");
 
@@ -15,7 +17,7 @@ export class ApiClient {
       };
       const response = await this.fetch(path, options);
       const data = await this.readJson(response);
-      if (!response.ok) throw new Error(data.error || `error ${response.status}`);
+      if (!response.ok) throw new Error(data.error || tr("error {status}", { status: response.status }));
       return data;
     } catch (error) {
       log.error(`request ${path} failed`, error);
@@ -32,10 +34,10 @@ export class ApiClient {
     }
   }
 
-  state() { return this.request("/api/state"); }
+  async state() { return localizeState(await this.request("/api/state")); }
   async search(query) { return (await this.request(`/api/search?q=${encodeURIComponent(query)}`)).results ?? []; }
   usage(period) { return this.request(`/api/usage?period=${encodeURIComponent(period)}`); }
-  applications() { return this.request("/api/applications"); }
+  async applications() { return localizeApplications(await this.request("/api/applications")); }
   applicationOptions(id) { return this.applicationCall(`/api/applications/${encodeURIComponent(id)}/options`); }
   runApplication(id, body) { return this.applicationCall(`/api/applications/${encodeURIComponent(id)}/run`, body); }
 
@@ -44,7 +46,7 @@ export class ApiClient {
     try {
       return await this.request(path, body);
     } catch (error) {
-      if (error.message === "not found") throw new Error("The server started with an older version: restart it and reload the page.");
+      if (error.message === "not found") throw new Error(tr("The server started with an older version: restart it and reload the page."));
       throw error;
     }
   }
@@ -55,8 +57,8 @@ export class ApiClient {
         method: "POST", headers: { "Content-Type": blob.type }, body: blob,
       });
       const data = await this.readJson(response);
-      if (response.status === 404) throw new Error("The server started with an older version: restart it and reload the page.");
-      if (!response.ok) throw new Error(data.error || `error ${response.status}`);
+      if (response.status === 404) throw new Error(tr("The server started with an older version: restart it and reload the page."));
+      if (!response.ok) throw new Error(data.error || tr("error {status}", { status: response.status }));
       return data.text || "";
     } catch (error) {
       log.error("transcription failed", error);
@@ -65,8 +67,8 @@ export class ApiClient {
   }
 
   stop() { return this.request("/api/chat/stop", {}); }
-  agents() { return this.request("/api/agents"); }
-  agent(id) { return this.request(`/api/agents/${encodeURIComponent(id)}`); }
+  async agents() { return localizeAgents(await this.request("/api/agents")); }
+  async agent(id) { return localizeAgent(await this.request(`/api/agents/${encodeURIComponent(id)}`)); }
   setAgent(id) { return this.request("/api/agent", { id }); }
   setModel(model) { return this.request("/api/model", { model }); }
   newSession() { return this.request("/api/session/new", {}); }
@@ -79,7 +81,7 @@ export class ApiClient {
 
   async fileResponse(id, options) {
     const response = await this.fetch(`/api/files/${encodeURIComponent(id)}`, options);
-    if (!response.ok) throw new Error(`file not found (${response.status})`);
+    if (!response.ok) throw new Error(tr("file not found ({status})", { status: response.status }));
     return response;
   }
 
@@ -87,7 +89,7 @@ export class ApiClient {
   async fileExists(id) { await this.fileResponse(id, { method: "GET" }); }
   filePreview(id) { return this.request(`/api/files/${encodeURIComponent(id)}/preview`); }
 
-  knowledgeBases() { return this.request("/api/knowledge/bases"); }
+  async knowledgeBases() { return localizeBases(await this.request("/api/knowledge/bases")); }
   createKnowledgeBase(body) { return this.request("/api/knowledge/bases", body); }
   updateKnowledgeBase(id, body) { return this.request(`${this.knowledgePath(id)}/update`, body); }
   deleteKnowledgeBase(id) { return this.request(`${this.knowledgePath(id)}/delete`, {}); }
@@ -110,7 +112,7 @@ export class ApiClient {
 
   /** Eventos de uma resposta SSE; resposta de erro vira exceção com a mensagem do servidor. */
   async *events(response) {
-    if (!response.ok) throw new Error((await this.readJson(response)).error || `error ${response.status}`);
+    if (!response.ok) throw new Error((await this.readJson(response)).error || tr("error {status}", { status: response.status }));
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";

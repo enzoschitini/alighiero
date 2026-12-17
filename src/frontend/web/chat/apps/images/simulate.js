@@ -1,7 +1,8 @@
+import { plural, tr } from "../../js/core/i18n.js";
 import { QUALITIES, estimate, modelById, styleById } from "./state.js";
 import { themeOf } from "./art.js";
 
-export const PHASES = ["Reading your prompt", "Composing the scene", "Mixing the colors", "Painting the details", "Polishing the light"];
+export const PHASES = [tr("Reading your prompt"), tr("Composing the scene"), tr("Mixing the colors"), tr("Painting the details"), tr("Polishing the light")];
 
 const abortError = () => new DOMException("Generation stopped.", "AbortError");
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
@@ -12,17 +13,17 @@ export function enrich(prompt, config) {
   const style = styleById(config.style);
   const parts = [prompt.trim().replace(/[.\s]+$/, ""), themeOf(prompt).mood];
   if (style.hint) parts.push(style.hint);
-  parts.push("balanced composition", "rich detail");
+  parts.push(tr("balanced composition"), tr("rich detail"));
   return parts.join(", ");
 }
 
 function replyFor(prompt, config, count, variationOf) {
   const theme = themeOf(prompt);
   const style = styleById(config.style);
-  const looks = style.id === "none" ? "" : ` in a ${style.name.toLowerCase()} treatment`;
-  if (variationOf) return `Here ${count === 1 ? "is a new take" : `are ${count} new takes`} on that image: same idea, different light and details.`;
-  const lead = count === 1 ? "Here it is" : `Here are ${count} images`;
-  return `${lead}: ${theme.label}${looks}, with ${theme.mood}. Open one to see it full size, or ask for variations.`;
+  if (variationOf) return plural(count, "Here is a new take on that image: same idea, different light and details.", "Here are {count} new takes on that image: same idea, different light and details.");
+  const params = { subject: theme.label, mood: theme.mood, style: style.name.toLowerCase() };
+  if (style.id === "none") return plural(count, "Here it is: {subject}, with {mood}. Open it to see it full size, or ask for variations.", "Here are {count} images: {subject}, with {mood}. Open one to see it full size, or ask for variations.", params);
+  return plural(count, "Here it is: {subject} in a {style} style, with {mood}. Open it to see it full size, or ask for variations.", "Here are {count} images: {subject} in a {style} style, with {mood}. Open one to see it full size, or ask for variations.", params);
 }
 
 /**

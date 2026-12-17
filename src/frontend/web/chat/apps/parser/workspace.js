@@ -1,3 +1,4 @@
+import { tr } from "../../js/core/i18n.js";
 import { el, icon } from "../../js/ui/dom.js";
 import { Menu } from "../../js/ui/menu.js";
 import { logger } from "../../js/core/log.js";
@@ -36,23 +37,23 @@ export default class ParserWorkspace {
       this.dock.refresh();
       if (change !== "move") this.panel.refreshNode();
     });
-    this.run = el("button", { type: "button", class: "btn btn-primary pw-run", onclick: () => this.execute() }, icon("play", "icon-sm"), el("span", { text: "Run" }));
-    this.schemaBtn = el("button", { type: "button", class: "btn pw-ghost", title: "Show the JSON Schema", onclick: () => this.dock.toggleSchema() }, icon("braces", "icon-sm"), el("span", { class: "pw-label", text: "Schema" }));
-    this.templatesBtn = el("button", { type: "button", class: "btn pw-ghost", title: "Load a ready-made example", "aria-haspopup": "menu", onclick: () => this.openTemplates() },
-      icon("list", "icon-sm pw-icon-narrow"), el("span", { class: "pw-label", text: "Templates" }), icon("chevron", "icon-sm pw-chevron"));
+    this.run = el("button", { type: "button", class: "btn btn-primary pw-run", onclick: () => this.execute() }, icon("play", "icon-sm"), el("span", { text: tr("Run") }));
+    this.schemaBtn = el("button", { type: "button", class: "btn pw-ghost", title: tr("Show the JSON Schema"), onclick: () => this.dock.toggleSchema() }, icon("braces", "icon-sm"), el("span", { class: "pw-label", text: tr("Schema") }));
+    this.templatesBtn = el("button", { type: "button", class: "btn pw-ghost", title: tr("Load a ready-made example"), "aria-haspopup": "menu", onclick: () => this.openTemplates() },
+      icon("list", "icon-sm pw-icon-narrow"), el("span", { class: "pw-label", text: tr("Templates") }), icon("chevron", "icon-sm pw-chevron"));
     this.templatesMenu = new Menu(document.body.appendChild(el("div", { class: "menu", role: "menu", hidden: true })));
-    this.panelBtn = el("button", { type: "button", class: "icon-btn pw-panel-btn", title: "Configuration", "aria-label": "Configuration", onclick: () => this.node.classList.toggle("is-panel-open") }, icon("panel"));
+    this.panelBtn = el("button", { type: "button", class: "icon-btn pw-panel-btn", title: tr("Configuration"), "aria-label": tr("Configuration"), onclick: () => this.node.classList.toggle("is-panel-open") }, icon("panel"));
     this.node = el("div", { class: "pw" },
       el("header", { class: "pw-top" },
         this.menuButton(),
-        el("button", { type: "button", class: "pw-back", "aria-label": "Back to the application", title: "Back to the application", onclick: () => this.onBack() }, icon("chevron", "icon-sm pw-back-icon")),
+        el("button", { type: "button", class: "pw-back", "aria-label": tr("Back to the application"), title: tr("Back to the application"), onclick: () => this.onBack() }, icon("chevron", "icon-sm pw-back-icon")),
         el("span", { class: "pw-badge" }, appIcon(this.id, this.name)),
         el("div", { class: "pw-title" },
           el("span", { class: "pw-name", text: this.name }),
-          el("span", { class: "pw-sub", text: "Uses the selected model · calls have a cost" })),
+          el("span", { class: "pw-sub", text: tr("Uses the selected model · calls have a cost") })),
         el("span", { class: "pw-spacer" }),
-        el("button", { type: "button", class: "btn pw-ghost", title: "Back to the initial example", onclick: () => this.resetAll() },
-          icon("retry", "icon-sm pw-icon-narrow"), el("span", { class: "pw-label", text: "Reset" })),
+        el("button", { type: "button", class: "btn pw-ghost", title: tr("Back to the initial example"), onclick: () => this.resetAll() },
+          icon("retry", "icon-sm pw-icon-narrow"), el("span", { class: "pw-label", text: tr("Reset") })),
         this.templatesBtn, this.schemaBtn, this.panelBtn, this.run),
       el("div", { class: "pw-main" },
         el("div", { class: "pw-stage" }, this.board.node, buildPalette(this.board), buildZoomBar(this.board, schema), this.dock.node),
@@ -71,7 +72,7 @@ export default class ParserWorkspace {
       this.panel.draw();
     } catch (error) {
       log.error("parser options not loaded", error);
-      this.notify("Couldn't load the model list: using the default.");
+      this.notify(tr("Couldn't load the model list: using the default."));
     }
   }
 
@@ -92,7 +93,7 @@ export default class ParserWorkspace {
   openTemplates() {
     const current = this.draft.config.template;
     this.templatesMenu.open(this.templatesBtn, [
-      { title: "Templates" },
+      { title: tr("Templates") },
       ...TEMPLATES.map((template) => ({
         label: template.name, hint: template.hint, checked: template.id === current,
         onSelect: () => this.applyTemplate(template.id),
@@ -105,7 +106,7 @@ export default class ParserWorkspace {
     const template = templateById(id);
     this.draft.applyTemplate(template);
     this.refreshAll();
-    this.notify(`Template loaded: ${template.name}.`);
+    this.notify(tr("Template loaded: {name}.", { name: template.name }));
   }
 
   refreshAll() {
@@ -120,7 +121,7 @@ export default class ParserWorkspace {
   resetAll() {
     this.draft.reset();
     this.refreshAll();
-    this.notify("Initial example restored.");
+    this.notify(tr("Initial example restored."));
   }
 
   async execute() {
@@ -129,27 +130,27 @@ export default class ParserWorkspace {
     if (!config.text.trim()) {
       this.panel.show("testo");
       this.node.classList.add("is-panel-open");
-      this.notify("Write or upload a text to analyze.");
+      this.notify(tr("Write or upload a text to analyze."));
       return;
     }
-    const problem = schema.root && schema.children(schema.root.id).length ? schema.problem() : "Add at least one field to the schema.";
+    const problem = schema.root && schema.children(schema.root.id).length ? schema.problem() : tr("Add at least one field to the schema.");
     if (problem) {
       this.notify(problem);
       return;
     }
     this.running = true;
     this.run.disabled = true;
-    this.run.lastChild.textContent = "Running…";
+    this.run.lastChild.textContent = tr("Running…");
     this.dock.start();
     try {
       this.dock.finish(await runParser(this.service, this.draft));
     } catch (error) {
       log.error("run failed", error);
-      this.dock.fail(error.message || "Run failed.");
+      this.dock.fail(error.message || tr("Run failed."));
     } finally {
       this.running = false;
       this.run.disabled = false;
-      this.run.lastChild.textContent = "Run";
+      this.run.lastChild.textContent = tr("Run");
     }
   }
 }

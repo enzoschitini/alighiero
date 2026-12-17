@@ -1,3 +1,4 @@
+import { tr } from "./core/i18n.js";
 import { DEBUG, logger } from "./core/log.js";
 
 const log = logger("turn-controller");
@@ -16,7 +17,7 @@ export class TurnController {
     const message = text.trim();
     if (!message) return false;
     if (this.store.busy) {
-      this.toast.show("A response is in progress: wait for it to finish.");
+      this.toast.show(tr("A response is in progress: wait for it to finish."));
       return false;
     }
     this.run(message, replaceLast).catch((error) => log.error("turn not completed", error));
@@ -39,9 +40,9 @@ export class TurnController {
       this.composer.renderPicked();
       for await (const event of this.api.chat(body, this.abort.signal)) turn.view.handle(event);
       if (turn.view.outcome === "failed") failure = turn.view.errorMessage;
-      else if (!turn.view.outcome) failure = "the connection closed before the end";
+      else if (!turn.view.outcome) failure = tr("the connection closed before the end");
     } catch (error) {
-      failure = error.name === "AbortError" ? "the server did not confirm the stop" : error.message;
+      failure = error.name === "AbortError" ? tr("the server did not confirm the stop") : error.message;
       log.error("stream interrupted", error);
     }
     this.abort = null;
@@ -60,7 +61,7 @@ export class TurnController {
         return;
       } else if (replaceLast) {
         this.onSettled({ redraw: true });
-        this.toast.show(failure ? `Error: ${failure}. The previous response was kept.` : "Stopped: the previous response was kept.");
+        this.toast.show(failure ? tr("Error: {error}. The previous response was kept.", { error: failure }) : tr("Stopped: the previous response was kept."));
         return;
       } else if (outcome === "discarded") {
         this.onSettled({ redraw: true });
@@ -100,7 +101,7 @@ export class TurnController {
       setTimeout(() => { if (this.abort === current) current.abort(); }, STOP_TIMEOUT_MS);
     } catch (error) {
       log.error("stop failed", error);
-      this.toast.show("Couldn't stop the agent.");
+      this.toast.show(tr("Couldn't stop the agent."));
       current.abort();
     }
   }

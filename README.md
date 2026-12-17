@@ -12,7 +12,9 @@ Chat in the terminal or in the browser, and inspect every run in a local tracing
 
 <br>
 
-### [Visit the website →](https://enzoschitini.github.io/alighiero/)
+### [Visit the website](https://enzoschitini.github.io/alighiero/) · [Try the live demo](https://alighiero.onrender.com)
+
+<sub>The demo is a test version on Render's free plan: the first visit takes a while to wake the server, and heavy work (large files to embed, long processing) can crash it until it restarts.</sub>
 
 [![Python](https://img.shields.io/badge/Python-3.14+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![LangChain](https://img.shields.io/badge/LangChain-Deep_Agents-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://docs.langchain.com/oss/python/deepagents/overview)

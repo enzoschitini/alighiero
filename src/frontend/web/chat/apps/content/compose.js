@@ -1,3 +1,4 @@
+import { plural, tr } from "../../js/core/i18n.js";
 import { LENGTHS, platformById, toneById } from "./state.js";
 
 /**
@@ -222,7 +223,7 @@ export function compose(batch, platformId, spec) {
   const platform = platformById(platformId);
   if (spec.manual != null) {
     const size = measure(platformId, [spec.manual]);
-    return { text: spec.manual, parts: [spec.manual], size, over: size > platform.limit, angle: "Edited by you" };
+    return { text: spec.manual, parts: [spec.manual], size, over: size > platform.limit, angle: tr("Edited by you") };
   }
   const P = PACKS[spec.language] ?? EN;
   const config = batch.config;
@@ -308,8 +309,8 @@ export function compose(batch, platformId, spec) {
 }
 
 function angleOf(spec, count, facts) {
-  const pieces = [`${toneById(spec.tone).name} voice`, count === 0 ? "hook only" : `${count} ${count === 1 ? "point" : "points"}`];
-  if (facts) pieces.push("grounded in your sources");
+  const pieces = [tr("{tone} voice", { tone: toneById(spec.tone).name }), count === 0 ? tr("hook only") : plural(count, "{count} point", "{count} points")];
+  if (facts) pieces.push(tr("grounded in your sources"));
   return pieces.join(" · ");
 }
 
@@ -321,26 +322,26 @@ export function interpret(text, spec) {
   const applied = [];
   const apply = (label, change) => { Object.assign(patch, change); applied.push(label); };
 
-  if (has(/\b(shorter|short|trim|cut|concise|brief|curto|curta|encurt|resum|reduz|mais curto|corto|breve|acort)/)) apply("Shorter", { shift: (spec.shift ?? 0) - (has(/\b(much|muito|mucho)\b/) ? 2 : 1) });
-  else if (has(/\b(longer|expand|detail|elaborate|longo|longa|detalh|amplia|aument|largo|extend)/)) apply("Longer", { shift: (spec.shift ?? 0) + 1 });
-  if (has(/\b(formal|professional|profission|serio|serious)/)) apply("More formal", { tone: "professional" });
-  else if (has(/\b(casual|friendly|amig|simpati|cercan|calid|warm)/)) apply("Friendlier", { tone: "friendly" });
-  else if (has(/\b(fun|funny|playful|humor|divertid|engracad|gracios|diverti)/)) apply("Playful", { tone: "playful" });
-  else if (has(/\b(bold|punch|strong|direct|ousad|impact|audaz|forte|fuerte|contundente)/)) apply("Bolder", { tone: "bold" });
-  else if (has(/\b(inspir|motivat|motiva)/)) apply("Inspiring", { tone: "inspiring" });
-  else if (has(/\b(informative|informativ|educat|didat|plain|simple)/)) apply("Informative", { tone: "informative" });
+  if (has(/\b(shorter|short|trim|cut|concise|brief|curto|curta|encurt|resum|reduz|mais curto|corto|breve|acort)/)) apply(tr("Shorter"), { shift: (spec.shift ?? 0) - (has(/\b(much|muito|mucho)\b/) ? 2 : 1) });
+  else if (has(/\b(longer|expand|detail|elaborate|longo|longa|detalh|amplia|aument|largo|extend)/)) apply(tr("Longer"), { shift: (spec.shift ?? 0) + 1 });
+  if (has(/\b(formal|professional|profission|serio|serious)/)) apply(tr("More formal"), { tone: "professional" });
+  else if (has(/\b(casual|friendly|amig|simpati|cercan|calid|warm)/)) apply(tr("Friendlier"), { tone: "friendly" });
+  else if (has(/\b(fun|funny|playful|humor|divertid|engracad|gracios|diverti)/)) apply(tr("Playful"), { tone: "playful" });
+  else if (has(/\b(bold|punch|strong|direct|ousad|impact|audaz|forte|fuerte|contundente)/)) apply(tr("Bolder"), { tone: "bold" });
+  else if (has(/\b(inspir|motivat|motiva)/)) apply(tr("Inspiring"), { tone: "inspiring" });
+  else if (has(/\b(informative|informativ|educat|didat|plain|simple)/)) apply(tr("Informative"), { tone: "informative" });
   if (has(/\b(emoji|emojis)\b/)) {
     const off = has(/\b(no|without|remove|drop|sem|tira|retira|quita|sin)\b[^.]*\bemojis?\b/);
-    apply(off ? "No emoji" : "With emoji", { emoji: !off });
+    apply(off ? tr("No emoji") : tr("With emoji"), { emoji: !off });
   }
   if (has(/\b(cta|call to action|chamada|llamada)/)) {
     const off = has(/\b(no|without|remove|drop|sem|tira|retira|quita|sin)\b[^.]*\b(cta|call|chamada|llamada)/);
-    apply(off ? "No call to action" : "With call to action", { cta: !off });
+    apply(off ? tr("No call to action") : tr("With call to action"), { cta: !off });
   }
-  if (has(/\b(portugues|portuguese|brasil)/)) apply("Portuguese", { language: "pt" });
-  else if (has(/\b(spanish|espanol|espanhol|castellano)/)) apply("Spanish", { language: "es" });
-  else if (has(/\b(english|ingles)/)) apply("English", { language: "en" });
+  if (has(/\b(portugues|portuguese|brasil)/)) apply(tr("Portuguese"), { language: "pt" });
+  else if (has(/\b(spanish|espanol|espanhol|castellano)/)) apply(tr("Spanish"), { language: "es" });
+  else if (has(/\b(english|ingles)/)) apply(tr("English"), { language: "en" });
 
-  if (!applied.length) apply("New take", { seed: (spec.seed + 7919) >>> 0 });
+  if (!applied.length) apply(tr("New take"), { seed: (spec.seed + 7919) >>> 0 });
   return { patch, applied };
 }

@@ -1,3 +1,4 @@
+import { tr } from "../js/core/i18n.js";
 import { logger } from "../js/core/log.js";
 
 const log = logger("knowledge:store");
@@ -13,11 +14,11 @@ const extensionOf = (name) => (name.includes(".") ? name.split(".").pop().toLowe
 /** Valida um arquivo escolhido: devolve o texto do problema, ou "" se puder entrar na base. */
 export function problemWith(file, existing = []) {
   const ext = extensionOf(file.name);
-  if (!(ext in ACCEPTED)) return `“${file.name}”: unsupported type. Use TXT, PDF, DOCX or CSV.`;
-  if (file.size >= LIMIT_BYTES) return `“${file.name}”: must be smaller than 50 MB.`;
-  if (file.size === 0) return `“${file.name}”: the file is empty.`;
+  if (!(ext in ACCEPTED)) return tr("“{name}”: unsupported type. Use TXT, PDF, DOCX or CSV.", { name: file.name });
+  if (file.size >= LIMIT_BYTES) return tr("“{name}”: must be smaller than 50 MB.", { name: file.name });
+  if (file.size === 0) return tr("“{name}”: the file is empty.", { name: file.name });
   if (existing.some((item) => item.status !== "failed" && item.name.toLowerCase() === file.name.toLowerCase())) {
-    return `“${file.name}”: already in this base.`;
+    return tr("“{name}”: already in this base.", { name: file.name });
   }
   return "";
 }
@@ -125,7 +126,7 @@ export class KnowledgeStore {
         Object.assign(entry, event.file);
         this.emit();
       }
-      if (entry.status === "processing") throw new Error("The connection closed before processing finished.");
+      if (entry.status === "processing") throw new Error(tr("The connection closed before processing finished."));
       this.settle(id, entry);
       if (entry.cancelled) await this.api.deleteKnowledgeFile(id, entry.id);
     } catch (error) {

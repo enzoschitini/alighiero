@@ -1,6 +1,6 @@
+import { locale, tr } from "../../core/i18n.js";
 import { el } from "../../ui/dom.js";
 
-const LOCALE = "en-US";
 
 export function niceCeiling(value) {
   if (!(value > 0)) return 1;
@@ -11,9 +11,9 @@ export function niceCeiling(value) {
 
 export function periodLabel(iso, bucket) {
   const date = new Date(`${iso}T12:00:00`);
-  if (bucket === "month") return date.toLocaleDateString(LOCALE, { month: "short", year: "numeric" });
-  const day = date.toLocaleDateString(LOCALE, { day: "numeric", month: "short" });
-  return bucket === "week" ? `week of ${day}` : day;
+  if (bucket === "month") return date.toLocaleDateString(locale(), { month: "short", year: "numeric" });
+  const day = date.toLocaleDateString(locale(), { day: "numeric", month: "short" });
+  return bucket === "week" ? tr("week of {day}", { day }) : day;
 }
 
 /** Grafico a barre di una sola misura: una colonna per periodo, con valore al passaggio o con la tastiera. */
