@@ -11,15 +11,15 @@ import importlib.util
 import json
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
 pytest.importorskip("quickjs_rs")
 
 from src.frontend.tracing.smoke import runner as R  # noqa: E402
+from tests.support.paths import REPO_ROOT  # noqa: E402
 
-_RAIZ = Path(__file__).resolve().parents[1]
+_RAIZ = REPO_ROOT
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -258,6 +258,7 @@ def seeded(tmp_path_factory):
     return out
 
 
+@pytest.mark.slow
 def test_smoke_todas_as_rotas_passam(seeded):
     lines: list[str] = []
     report = R.run(seeded, out=lines.append, max_actions=10, max_runs=3)

@@ -6,7 +6,7 @@ from src.harness.model.llm_gateway import LLMGateway
 from src.harness.model.model_config import ModelConfig
 from src.agents.shared.subagents.writer import WriterSubagent
 from src.harness.toolkit.build_toolkit import ToolkitBuilder
-from tests.fakes import FAKE_GROUPS, FakeTavily, ScriptedChat, laura_prompts, laura_spec, tool_call, tool_round
+from tests.support.fakes import FAKE_GROUPS, FakeTavily, ScriptedChat, laura_prompts, laura_spec, tool_call, tool_round
 
 SKILL = "post-redes-sociais"
 SKILL_PATH = f"/prompts/skills/{SKILL}/SKILL.md"

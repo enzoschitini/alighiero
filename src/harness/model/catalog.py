@@ -1,6 +1,6 @@
 """Catálogo de modelos oferecidos pelas interfaces e interpretação da escolha.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_pricing.py`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/unit/harness/model/test_pricing.py`.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """O que o usuário escolheu para um turno e que as tools precisam saber, levado em config["configurable"].
 
-Como testar, na raiz do repositório: `uv run --with pytest python -m pytest tests/test_vector_db_tool.py`.
+Como testar, na raiz do repositório: `uv run --with pytest python -m pytest tests/integration/tools/test_vector_db_tool.py`.
 """
 
 import logging

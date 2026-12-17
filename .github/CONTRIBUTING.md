@@ -18,19 +18,15 @@ Fill in `.env`, which git ignores. The default agent needs only `OPENAI_API_KEY`
 ## Tests
 
 ```bash
-uv run python -m pytest tests                              # all tests
-uv run python -m pytest tests/test_agents.py               # one file
-uv run python -m pytest tests/test_agents.py -k laura      # tests matching a name
+uv run python -m pytest                                    # all tests except live
+uv run python -m pytest tests/unit                         # only unit tests (fast)
+uv run python -m pytest tests/integration/agents/test_agents.py -k laura   # one file, tests matching a name
+uv run python -m pytest -m live                            # real models: costs money
 ```
 
-The tests run offline and cost nothing. Always pass `tests`: a bare `pytest` also collects `docs/python-standards/tests` and fails at import.
+The tests run offline and cost nothing, except `tests/live/`, which runs only with `-m live`. They are grouped by kind (`unit`, `integration`, `architecture`, `smoke`, `live`); [tests/README.md](../tests/README.md) explains where a new test goes.
 
-**Two tests in `tests/test_layers.py` already fail**, because `src/embedding`, `src/extract`, `src/logging` and `src/vector_store` sit outside the layers:
-
-- `test_no_layer_imports_what_it_may_not`
-- `test_only_the_layers_hold_code_in_the_package`
-
-Every other test should pass. Since these two stay red, read their output to check that your change adds nothing to either list.
+Every test should pass. `src/embedding`, `src/extract`, `src/logging` and `src/vector_store` still sit outside the layers: `tests/architecture/test_layers.py` lists those known imports and passes with them, and fails if your change adds a new one.
 
 No linter, formatter or type checker is configured, and the repository has no CI workflows, so run the tests yourself. `docs/python-standards/` is a standalone template with its own configuration, not the rules of this repository.
 
@@ -50,7 +46,7 @@ The tracing dashboard (`uv run python -m src.frontend.tracing`) only reads local
 
 ## Layer rules
 
-`tests/test_layers.py` enforces the direction of dependencies inside `src/`:
+`tests/architecture/test_layers.py` enforces the direction of dependencies inside `src/`:
 
 ```
 storage  <-  harness  <-  agents, applications  <-  frontend
@@ -94,7 +90,7 @@ The default branch on GitHub is `production`.
    git checkout -b your-branch-name
    ```
 2. Make your change and add or update tests.
-3. Run `uv run python -m pytest tests`.
+3. Run `uv run python -m pytest`.
 4. Push your branch and open a pull request against `production`.
 
 What the history shows, as habits rather than enforced rules:

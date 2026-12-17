@@ -22,7 +22,7 @@ from src.harness.model.model_config import ModelConfig
 from src.harness.streaming import AgentStreamer, EventKind, Phase
 from src.harness.toolkit.build_toolkit import ToolkitBuilder
 from src.harness.toolkit.side_channel import SideChannel
-from tests.fakes import FakeVectorDb, ScriptedChat, deep_spec, tool_call, tool_round
+from tests.support.fakes import FakeVectorDb, ScriptedChat, deep_spec, tool_call, tool_round
 
 MODEL = ModelConfig.from_spec("openai:gpt-6.1-sol")
 INVENTED = "https://inventada.com/x"

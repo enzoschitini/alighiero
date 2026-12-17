@@ -9,9 +9,11 @@ Alighiero is a set of LLM agents built on LangChain Deep Agents (`deepagents`), 
 ```bash
 uv sync                                            # create .venv and install from uv.lock
 
-uv run python -m pytest tests                      # all tests (offline, no API cost)
-uv run python -m pytest tests/test_agents.py       # one file
-uv run python -m pytest tests/test_agents.py -k laura   # tests matching a name
+uv run python -m pytest                            # all tests except `live` (offline, no API cost)
+uv run python -m pytest tests/unit                 # one kind: unit, integration, architecture, smoke
+uv run python -m pytest tests/integration/agents/test_agents.py -k laura   # one file, tests matching a name
+uv run python -m pytest -m "not slow"              # skip the slowest tests
+uv run python -m pytest -m live                    # real models, paid (keys in .env)
 
 uv run alighiero [web tracing cli] [--agent NAME]       # launcher: menu (or names) to start several interfaces in one terminal
 uv run python -m src.frontend.cli [--agent laura|laura-deep]
@@ -22,7 +24,7 @@ uv run python -m src.applications.parser "text"
 uv run python -m src.extract.runner                     # extract the sample files to Markdown
 ```
 
-Always pass `tests` to pytest: a bare `pytest` also collects `docs/python-standards/tests` and fails at import.
+`testpaths` limits pytest to `tests/`. Tests are grouped by kind first (`unit/`, `integration/`, `architecture/`, `smoke/`, `live/`), then mirror `src/`; shared fakes live in `tests/support/`. Where to put a new test and the conventions are in `tests/README.md`, and every folder has its own README. `live` tests are skipped unless `-m` names `live` (`tests/conftest.py`).
 
 The CLI, web chat, events, parser and `src/agents/laura_deep/eval/run.py` call paid APIs (`run.py --list` is free). Keys come from `.env` (template: `.env.example`). There is no linter, formatter or type checker configured for the project; `docs/python-standards/` is a standalone template with its own config, not this repo's rules.
 
@@ -32,7 +34,7 @@ Many modules state in their docstring how to test them ("Teste (sem custo)" / "C
 
 ### Layers
 
-`tests/test_layers.py` enforces the dependency direction inside `src/`:
+`tests/architecture/test_layers.py` enforces the dependency direction inside `src/`:
 
 ```
 storage  <-  harness  <-  agents, applications  <-  frontend
@@ -42,7 +44,7 @@ storage  <-  harness  <-  agents, applications  <-  frontend
 - `agents` and `applications` do not import each other.
 - `frontend` reaches them only through `agents/catalog.py` and `applications/catalog.py`; `frontend/cli`, `web`, `tracing` and `events` do not import one another.
 
-`src/embedding`, `src/extract`, `src/logging` and `src/vector_store` sit outside these layers, so two tests in `test_layers.py` currently fail. Treat those two failures as pre-existing, and do not add new imports that widen the list.
+`src/embedding`, `src/extract`, `src/logging` and `src/vector_store` sit outside these layers. `test_layers.py` lists that debt item by item (`KNOWN_LOOSE_PACKAGES`, `KNOWN_VIOLATIONS`) and passes with it; it fails on a new forbidden import. Do not add to those lists to make a new import pass; remove an item when its import is gone.
 
 ### How an agent is assembled
 
@@ -74,7 +76,7 @@ An application is registered in three places: `applications/catalog.py`, `RUNNER
 ## Conventions
 
 - Comments and docstrings are in Portuguese; identifiers are in English. Every user-facing text (CLI, web chat, launcher, errors, logs, argparse help) is written in English. The agents' prompts (`prompts/**/*.md`) are in Portuguese.
-- The web chat is translated into Portuguese and Italian (language picker in Settings > Appearance; changing it reloads the page). Wrap every new visible string in `tr("English text")` or `plural(n, "{count} x", "{count} xs")` from `js/core/i18n.js`, with a literal first argument and whole sentences with `{placeholders}`, and add the translations to `js/i18n/pt.js` and `it.js`. `uv run python -m src.frontend.web.i18n --missing pt` lists what is missing; `tests/test_web_i18n.py` fails on missing or unused keys. Static `index.html` texts are translated on load. Fixed texts the server sends in English (application catalog, agent descriptions, suggestions, skills and modes, the default knowledge base) are translated as they arrive by `js/core/server_texts.js`; their keys come from the Python catalogs (`data_keys` in `src/frontend/web/i18n.py`), so changing one of those texts also needs new translations. `blog/`, `js/ui/dom.js`, `clipboard.js`, `markdown.js` and `js/core/log.js` are also bundled into the public website and must not import `i18n.js` (the blog has its own `blog/i18n.js`).
+- The web chat is translated into Portuguese and Italian (language picker in Settings > Appearance; changing it reloads the page). Wrap every new visible string in `tr("English text")` or `plural(n, "{count} x", "{count} xs")` from `js/core/i18n.js`, with a literal first argument and whole sentences with `{placeholders}`, and add the translations to `js/i18n/pt.js` and `it.js`. `uv run python -m src.frontend.web.i18n --missing pt` lists what is missing; `tests/unit/frontend/web/test_web_i18n.py` fails on missing or unused keys. Static `index.html` texts are translated on load. Fixed texts the server sends in English (application catalog, agent descriptions, suggestions, skills and modes, the default knowledge base) are translated as they arrive by `js/core/server_texts.js`; their keys come from the Python catalogs (`data_keys` in `src/frontend/web/i18n.py`), so changing one of those texts also needs new translations. `blog/`, `js/ui/dom.js`, `clipboard.js`, `markdown.js` and `js/core/log.js` are also bundled into the public website and must not import `i18n.js` (the blog has its own `blog/i18n.js`).
 - Entry points insert the repo root into `sys.path` before importing (hence `# noqa: E402`), so they also run with the editor's Play button. Keep it.
 
 ## Outdated documentation

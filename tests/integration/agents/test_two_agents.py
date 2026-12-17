@@ -1,7 +1,7 @@
 """Os dois agentes do catálogo: a Laura Quick (busca direta) e a Laura Deep (pesquisa em equipe). Offline."""
 from src.agents.catalog import AGENTS, DEFAULT_AGENT, load_agent
 from src.harness.toolkit.build_toolkit import ToolkitBuilder
-from tests.fakes import deep_spec, laura_spec
+from tests.support.fakes import deep_spec, laura_spec
 
 WEB_AND_BASE = ("tavily", "vector_db")
 

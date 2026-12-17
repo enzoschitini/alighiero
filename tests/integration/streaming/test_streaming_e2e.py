@@ -8,6 +8,7 @@ from dataclasses import replace
 
 from langchain_core.messages import AIMessage, AIMessageChunk
 from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
+import pytest
 
 from src.harness.builder import AgentBuilder
 from src.harness.model.llm_gateway import LLMGateway
@@ -17,8 +18,8 @@ from src.harness.streaming import AgentStreamer, EventKind, Phase, Visibility
 from src.harness.streaming.adapters import ListSink
 from src.harness.toolkit.build_toolkit import ToolkitBuilder
 from src.harness.toolkit.side_channel import SideChannel
-from tests.fakes import FakeTavily, PlainResearcher, internet_search, laura_spec, read_skill, search, tool_call, tool_round
-from tests.fakes_stream import StreamingScriptedChat
+from tests.support.fakes import FakeTavily, PlainResearcher, internet_search, laura_spec, read_skill, search, tool_call, tool_round
+from tests.support.fakes_stream import StreamingScriptedChat
 
 ANSWER = "Resposta final com alguns fatos importantes sobre o assunto."
 USER = [{"role": "user", "content": "oi"}]
@@ -158,6 +159,7 @@ class Slow(StreamingScriptedChat):
             threading.Event().wait(0.02)
 
 
+@pytest.mark.slow
 def test_cancel_emits_cancelled_and_closes():
     agent, gw = build(Slow())
     handle = AgentStreamer(agent, gw).start(USER)

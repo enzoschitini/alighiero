@@ -9,8 +9,8 @@ import pytest
 
 from src.harness.streaming import AgentStreamer
 from src.harness.tracing.backfill_costs import CostBackfill
-from tests.test_streaming_e2e import DelegatingStream, build, run
-from tests.test_tracing import make_tracer
+from tests.integration.streaming.test_streaming_e2e import DelegatingStream, build, run
+from tests.integration.tracing.test_tracing import make_tracer
 
 PRICE = (1000.0, 2000.0)
 

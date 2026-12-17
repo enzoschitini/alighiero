@@ -26,7 +26,7 @@ from src.storage.base import AnyOf, StorageError
 from src.storage.factory import Storage, StorageSettings
 from src.storage.local import LocalFileStore, LocalJsonCollection, LocalJsonDatabase
 from src.storage.migrate_src_data import LocalDatabaseMigration, main
-from tests.storage_worker import insert_many
+from tests.support.storage_worker import insert_many
 
 
 @pytest.fixture
@@ -134,6 +134,7 @@ def test_busy_lock_times_out(tmp_path, monkeypatch):
         items.insert({"id": "a"})
 
 
+@pytest.mark.slow
 def test_two_processes_insert_without_losing_documents(tmp_path):
     path = str(tmp_path / "items.json")
     context = multiprocessing.get_context("spawn")

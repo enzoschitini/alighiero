@@ -1,9 +1,8 @@
 """Os caminhos do projeto saem de um só lugar e os dados locais ficam em `local_database/`, fora de `src`."""
-from pathlib import Path
-
 from src.harness import paths
+from tests.support.paths import REPO_ROOT
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = REPO_ROOT
 
 
 def test_package_and_local_database_dirs():

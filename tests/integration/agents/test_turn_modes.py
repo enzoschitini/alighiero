@@ -10,7 +10,7 @@ from src.harness.model.llm_gateway import LLMGateway
 from src.harness.model.model_config import ModelConfig
 from src.harness.prompts.user_instructions import MODES_KEY
 from src.harness.spec import AgentSpecError, TurnMode
-from tests.fakes import ScriptedChat, deep_spec
+from tests.support.fakes import ScriptedChat, deep_spec
 
 MODEL = ModelConfig.from_spec("openai:gpt-6.1-sol")
 HEADING = "## Deep Research ligado pelo usuário"

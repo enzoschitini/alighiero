@@ -6,15 +6,16 @@ import json
 from pathlib import Path
 
 from langchain_core.messages import AIMessage
+import pytest
 
 from src.harness.model.model_config import ModelConfig
 from src.harness.runtime import AgentRuntime
 from src.harness.streaming import AgentStreamer
 from src.harness.tracing import TraceOptions, Tracer, build_config_snapshot
 from src.harness.tracing.serialize import clip_str, to_json_safe
-from tests.fakes import laura_spec, search, tool_round
-from tests.fakes_stream import StreamingScriptedChat
-from tests.test_streaming_e2e import ANSWER, USER, Boom, DelegatingStream, Slow, build, run
+from tests.support.fakes import laura_spec, search, tool_round
+from tests.support.fakes_stream import StreamingScriptedChat
+from tests.integration.streaming.test_streaming_e2e import ANSWER, USER, Boom, DelegatingStream, Slow, build, run
 
 ALL_FILES = {"run.json", "conversation.json", "spans.json", "llm_calls.json", "tool_calls.json", "subagents.json",
              "events.json", "response.json", "sources.json", "errors.json"}
@@ -118,6 +119,7 @@ def test_error_run_is_recorded(tmp_path):
     assert tracer.list_runs()[0]["status"] == "error"
 
 
+@pytest.mark.slow
 def test_cancelled_run_is_recorded(tmp_path):
     from src.harness.streaming import EventKind, Phase
     tracer = make_tracer(tmp_path)

@@ -1,6 +1,6 @@
 """Skills desligadas pelo usuário para um turno: saem da lista do system prompt e não podem ser lidas.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_skill_selection.py`; confere a lista,
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_skill_selection.py`; confere a lista,
 o aviso ao modelo e o bloqueio de leitura.
 """
 

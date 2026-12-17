@@ -7,7 +7,7 @@ import json
 from langchain_core.messages import AIMessageChunk
 from langchain_core.outputs import ChatGenerationChunk
 
-from tests.fakes import ScriptedChat
+from tests.support.fakes import ScriptedChat
 
 
 class StreamingScriptedChat(ScriptedChat):

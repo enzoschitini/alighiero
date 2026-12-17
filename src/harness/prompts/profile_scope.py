@@ -3,7 +3,7 @@
 O registro do deepagents é global por modelo e mescla perfis; aqui a entrada volta ao que era depois da criação.
 Usa o registro privado da biblioteca (verificado na 0.7.19).
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_agents.py -k profile`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_agents.py -k profile`.
 """
 
 from __future__ import annotations

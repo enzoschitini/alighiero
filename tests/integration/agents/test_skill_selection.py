@@ -10,7 +10,7 @@ from src.harness.model.llm_gateway import LLMGateway
 from src.harness.model.model_config import ModelConfig
 from src.harness.prompts.skill_selection import DISABLED_SKILLS_KEY
 from src.harness.toolkit.build_toolkit import ToolkitBuilder
-from tests.fakes import FAKE_GROUPS, FakeTavily, ScriptedChat, laura_spec, tool_call, tool_round
+from tests.support.fakes import FAKE_GROUPS, FakeTavily, ScriptedChat, laura_spec, tool_call, tool_round
 
 POST_SKILL = "/prompts/skills/post-redes-sociais/SKILL.md"
 

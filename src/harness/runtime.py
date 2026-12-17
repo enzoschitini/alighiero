@@ -1,6 +1,6 @@
 """AgentRuntime: o padrão que toda interface usa para subir e manter um agente.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_agents.py -k "runtime or model"`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_agents.py -k "runtime or model"`.
 """
 
 from __future__ import annotations

@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from src.harness.prompts.agent_prompts import format_today
-from tests.fakes import laura_prompts
+from tests.support.fakes import laura_prompts
 
 
 def test_format_today_is_in_portuguese_regardless_of_locale():

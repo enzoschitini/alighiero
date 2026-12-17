@@ -17,7 +17,7 @@ from src.harness.runtime import AgentRuntime
 from src.harness.spec import AgentSpec, AgentSpecError, MemorySettings, PromptSpec
 from src.storage.factory import StorageSettings
 from src.harness.subagents.base import SubagentDef
-from tests.fakes import FakeTavily, ScriptedChat
+from tests.support.fakes import FakeTavily, ScriptedChat
 
 MODEL = ModelConfig.from_spec("openai:gpt-6.1-sol")
 

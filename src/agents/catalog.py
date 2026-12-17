@@ -1,7 +1,7 @@
 """Catálogo de agentes: o único lugar de `agents` que as interfaces consultam.
 
 Agente novo: criar a pasta dele e acrescentar uma linha em `AGENTS`.
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_agents.py -k agent`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_agents.py -k agent`.
 """
 
 from collections.abc import Callable
