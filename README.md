@@ -192,3 +192,9 @@ uv run python -m pytest -m live  # real models, costs money
 ```
 
 The tests run offline and cost nothing, apart from `tests/live/`. They are grouped into unit, integration, architecture, smoke and live tests; [tests/README.md](tests/README.md) has the commands and conventions. Every test should pass.
+
+---
+
+## **License and authorship**
+
+Copyright 2026 Enzo Schitini. Alighiero is released under the [Apache License 2.0](LICENSE). You may use, modify and redistribute it, but you must keep the copyright notice and the [NOTICE](NOTICE) file and state any changes you make. The name "Alighiero" and its author attribution are not licensed for use as your own.
