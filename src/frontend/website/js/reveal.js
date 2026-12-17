@@ -13,6 +13,7 @@ const PIECES = [
   [".files span", "pop", 60], [".said", "right", 0, 60], [".answer", "left", 0, 130], [".c-term pre", "up", 0, 60],
 
   [".price > p", "up"], [".chrome", "zoom"], [".price li", "up", 60], [".price .actions", "up"],
+  [".demo-grid > div:first-child > *", "left", 50], [".demo-notes > div", "right", 60],
   [".eco-side h2, .eco-side > p", "left", 50], [".slab", "flip"],
   [".run .center > *", "up", 50],
   [".faq-grid > div:first-child > *", "left", 50], [".faq details", "right", 30],

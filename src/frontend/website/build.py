@@ -17,6 +17,7 @@ WEB = Path(__file__).resolve().parent
 ROOT = WEB.parents[2]
 CHAT = ROOT / "src" / "frontend" / "web" / "chat"
 REPO = "https://github.com/enzoschitini/alighiero"
+DEMO = "https://alighiero.onrender.com"
 
 # molde -> página gerada. Uma página nova (por exemplo, a de uma aplicação) entra aqui.
 PAGES = {
@@ -63,6 +64,7 @@ def render(template: str, page: Path) -> str:
     home = ROOT / "index.html"
     values = {
         "repo": REPO,
+        "demo": DEMO,
         "root": "" if page.parent == ROOT else relative(ROOT, page) + "/",
         "web": "" if page.parent == WEB else relative(WEB, page) + "/",
         "home": "" if page == home else relative(home, page),
