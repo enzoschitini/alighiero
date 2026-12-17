@@ -93,7 +93,7 @@ export class Sidebar {
       const folders = folderNames(sessions);
       const nodes = [
         ...(starred.length ? [this.section("Pinned", starred.map((item) => this.row(item)))] : []),
-        ...(folders.length ? [this.section("Folders", folders.map((name) => this.folder(name)))] : []),
+        ...(folders.length ? [this.section("Folders", folders.map((name) => this.folder(name)), this.foldersToggle(folders))] : []),
         ...(recent.length || folders.length ? [this.recent(recent)] : []),
       ];
       this.history.replaceChildren(...(nodes.length ? nodes : [el("p", { class: "side-empty", text: "No conversations" })]));
@@ -102,8 +102,21 @@ export class Sidebar {
     }
   }
 
-  section(title, nodes) {
-    return el("div", { class: "side-section" }, el("h2", { class: "side-heading", text: title }), ...nodes);
+  section(title, nodes, action = null) {
+    const heading = action
+      ? el("div", { class: "side-heading-row" }, el("h2", { class: "side-heading", text: title }), action)
+      : el("h2", { class: "side-heading", text: title });
+    return el("div", { class: "side-section" }, heading, ...nodes);
+  }
+
+  /** Botão do cabeçalho "Folders": fecha todas as pastas e, depois, volta a abri-las. */
+  foldersToggle(folders) {
+    const allClosed = folders.every((name) => this.closedFolders().includes(name));
+    const label = allClosed ? "Expand all folders" : "Collapse all folders";
+    return iconButton(allClosed ? "expand-all" : "collapse-all", label, "icon-btn side-heading-action", () => {
+      this.prefs.set("closedFolders", allClosed ? [] : [...folders]);
+      this.render({ sessions: this.sessions, session: this.current });
+    });
   }
 
   /** La sezione delle chat sciolte accetta il rilascio di una chat che sta in una cartella. */
