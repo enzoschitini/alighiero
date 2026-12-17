@@ -1,5 +1,6 @@
 import { el, icon } from "../../js/ui/dom.js";
 import { logger } from "../../js/core/log.js";
+import { tr } from "../../js/core/i18n.js";
 import { appIcon } from "../../js/views/app_icon.js";
 import { Thread } from "./chat.js";
 import { Lightbox } from "./lightbox.js";
@@ -52,7 +53,7 @@ export default class ImagesWorkspace {
       actions: { download: (entry) => this.download(entry), vary: (entry) => this.vary(entry), reuse: (entry) => this.reuse(entry) },
     });
 
-    this.input = el("textarea", { class: "iw-input", rows: 1, placeholder: "Describe the image you want to see…", "aria-label": "Image prompt", maxlength: 1500 });
+    this.input = el("textarea", { class: "iw-input", rows: 1, placeholder: tr("Describe the image you want to see…"), "aria-label": tr("Image prompt"), maxlength: 1500 });
     this.input.addEventListener("input", () => this.syncInput());
     this.input.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -60,28 +61,28 @@ export default class ImagesWorkspace {
         this.submit();
       } else if (event.key === "Escape" && this.running) this.stop();
     });
-    this.send = el("button", { type: "button", class: "iw-send", "aria-label": "Generate", title: "Generate (Enter)", onclick: () => this.submit() },
+    this.send = el("button", { type: "button", class: "iw-send", "aria-label": tr("Generate"), title: tr("Generate (Enter)"), onclick: () => this.submit() },
       icon("sparkle", "iw-send-go"), icon("stop", "iw-send-stop"));
-    this.surprise = el("button", { type: "button", class: "iw-ghost-btn", title: "Fill in a random idea", onclick: () => this.surpriseMe() },
-      icon("shuffle", "icon-sm"), el("span", { text: "Surprise me" }));
+    this.surprise = el("button", { type: "button", class: "iw-ghost-btn", title: tr("Fill in a random idea"), onclick: () => this.surpriseMe() },
+      icon("shuffle", "icon-sm"), el("span", { text: tr("Surprise me") }));
     this.estimate = el("span", { class: "iw-estimate" });
-    this.clearBtn = el("button", { type: "button", class: "btn iw-ghost", title: "Remove every image from this chat", onclick: () => this.clearChat() }, el("span", { text: "Clear chat" }));
+    this.clearBtn = el("button", { type: "button", class: "btn iw-ghost", title: tr("Remove every image from this chat"), onclick: () => this.clearChat() }, el("span", { text: tr("Clear chat") }));
     this.panelBtn = el("button", {
-      type: "button", class: "icon-btn iw-panel-btn", title: "Settings", "aria-label": "Settings", onclick: () => this.node.classList.toggle("is-panel-open"),
+      type: "button", class: "icon-btn iw-panel-btn", title: tr("Settings"), "aria-label": tr("Settings"), onclick: () => this.node.classList.toggle("is-panel-open"),
     }, icon("sliders"));
 
     this.node = el("div", { class: "iw" },
       el("header", { class: "iw-top" },
         this.menuButton(),
-        el("button", { type: "button", class: "iw-back", "aria-label": "Back to the application", title: "Back to the application", onclick: () => this.onBack() }, icon("chevron", "icon-sm iw-back-icon")),
+        el("button", { type: "button", class: "iw-back", "aria-label": tr("Back to the application"), title: tr("Back to the application"), onclick: () => this.onBack() }, icon("chevron", "icon-sm iw-back-icon")),
         el("span", { class: "iw-badge" }, appIcon(this.id, this.name)),
         el("div", { class: "iw-title" },
           el("span", { class: "iw-name", text: this.name }),
-          el("span", { class: "iw-sub", text: "Preview · images are simulated in your browser" })),
+          el("span", { class: "iw-sub", text: tr("Preview · images are simulated in your browser") })),
         el("span", { class: "iw-spacer" }),
         this.clearBtn, this.panelBtn),
       el("div", { class: "iw-main" },
-        el("section", { class: "iw-chat", "aria-label": "Chat" },
+        el("section", { class: "iw-chat", "aria-label": tr("Chat") },
           this.thread.node,
           el("div", { class: "iw-dock" },
             el("div", { class: "iw-composer" }, this.input,
@@ -121,7 +122,7 @@ export default class ImagesWorkspace {
   }
 
   surpriseMe() {
-    const options = SUGGESTIONS.filter((text) => text !== this.input.value);
+    const options = SUGGESTIONS.map(([, text]) => text).filter((text) => text !== this.input.value);
     this.fill(options[Math.floor(Math.random() * options.length)]);
   }
 
@@ -145,8 +146,8 @@ export default class ImagesWorkspace {
   setRunning(value) {
     this.running = value;
     this.send.classList.toggle("is-running", value);
-    this.send.setAttribute("aria-label", value ? "Stop" : "Generate");
-    this.send.title = value ? "Stop (Esc)" : "Generate (Enter)";
+    this.send.setAttribute("aria-label", value ? tr("Stop") : tr("Generate"));
+    this.send.title = value ? tr("Stop (Esc)") : tr("Generate (Enter)");
     this.syncInput();
   }
 
@@ -168,7 +169,7 @@ export default class ImagesWorkspace {
   /** Pede imagens: acrescenta a mensagem, mostra o "gerando" e, ao terminar, a resposta com as imagens. */
   async generate({ prompt, display = prompt, config = { ...this.draft.config }, seedBase = null, variationOf = null }) {
     if (this.running) {
-      this.notify("Wait for the current image, or stop it first.");
+      this.notify(tr("Wait for the current image, or stop it first."));
       return;
     }
     this.setRunning(true);
@@ -185,10 +186,10 @@ export default class ImagesWorkspace {
       this.thread.render();
     } catch (error) {
       pending.remove();
-      if (error.name === "AbortError") this.draft.add({ role: "note", text: "Generation stopped." });
+      if (error.name === "AbortError") this.draft.add({ role: "note", text: tr("Generation stopped.") });
       else {
         log.error("generation failed", error);
-        this.draft.add({ role: "note", text: "Something went wrong while creating the image. Try again." });
+        this.draft.add({ role: "note", text: tr("Something went wrong while creating the image. Try again.") });
       }
       this.thread.render();
     } finally {
@@ -202,7 +203,7 @@ export default class ImagesWorkspace {
   /** Variações de uma imagem: mesma ideia, mesmo tamanho e estilo, sementes novas. */
   vary({ image, message }) {
     this.generate({
-      prompt: message.prompt, display: `Variations of “${shorten(message.prompt)}”`, variationOf: image.id, seedBase: image.seed + 1,
+      prompt: message.prompt, display: tr("Variations of “{prompt}”", { prompt: shorten(message.prompt) }), variationOf: image.id, seedBase: image.seed + 1,
       config: { ...this.draft.config, ...pickLook(message.config) },
     });
   }
@@ -217,7 +218,7 @@ export default class ImagesWorkspace {
     this.panel.draw();
     this.changed();
     this.fill(message.prompt);
-    this.notify("Settings and prompt loaded from that image.");
+    this.notify(tr("Settings and prompt loaded from that image."));
   }
 
   /* ---------- ações nas imagens ---------- */
@@ -225,20 +226,20 @@ export default class ImagesWorkspace {
   async download({ image, message }) {
     try {
       const label = await downloadImage(message, image, this.draft.config.format);
-      this.notify(`Saved ${image.width}×${image.height} ${label}.`);
+      this.notify(tr("Saved {width}×{height} {format}.", { width: image.width, height: image.height, format: label }));
     } catch (error) {
       log.error("download falhou", error);
-      this.notify("Couldn't save the image.");
+      this.notify(tr("Couldn't save the image."));
     }
   }
 
   async copy(text) {
     try {
       await navigator.clipboard.writeText(text);
-      this.notify("Prompt copied.");
+      this.notify(tr("Prompt copied."));
     } catch (error) {
       log.error("copy failed", error);
-      this.notify("Couldn't copy the prompt.");
+      this.notify(tr("Couldn't copy the prompt."));
     }
   }
 
@@ -259,11 +260,11 @@ export default class ImagesWorkspace {
   /** Limpar tudo pede um segundo clique (o botão avisa) para ninguém perder a conversa sem querer. */
   clearChat() {
     if (!this.draft.messages.length) return;
-    if (this.running) return this.notify("Stop the current image before clearing the chat.");
+    if (this.running) return this.notify(tr("Stop the current image before clearing the chat."));
     const label = this.clearBtn.firstChild;
     if (this.clearBtn.dataset.confirm !== "1") {
       this.clearBtn.dataset.confirm = "1";
-      label.textContent = "Click again to clear";
+      label.textContent = tr("Click again to clear");
       this.confirmTimer = setTimeout(() => this.resetClear(), CONFIRM_MS);
       return;
     }
@@ -271,12 +272,12 @@ export default class ImagesWorkspace {
     this.draft.clear();
     this.thread.render();
     this.draft.save();
-    this.notify("Chat cleared.");
+    this.notify(tr("Chat cleared."));
   }
 
   resetClear() {
     clearTimeout(this.confirmTimer);
     delete this.clearBtn.dataset.confirm;
-    this.clearBtn.firstChild.textContent = "Clear chat";
+    this.clearBtn.firstChild.textContent = tr("Clear chat");
   }
 }

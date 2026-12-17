@@ -1,5 +1,6 @@
 /**
- * Idioma do blog. A plataforma fica em inglês; o site troca com `setLanguage`, conforme o seletor dele.
+ * Idioma do blog. Dicionário próprio porque o site público também usa este módulo: lá o seletor do site
+ * chama `setLanguage`; no app, `js/main.js` passa o idioma das configurações (`js/core/i18n.js`).
  * A chave de `TEXTS` é o texto em inglês; o valor é [português, italiano].
  */
 

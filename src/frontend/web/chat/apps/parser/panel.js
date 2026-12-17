@@ -1,3 +1,4 @@
+import { locale, tr } from "../../js/core/i18n.js";
 import { el } from "../../js/ui/dom.js";
 import { toggle } from "../../js/ui/controls.js";
 import { logger } from "../../js/core/log.js";
@@ -7,7 +8,7 @@ import { TYPES } from "./schema.js";
 
 const log = logger("parser:panel");
 const MAX_FILE = 1024 * 1024;
-const TABS = [["testo", "Text"], ["modello", "Model"], ["campo", "Field"]];
+const TABS = [["testo", tr("Text")], ["modello", tr("Model")], ["campo", tr("Field")]];
 
 const field = (label, hint, control) => el("div", { class: "pp-field" },
   el("div", { class: "pp-label", text: label }), control, hint && el("p", { class: "pp-hint", text: hint }));
@@ -22,7 +23,7 @@ export class Panel {
     this.selected = null;
     this.tabs = el("div", { class: "pp-tabs", role: "tablist" });
     this.body = el("div", { class: "pp-body" });
-    this.node = el("aside", { class: "pp-panel", "aria-label": "Configuration" }, this.tabs, this.body);
+    this.node = el("aside", { class: "pp-panel", "aria-label": tr("Configuration") }, this.tabs, this.body);
     this.draw();
   }
 
@@ -65,11 +66,11 @@ export class Panel {
   textTab() {
     const { config } = this.draft;
     const area = el("textarea", {
-      class: "set-textarea pp-text", rows: 12, placeholder: "Paste the text to analyze here…", "aria-label": "Text to analyze",
+      class: "set-textarea pp-text", rows: 12, placeholder: tr("Paste the text to analyze here…"), "aria-label": tr("Text to analyze"),
     });
     area.value = config.text;
     const count = el("span", { class: "pp-count" });
-    const refresh = () => { count.textContent = `${area.value.length.toLocaleString("en-US")} characters · ~${tokens(area.value).toLocaleString("en-US")} tokens`; };
+    const refresh = () => { count.textContent = tr("{characters} characters · ~{tokens} tokens", { characters: area.value.length.toLocaleString(locale()), tokens: tokens(area.value).toLocaleString(locale()) }); };
     area.addEventListener("input", () => { refresh(); this.commit({ text: area.value, fileName: "" }); this.chip?.remove(); });
     refresh();
     const input = el("input", { type: "file", hidden: true, accept: ".txt,.md,.csv,.json,.log,.html,.xml,text/*" });
@@ -77,7 +78,7 @@ export class Panel {
       const file = input.files?.[0];
       input.value = "";
       if (!file) return;
-      if (file.size > MAX_FILE) return this.onNotice("The file is larger than 1 MB.");
+      if (file.size > MAX_FILE) return this.onNotice(tr("The file is larger than 1 MB."));
       try {
         const text = await file.text();
         area.value = text;
@@ -86,20 +87,20 @@ export class Panel {
         this.draw();
       } catch (error) {
         log.error("file not read", file.name, error);
-        this.onNotice("Couldn't read the file.");
+        this.onNotice(tr("Couldn't read the file."));
       }
     });
     this.chip = config.fileName && el("div", { class: "pp-file" },
       el("span", { class: "pp-file-name", text: config.fileName }),
-      el("button", { type: "button", class: "pp-link", text: "Remove", onclick: () => { area.value = ""; this.commit({ text: "", fileName: "" }); this.draw(); } }));
+      el("button", { type: "button", class: "pp-link", text: tr("Remove"), onclick: () => { area.value = ""; this.commit({ text: "", fileName: "" }); this.draw(); } }));
     return el("div", { class: "pp-section" },
-      field("Input text", "Paste it here or load it from a document.", area),
+      field(tr("Input text"), tr("Paste it here or load it from a document."), area),
       el("div", { class: "pp-row" }, count),
       this.chip,
       el("div", { class: "pp-actions" },
-        el("button", { type: "button", class: "btn", text: "Upload document", onclick: () => input.click() }),
-        el("button", { type: "button", class: "btn", text: "Example", onclick: () => { this.commit({ text: templateById(config.template).text, fileName: "" }); this.draw(); } }),
-        el("button", { type: "button", class: "btn", text: "Clear", disabled: !config.text, onclick: () => { this.commit({ text: "", fileName: "" }); this.draw(); } })),
+        el("button", { type: "button", class: "btn", text: tr("Upload document"), onclick: () => input.click() }),
+        el("button", { type: "button", class: "btn", text: tr("Example"), onclick: () => { this.commit({ text: templateById(config.template).text, fileName: "" }); this.draw(); } }),
+        el("button", { type: "button", class: "btn", text: tr("Clear"), disabled: !config.text, onclick: () => { this.commit({ text: "", fileName: "" }); this.draw(); } })),
       input);
   }
 
@@ -107,12 +108,12 @@ export class Panel {
 
   modelTab() {
     const { config } = this.draft;
-    const select = el("select", { class: "set-select pp-wide", "aria-label": "Model" },
+    const select = el("select", { class: "set-select pp-wide", "aria-label": tr("Model") },
       ...this.draft.models.map((value) => el("option", { value, text: value.includes(":") ? `${modelName(value)} (${providerName(value.split(":")[0])})` : modelName(value) })));
     select.value = config.model;
     select.addEventListener("change", () => this.commit({ model: select.value }));
 
-    const max = el("input", { type: "number", class: "set-input pp-wide", min: 1, max: 64000, step: 64, "aria-label": "Max tokens" });
+    const max = el("input", { type: "number", class: "set-input pp-wide", min: 1, max: 64000, step: 64, "aria-label": tr("Max tokens") });
     max.value = config.maxTokens;
     max.addEventListener("change", () => {
       const value = Math.min(64000, Math.max(1, Math.round(Number(max.value) || 1024)));
@@ -121,16 +122,16 @@ export class Panel {
     });
 
     const auto = config.temperature === null;
-    const temp = el("input", { type: "range", class: "pp-range", min: 0, max: 1, step: 0.05, "aria-label": "Temperature", disabled: auto });
+    const temp = el("input", { type: "range", class: "pp-range", min: 0, max: 1, step: 0.05, "aria-label": tr("Temperature"), disabled: auto });
     temp.value = auto ? 0.5 : config.temperature;
-    const tempValue = el("span", { class: "pp-range-value", text: auto ? "auto" : Number(config.temperature).toFixed(2) });
+    const tempValue = el("span", { class: "pp-range-value", text: auto ? tr("auto") : Number(config.temperature).toFixed(2) });
     temp.addEventListener("input", () => { tempValue.textContent = Number(temp.value).toFixed(2); this.commit({ temperature: Number(temp.value) }); });
-    const tempAuto = toggle("Model default temperature", auto, (value) => {
+    const tempAuto = toggle(tr("Model default temperature"), auto, (value) => {
       this.commit({ temperature: value ? null : Number(temp.value) });
       this.draw();
     });
 
-    const prompt = el("textarea", { class: "set-textarea pp-prompt", rows: 9, "aria-label": "System prompt" });
+    const prompt = el("textarea", { class: "set-textarea pp-prompt", rows: 9, "aria-label": tr("System prompt") });
     prompt.value = config.systemPrompt;
     prompt.addEventListener("input", () => this.commit({ systemPrompt: prompt.value }));
     const file = el("input", { type: "file", hidden: true, accept: ".txt,.md,text/*" });
@@ -138,36 +139,36 @@ export class Panel {
       const picked = file.files?.[0];
       file.value = "";
       if (!picked) return;
-      if (picked.size > MAX_FILE) return this.onNotice("The file is larger than 1 MB.");
+      if (picked.size > MAX_FILE) return this.onNotice(tr("The file is larger than 1 MB."));
       try {
         prompt.value = await picked.text();
         this.commit({ systemPrompt: prompt.value });
       } catch (error) {
         log.error("prompt not read", picked.name, error);
-        this.onNotice("Couldn't read the file.");
+        this.onNotice(tr("Couldn't read the file."));
       }
     });
 
-    const retries = el("select", { class: "set-select pp-wide", "aria-label": "Attempts" },
-      ...[0, 1, 2, 3].map((value) => el("option", { value, text: value === 0 ? "None" : `Up to ${value}` })));
+    const retries = el("select", { class: "set-select pp-wide", "aria-label": tr("Attempts") },
+      ...[0, 1, 2, 3].map((value) => el("option", { value, text: value === 0 ? tr("None") : tr("Up to {count}", { count: value }) })));
     retries.value = config.retries;
     retries.addEventListener("change", () => this.commit({ retries: Number(retries.value) }));
 
     return el("div", { class: "pp-section" },
-      field("Model", null, select),
-      field("Max output tokens", "Limit on the model's response.", max),
-      field("Temperature", "Some recent models do not accept their own temperature: leave it on “default”.",
+      field(tr("Model"), null, select),
+      field(tr("Max output tokens"), tr("Limit on the model's response."), max),
+      field(tr("Temperature"), tr("Some recent models do not accept their own temperature: leave it on “default”."),
         el("div", {},
-          el("div", { class: "pp-switch" }, el("span", { text: "Model default" }), tempAuto),
+          el("div", { class: "pp-switch" }, el("span", { text: tr("Model default") }), tempAuto),
           el("div", { class: "pp-range-row" }, temp, tempValue))),
       el("div", { class: "pp-field" },
         el("div", { class: "pp-label-row" },
-          el("div", { class: "pp-label", text: "System prompt" }),
+          el("div", { class: "pp-label", text: tr("System prompt") }),
           el("span", { class: "pp-inline" },
-            el("button", { type: "button", class: "pp-link", text: "Upload file", onclick: () => file.click() }),
-            el("button", { type: "button", class: "pp-link", text: "Reset", onclick: () => { const { systemPrompt } = templateById(config.template); prompt.value = systemPrompt; this.commit({ systemPrompt }); } }))),
+            el("button", { type: "button", class: "pp-link", text: tr("Upload file"), onclick: () => file.click() }),
+            el("button", { type: "button", class: "pp-link", text: tr("Reset"), onclick: () => { const { systemPrompt } = templateById(config.template); prompt.value = systemPrompt; this.commit({ systemPrompt }); } }))),
         prompt, file),
-      field("Retries", "If the result does not match the schema, the model tries again with the error.", retries));
+      field(tr("Retries"), tr("If the result does not match the schema, the model tries again with the error."), retries));
   }
 
   /* ---------- campo ---------- */
@@ -177,11 +178,11 @@ export class Panel {
     const node = schema.get(this.selected);
     if (!node) {
       return el("div", { class: "pp-empty" },
-        el("p", { class: "pp-empty-title", text: "No field selected" }),
-        el("p", { class: "pp-hint", text: "Click a box on the board to edit it. Double-click the name to rename it." }));
+        el("p", { class: "pp-empty-title", text: tr("No field selected") }),
+        el("p", { class: "pp-hint", text: tr("Click a box on the board to edit it. Double-click the name to rename it.") }));
     }
     const isRoot = node.parentId === null;
-    const name = el("input", { type: "text", class: "set-input pp-wide", "aria-label": "Field name", spellcheck: "false" });
+    const name = el("input", { type: "text", class: "set-input pp-wide", "aria-label": tr("Field name"), spellcheck: "false" });
     name.value = node.name;
     name.addEventListener("focus", () => { this.editing = true; });
     name.addEventListener("blur", () => { this.editing = false; });
@@ -190,43 +191,43 @@ export class Panel {
       if (value) schema.update(node.id, { name: value });
     });
 
-    const type = el("select", { class: "set-select pp-wide", "aria-label": "Type", disabled: isRoot },
+    const type = el("select", { class: "set-select pp-wide", "aria-label": tr("Type"), disabled: isRoot },
       ...Object.entries(TYPES).map(([key, info]) => el("option", { value: key, text: info.label })));
     type.value = node.type;
     type.addEventListener("change", () => {
       if (!schema.update(node.id, { type: type.value })) {
         type.value = node.type;
-        this.onNotice("Delete the contained fields first: the new type can't have any.");
+        this.onNotice(tr("Delete the contained fields first: the new type can't have any."));
       } else this.draw();
     });
 
-    const desc = el("textarea", { class: "set-textarea", rows: 3, "aria-label": "Description", placeholder: "E.g. The person's full name" });
+    const desc = el("textarea", { class: "set-textarea", rows: 3, "aria-label": tr("Description"), placeholder: tr("E.g. The person's full name") });
     desc.value = node.description;
     desc.addEventListener("focus", () => { this.editing = true; });
     desc.addEventListener("blur", () => { this.editing = false; });
     desc.addEventListener("input", () => schema.update(node.id, { description: desc.value }));
 
     const parts = [
-      field("Name", "Becomes the key in the JSON.", name),
-      field("Type", isRoot ? "The root element is always an object." : null, type),
-      field("Description", "Helps the model understand what to extract.", desc),
+      field(tr("Name"), tr("Becomes the key in the JSON."), name),
+      field(tr("Type"), isRoot ? tr("The root element is always an object.") : null, type),
+      field(tr("Description"), tr("Helps the model understand what to extract."), desc),
     ];
     if (node.type === "enum") {
-      const options = el("textarea", { class: "set-textarea", rows: 4, "aria-label": "Allowed values" });
+      const options = el("textarea", { class: "set-textarea", rows: 4, "aria-label": tr("Allowed values") });
       options.value = (node.options ?? []).join("\n");
       options.addEventListener("focus", () => { this.editing = true; });
       options.addEventListener("blur", () => { this.editing = false; });
       options.addEventListener("input", () => schema.update(node.id, { options: options.value.split("\n").map((v) => v.trim()).filter(Boolean) }));
-      parts.push(field("Allowed values", "One per line.", options));
+      parts.push(field(tr("Allowed values"), tr("One per line."), options));
     }
     if (!isRoot && schema.get(node.parentId)?.type !== "array") {
       parts.push(el("div", { class: "pp-switch" },
-        el("div", {}, el("div", { class: "pp-label", text: "Required" }),
-          el("p", { class: "pp-hint", text: "The result is invalid if it is missing." })),
-        toggle("Required", node.required, (value) => schema.update(node.id, { required: value }))));
+        el("div", {}, el("div", { class: "pp-label", text: tr("Required") }),
+          el("p", { class: "pp-hint", text: tr("The result is invalid if it is missing.") })),
+        toggle(tr("Required"), node.required, (value) => schema.update(node.id, { required: value }))));
     }
     if (!isRoot) {
-      parts.push(el("button", { type: "button", class: "btn btn-outline-danger pp-delete", text: "Delete field", onclick: () => schema.remove(node.id) }));
+      parts.push(el("button", { type: "button", class: "btn btn-outline-danger pp-delete", text: tr("Delete field"), onclick: () => schema.remove(node.id) }));
     }
     return el("div", { class: "pp-section" }, ...parts);
   }

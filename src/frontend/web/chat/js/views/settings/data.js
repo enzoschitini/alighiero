@@ -1,3 +1,4 @@
+import { tr } from "../../core/i18n.js";
 import { logger } from "../../core/log.js";
 import { group, row } from "../../ui/controls.js";
 import { el } from "../../ui/dom.js";
@@ -13,18 +14,18 @@ export class DataSection {
   render(container) {
     try {
       this.total = el("span", { class: "set-value" });
-      this.exportLink = el("a", { class: "btn", href: "/api/export", download: "alighiero-chat.json", text: "Export" });
+      this.exportLink = el("a", { class: "btn", href: "/api/export", download: "alighiero-chat.json", text: tr("Export") });
       this.deleteButton = el("button", {
-        type: "button", class: "btn btn-outline-danger", text: "Delete all", onclick: () => this.actions.removeAll(),
+        type: "button", class: "btn btn-outline-danger", text: tr("Delete all"), onclick: () => this.actions.removeAll(),
       });
       container.append(
-        group("Conversations",
-          row("Saved chats", "In local_database/, shared with the CLI.", this.total),
-          row("Export chats", "A JSON file with all conversations and messages.", this.exportLink),
-          row("Delete all chats", "Including from the CLI. This can't be undone.", this.deleteButton)),
-        group("This browser",
-          row("Reset preferences", "Name, photo, instructions and appearance go back to their defaults. Your chats are kept.",
-            el("button", { type: "button", class: "btn", text: "Reset", onclick: () => this.actions.resetPreferences() }))));
+        group(tr("Conversations"),
+          row(tr("Saved chats"), tr("In local_database/, shared with the CLI."), this.total),
+          row(tr("Export chats"), tr("A JSON file with all conversations and messages."), this.exportLink),
+          row(tr("Delete all chats"), tr("Including from the CLI. This can't be undone."), this.deleteButton)),
+        group(tr("This browser"),
+          row(tr("Reset preferences"), tr("Name, photo, instructions, appearance and language go back to their defaults. Your chats are kept."),
+            el("button", { type: "button", class: "btn", text: tr("Reset"), onclick: () => this.actions.resetPreferences() }))));
       this.update(this.store.state, this.store.busy);
     } catch (error) {
       log.error("section not rendered", error);

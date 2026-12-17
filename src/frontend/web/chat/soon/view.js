@@ -1,3 +1,4 @@
+import { tr } from "../js/core/i18n.js";
 import { byId, el, icon } from "../js/ui/dom.js";
 import { HEADLINE, RELEASES } from "./data.js";
 import { previewScene } from "./preview.js";
@@ -43,7 +44,7 @@ export class SoonView {
 
   page() {
     const menu = el("button", {
-      type: "button", class: "icon-btn only-narrow", "aria-label": "Show sidebar", title: "Show sidebar",
+      type: "button", class: "icon-btn only-narrow", "aria-label": tr("Show sidebar"), title: tr("Show sidebar"),
       onclick: () => this.onMenu(),
     }, icon("panel"));
     const hero = el("header", { class: "soon-hero" },
@@ -55,7 +56,7 @@ export class SoonView {
     const list = el("ol", { class: "soon-list" }, ...RELEASES.map((item, index) => this.release(item, index)));
     this.timeline = el("div", { class: "soon-timeline live" }, line, list);
     return el("div", { class: "soon-page" }, menu, hero, this.timeline,
-      el("p", { class: "soon-foot", text: "Plans are a preview and may change before release." }));
+      el("p", { class: "soon-foot", text: tr("Plans are a preview and may change before release.") }));
   }
 
   release(item, index) {

@@ -1,6 +1,8 @@
-const decimal = (value, digits) => value.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: digits });
+import { locale } from "./i18n.js";
 
-export const count = (value) => Number(value || 0).toLocaleString("en-US", { useGrouping: "always" });
+const decimal = (value, digits) => value.toLocaleString(locale(), { minimumFractionDigits: 0, maximumFractionDigits: digits });
+
+export const count = (value) => Number(value || 0).toLocaleString(locale(), { useGrouping: "always" });
 
 export function tokens(value) {
   const number = Number(value || 0);
@@ -12,7 +14,7 @@ export function tokens(value) {
 export function cost(value) {
   if (value === null || value === undefined) return "—";
   const digits = value === 0 || value >= 0.1 ? 2 : 4;
-  return `$${value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+  return `$${value.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 export const seconds = (value) => (value === null || value === undefined ? "—" : `${decimal(value, 1)} s`);

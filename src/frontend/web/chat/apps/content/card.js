@@ -1,4 +1,5 @@
 import { el, icon } from "../../js/ui/dom.js";
+import { tr } from "../../js/core/i18n.js";
 import { compose, interpret, passageOf } from "./compose.js";
 import { LANGUAGES, PLATFORMS, platformById, toneById } from "./state.js";
 
@@ -59,7 +60,7 @@ export class DraftCard {
     const versions = [...variant.versions.slice(0, variant.at + 1), { ...base, ...patch, label }];
     variant.versions = versions.slice(-MAX_VERSIONS);
     variant.at = variant.versions.length - 1;
-    this.note = manual != null ? "Refining rewrites the text; your edit stays in the version history." : "";
+    this.note = manual != null ? tr("Refining rewrites the text; your edit stays in the version history.") : "";
     this.onChange();
     this.render();
   }
@@ -100,17 +101,17 @@ export class DraftCard {
 
     const dot = el("span", { class: "cf-dot" });
     dot.style.background = platform.color;
-    const counter = el("span", { class: out.over ? "cf-count is-over" : "cf-count", title: platform.id === "x" ? "Longest post / limit" : platform.id === "ad" ? "Headline + description / suggested size" : "Characters / suggested size", text: `${out.size} / ${platform.limit}` });
-    const variants = this.draft.variants.length > 1 && el("div", { class: "cf-variants", role: "tablist", "aria-label": "Variations" },
+    const counter = el("span", { class: out.over ? "cf-count is-over" : "cf-count", title: platform.id === "x" ? tr("Longest post / limit") : platform.id === "ad" ? tr("Headline + description / suggested size") : tr("Characters / suggested size"), text: `${out.size} / ${platform.limit}` });
+    const variants = this.draft.variants.length > 1 && el("div", { class: "cf-variants", role: "tablist", "aria-label": tr("Variations") },
       ...this.draft.variants.map((_, index) => el("button", {
         type: "button", role: "tab", class: "cf-variant", "data-key": `variant-${index}`, text: String.fromCharCode(65 + index),
-        "aria-selected": String(index === this.draft.active), title: `Variation ${String.fromCharCode(65 + index)}`, onclick: () => this.pick(index),
+        "aria-selected": String(index === this.draft.active), title: tr("Variation {letter}", { letter: String.fromCharCode(65 + index) }), onclick: () => this.pick(index),
       })));
     const versions = this.variant.versions;
     const history = versions.length > 1 && el("div", { class: "cf-history", title: spec.label },
-      el("button", { type: "button", class: "cf-step cf-step-back", "aria-label": "Previous version", "data-key": "prev", disabled: this.variant.at === 0, onclick: () => this.travel(-1) }, icon("chevron", "icon-sm")),
+      el("button", { type: "button", class: "cf-step cf-step-back", "aria-label": tr("Previous version"), "data-key": "prev", disabled: this.variant.at === 0, onclick: () => this.travel(-1) }, icon("chevron", "icon-sm")),
       el("span", { class: "cf-version", text: `v${this.variant.at + 1}/${versions.length}` }),
-      el("button", { type: "button", class: "cf-step cf-step-next", "aria-label": "Next version", "data-key": "next", disabled: this.variant.at === versions.length - 1, onclick: () => this.travel(1) }, icon("chevron", "icon-sm")));
+      el("button", { type: "button", class: "cf-step cf-step-next", "aria-label": tr("Next version"), "data-key": "next", disabled: this.variant.at === versions.length - 1, onclick: () => this.travel(1) }, icon("chevron", "icon-sm")));
 
     this.node.replaceChildren(...[
       el("header", { class: "cf-head" }, dot, el("strong", { class: "cf-name", text: platform.name }), el("span", { class: "cf-spacer" }), variants, history, counter),
@@ -120,13 +121,13 @@ export class DraftCard {
       !this.editing && this.refine(spec),
       el("footer", { class: "cf-foot" },
         !this.editing && el("form", { class: "cf-ask", onsubmit: (event) => { event.preventDefault(); const input = event.target.elements.ask; if (input.value.trim()) this.ask(input.value); } },
-          el("input", { class: "cf-ask-input", name: "ask", type: "text", maxlength: 200, autocomplete: "off", placeholder: "Ask for a change: “shorter, no emoji”…", "aria-label": "Ask for a change", "data-key": "ask" }),
-          el("button", { type: "submit", class: "cf-ask-go", "aria-label": "Apply", title: "Apply" }, icon("wand", "icon-sm"))),
+          el("input", { class: "cf-ask-input", name: "ask", type: "text", maxlength: 200, autocomplete: "off", placeholder: tr("Ask for a change: “shorter, no emoji”…"), "aria-label": tr("Ask for a change"), "data-key": "ask" }),
+          el("button", { type: "submit", class: "cf-ask-go", "aria-label": tr("Apply"), title: tr("Apply") }, icon("wand", "icon-sm"))),
         el("span", { class: "cf-tools" },
-          tool("copy", "Copy text", () => this.onCopy(out.text)),
-          tool("pencil", this.editing ? "Cancel editing" : "Edit by hand", () => { this.editing = !this.editing; this.render(); }),
-          tool("shuffle", "Turn into another channel", () => { this.repurposing = !this.repurposing; this.render(); }),
-          tool("trash", "Remove this draft", () => this.onRemove()))),
+          tool("copy", tr("Copy text"), () => this.onCopy(out.text)),
+          tool("pencil", this.editing ? tr("Cancel editing") : tr("Edit by hand"), () => { this.editing = !this.editing; this.render(); }),
+          tool("shuffle", tr("Turn into another channel"), () => { this.repurposing = !this.repurposing; this.render(); }),
+          tool("trash", tr("Remove this draft"), () => this.onRemove()))),
       this.repurposing && this.repurpose()].filter(Boolean));
     if (focused) this.node.querySelector(`[data-key="${focused}"]`)?.focus({ preventScroll: true });
   }
@@ -139,16 +140,16 @@ export class DraftCard {
   }
 
   editor(out) {
-    const area = el("textarea", { class: "set-textarea cf-edit", rows: 10, "aria-label": "Edit the text", spellcheck: "true" });
+    const area = el("textarea", { class: "set-textarea cf-edit", rows: 10, "aria-label": tr("Edit the text"), spellcheck: "true" });
     area.value = out.text;
     return el("div", { class: "cf-editor" }, area, el("div", { class: "cf-editor-row" },
-      el("span", { class: "cf-hint", text: "Your edit becomes a new version. The earlier ones are kept." }),
-      el("button", { type: "button", class: "btn", text: "Cancel", onclick: () => { this.editing = false; this.render(); } }),
-      el("button", { type: "button", class: "btn btn-primary", text: "Save", onclick: () => {
+      el("span", { class: "cf-hint", text: tr("Your edit becomes a new version. The earlier ones are kept.") }),
+      el("button", { type: "button", class: "btn", text: tr("Cancel"), onclick: () => { this.editing = false; this.render(); } }),
+      el("button", { type: "button", class: "btn btn-primary", text: tr("Save"), onclick: () => {
         const text = area.value.trim();
         this.editing = false;
         if (!text || text === out.text) return this.render();
-        this.push({ manual: text }, "Edited by hand");
+        this.push({ manual: text }, tr("Edited by hand"));
       } })));
   }
 
@@ -158,21 +159,21 @@ export class DraftCard {
 
   refine(spec) {
     const shift = spec.shift ?? 0;
-    const tones = [["friendly", "Friendlier"], ["professional", "More formal"], ["playful", "Playful"], ["bold", "Bolder"]].filter(([id]) => id !== spec.tone);
-    return el("div", { class: "cf-refine", role: "group", "aria-label": "Quick changes" },
-      this.chip("Shorter", "shorter", () => this.go({ shift: shift - 1 }, "Shorter")),
-      this.chip("Longer", "longer", () => this.go({ shift: shift + 1 }, "Longer")),
-      ...tones.slice(0, 3).map(([id, label]) => this.chip(label, `tone-${id}`, () => this.go({ tone: id }, label), { title: `${toneById(id).name} voice` })),
-      this.chip(spec.emoji ? "No emoji" : "Add emoji", "emoji", () => this.go({ emoji: !spec.emoji }, spec.emoji ? "No emoji" : "With emoji")),
-      this.chip(spec.cta ? "No CTA" : "Add CTA", "cta", () => this.go({ cta: !spec.cta }, spec.cta ? "No call to action" : "With call to action")),
-      this.chip("New take", "reseed", () => this.go({ seed: (spec.seed + 7919) >>> 0 }, "New take")),
-      el("span", { class: "cf-langs", role: "group", "aria-label": "Translate" },
-        ...LANGUAGES.map(([id, name, short]) => this.chip(short, `lang-${id}`, () => spec.language !== id && this.go({ language: id }, `Translated to ${name}`), { active: spec.language === id, title: `Write in ${name}` }))));
+    const tones = [["friendly", tr("Friendlier")], ["professional", tr("More formal")], ["playful", tr("Playful")], ["bold", tr("Bolder")]].filter(([id]) => id !== spec.tone);
+    return el("div", { class: "cf-refine", role: "group", "aria-label": tr("Quick changes") },
+      this.chip(tr("Shorter"), "shorter", () => this.go({ shift: shift - 1 }, tr("Shorter"))),
+      this.chip(tr("Longer"), "longer", () => this.go({ shift: shift + 1 }, tr("Longer"))),
+      ...tones.slice(0, 3).map(([id, label]) => this.chip(label, `tone-${id}`, () => this.go({ tone: id }, label), { title: tr("{tone} voice", { tone: toneById(id).name }) })),
+      this.chip(spec.emoji ? tr("No emoji") : tr("Add emoji"), "emoji", () => this.go({ emoji: !spec.emoji }, spec.emoji ? tr("No emoji") : tr("With emoji"))),
+      this.chip(spec.cta ? tr("No CTA") : tr("Add CTA"), "cta", () => this.go({ cta: !spec.cta }, spec.cta ? tr("No call to action") : tr("With call to action"))),
+      this.chip(tr("New take"), "reseed", () => this.go({ seed: (spec.seed + 7919) >>> 0 }, tr("New take"))),
+      el("span", { class: "cf-langs", role: "group", "aria-label": tr("Translate") },
+        ...LANGUAGES.map(([id, name, short]) => this.chip(short, `lang-${id}`, () => spec.language !== id && this.go({ language: id }, tr("Translated to {language}", { language: name })), { active: spec.language === id, title: tr("Write in {language}", { language: name }) }))));
   }
 
   repurpose() {
     return el("div", { class: "cf-repurpose" },
-      el("span", { class: "cf-hint", text: "Turn this draft into:" }),
+      el("span", { class: "cf-hint", text: tr("Turn this draft into:") }),
       ...PLATFORMS.filter((item) => item.id !== this.draft.platform).map((item) => {
         const dot = el("span", { class: "cf-dot" });
         dot.style.background = item.color;
@@ -184,11 +185,11 @@ export class DraftCard {
     const list = this.batch.sources ?? [];
     if (!list.length || spec.manual != null) return null;
     return el("details", { class: "cf-sources" },
-      el("summary", {}, icon("database", "icon-sm"), el("span", { text: `Sources used (${list.length})` })),
+      el("summary", {}, icon("database", "icon-sm"), el("span", { text: tr("Sources used ({count})", { count: list.length }) })),
       el("ul", { class: "cf-source-list" }, ...list.map((source) => el("li", { class: "cf-source" },
         el("span", { class: "cf-source-top" }, icon(source.kind === "file" ? "file" : source.kind === "note" ? "pencil" : "globe", "icon-sm"),
           el("strong", { text: source.name }), source.base && el("span", { class: "cf-source-base", text: source.base })),
         el("span", { class: "cf-excerpt", text: `“${passageOf(source, spec.language)}”` }),
-        el("span", { class: "cf-source-tag", text: source.kind === "note" ? "From your note" : "Simulated excerpt: the preview doesn't read your files" })))));
+        el("span", { class: "cf-source-tag", text: source.kind === "note" ? tr("From your note") : tr("Simulated excerpt: the preview doesn't read your files") })))));
   }
 }

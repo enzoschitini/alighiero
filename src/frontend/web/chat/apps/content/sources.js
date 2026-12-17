@@ -1,3 +1,4 @@
+import { tr } from "../../js/core/i18n.js";
 import { PASSAGE_COUNT, hashOf } from "./compose.js";
 
 /** Chave em que a tela Knowledge guarda as bases (só leitura aqui: o conteúdo dos arquivos nunca fica no navegador). */
@@ -40,7 +41,7 @@ export const hostOf = (url) => {
 
 export const titleOfNote = (text) => {
   const first = text.trim().split(/\n/)[0].replace(/\s+/g, " ");
-  return first.length > 38 ? `${first.slice(0, 37)}…` : first || "Note";
+  return first.length > 38 ? `${first.slice(0, 37)}…` : first || tr("Note");
 };
 
 /** Quantas fontes valem hoje: bases escolhidas com arquivo pronto, anotações coladas e links. */

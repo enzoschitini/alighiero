@@ -1,5 +1,6 @@
 import { el, icon } from "../../js/ui/dom.js";
 import { logger } from "../../js/core/log.js";
+import { plural, tr } from "../../js/core/i18n.js";
 import { appIcon } from "../../js/views/app_icon.js";
 import { compose } from "./compose.js";
 import { Feed } from "./feed.js";
@@ -48,7 +49,7 @@ export default class ContentWorkspace {
       },
     });
 
-    this.input = el("textarea", { class: "cw-input", rows: 2, placeholder: "What is the idea? A launch, a tip, an event, a story…", "aria-label": "Your idea", maxlength: BRIEF_MAX });
+    this.input = el("textarea", { class: "cw-input", rows: 2, placeholder: tr("What is the idea? A launch, a tip, an event, a story…"), "aria-label": tr("Your idea"), maxlength: BRIEF_MAX });
     this.input.addEventListener("input", () => this.syncInput());
     this.input.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -56,33 +57,33 @@ export default class ContentWorkspace {
         this.submit();
       } else if (event.key === "Escape" && this.running) this.stop();
     });
-    this.channels = el("div", { class: "cw-channels", role: "group", "aria-label": "Channels" });
-    this.sourcesBtn = el("button", { type: "button", class: "cw-chip cw-sources-chip", title: "Optional: ground the writing in your documents", onclick: () => this.openSources() });
-    this.tone = el("select", { class: "set-select cw-select", "aria-label": "Tone", title: "Tone of voice" }, ...TONES.map((tone) => el("option", { value: tone.id, text: tone.name })));
+    this.channels = el("div", { class: "cw-channels", role: "group", "aria-label": tr("Channels") });
+    this.sourcesBtn = el("button", { type: "button", class: "cw-chip cw-sources-chip", title: tr("Optional: ground the writing in your documents"), onclick: () => this.openSources() });
+    this.tone = el("select", { class: "set-select cw-select", "aria-label": tr("Tone"), title: tr("Tone of voice") }, ...TONES.map((tone) => el("option", { value: tone.id, text: tone.name })));
     this.tone.addEventListener("change", () => { this.draft.config.tone = this.tone.value; this.panel.draw(); this.changed(); });
-    this.send = el("button", { type: "button", class: "cw-send", "aria-label": "Write", title: "Write (Enter)", onclick: () => this.submit() },
+    this.send = el("button", { type: "button", class: "cw-send", "aria-label": tr("Write"), title: tr("Write (Enter)"), onclick: () => this.submit() },
       icon("sparkle", "cw-send-go"), icon("stop", "cw-send-stop"));
-    this.surprise = el("button", { type: "button", class: "cw-ghost-btn", title: "Fill in a random idea", onclick: () => this.surpriseMe() },
-      icon("shuffle", "icon-sm"), el("span", { text: "Surprise me" }));
+    this.surprise = el("button", { type: "button", class: "cw-ghost-btn", title: tr("Fill in a random idea"), onclick: () => this.surpriseMe() },
+      icon("shuffle", "icon-sm"), el("span", { text: tr("Surprise me") }));
     this.estimate = el("span", { class: "cw-estimate" });
-    this.clearBtn = el("button", { type: "button", class: "btn cw-ghost", title: "Remove every draft from this chat", onclick: () => this.clearChat() }, el("span", { text: "Clear chat" }));
-    this.exportBtn = el("button", { type: "button", class: "btn cw-ghost", title: "Download all drafts as a Markdown file", onclick: () => this.exportAll() }, icon("download", "icon-sm"), el("span", { text: "Export" }));
+    this.clearBtn = el("button", { type: "button", class: "btn cw-ghost", title: tr("Remove every draft from this chat"), onclick: () => this.clearChat() }, el("span", { text: tr("Clear chat") }));
+    this.exportBtn = el("button", { type: "button", class: "btn cw-ghost", title: tr("Download all drafts as a Markdown file"), onclick: () => this.exportAll() }, icon("download", "icon-sm"), el("span", { text: tr("Export") }));
     this.panelBtn = el("button", {
-      type: "button", class: "icon-btn cw-panel-btn", title: "Settings", "aria-label": "Settings", onclick: () => this.node.classList.toggle("is-panel-open"),
+      type: "button", class: "icon-btn cw-panel-btn", title: tr("Settings"), "aria-label": tr("Settings"), onclick: () => this.node.classList.toggle("is-panel-open"),
     }, icon("sliders"));
 
     this.node = el("div", { class: "cw" },
       el("header", { class: "cw-top" },
         this.menuButton(),
-        el("button", { type: "button", class: "cw-back", "aria-label": "Back to the application", title: "Back to the application", onclick: () => this.onBack() }, icon("chevron", "icon-sm cw-back-icon")),
+        el("button", { type: "button", class: "cw-back", "aria-label": tr("Back to the application"), title: tr("Back to the application"), onclick: () => this.onBack() }, icon("chevron", "icon-sm cw-back-icon")),
         el("span", { class: "cw-badge" }, appIcon(this.id, this.name)),
         el("div", { class: "cw-title" },
           el("span", { class: "cw-name", text: this.name }),
-          el("span", { class: "cw-sub", text: "Preview · drafts are simulated in your browser" })),
+          el("span", { class: "cw-sub", text: tr("Preview · drafts are simulated in your browser") })),
         el("span", { class: "cw-spacer" }),
         this.exportBtn, this.clearBtn, this.panelBtn),
       el("div", { class: "cw-main" },
-        el("section", { class: "cw-chat", "aria-label": "Drafts" },
+        el("section", { class: "cw-chat", "aria-label": tr("Drafts") },
           this.feed.node,
           el("div", { class: "cw-dock" },
             el("div", { class: "cw-composer" }, this.channels, this.input,
@@ -137,7 +138,7 @@ export default class ContentWorkspace {
     this.changed();
     this.fill(starter.text);
     if (starter.sources) {
-      this.notify("Sources are on. Pick a knowledge base or paste a text in Sources, or write without them.");
+      this.notify(tr("Sources are on. Pick a knowledge base or paste a text in Sources, or write without them."));
       this.openSources();
     }
   }
@@ -155,7 +156,7 @@ export default class ContentWorkspace {
   toggleChannel(id) {
     const { config } = this.draft;
     const has = config.platforms.includes(id);
-    if (has && config.platforms.length === 1) return this.notify("Keep at least one channel.");
+    if (has && config.platforms.length === 1) return this.notify(tr("Keep at least one channel."));
     config.platforms = PLATFORMS.map((item) => item.id).filter((key) => (key === id ? !has : config.platforms.includes(key)));
     this.changed();
   }
@@ -167,16 +168,16 @@ export default class ContentWorkspace {
       const dot = el("span", { class: "cf-dot" });
       dot.style.background = platform.color;
       return el("button", {
-        type: "button", class: "cw-chip", "aria-pressed": String(config.platforms.includes(platform.id)), title: `${platform.name}: ${platform.hint}`,
+        type: "button", class: "cw-chip", "aria-pressed": String(config.platforms.includes(platform.id)), title: tr("{name}: {hint}", { name: platform.name, hint: platform.hint }),
         onclick: () => this.toggleChannel(platform.id),
       }, dot, el("span", { text: platform.short }));
     }));
     const sources = countSources(config);
-    this.sourcesBtn.replaceChildren(icon("database", "icon-sm"), el("span", { text: !config.useSources ? "Sources: off" : sources ? `Sources: ${sources} picked` : "Sources: none picked" }));
+    this.sourcesBtn.replaceChildren(icon("database", "icon-sm"), el("span", { text: !config.useSources ? tr("Sources: off") : sources ? tr("Sources: {count} picked", { count: sources }) : tr("Sources: none picked") }));
     this.sourcesBtn.setAttribute("aria-pressed", String(config.useSources));
     this.tone.value = config.tone;
     const plan = estimate(config, sources);
-    this.estimate.textContent = `${plan.drafts} ${plan.drafts === 1 ? "draft" : "drafts"} · ~${Math.round(plan.seconds)} s · ~${money(plan.cost)}`;
+    this.estimate.textContent = `${plural(plan.drafts, "{count} draft", "{count} drafts")} · ~${Math.round(plan.seconds)} s · ~${money(plan.cost)}`;
   }
 
   changed() {
@@ -192,8 +193,8 @@ export default class ContentWorkspace {
   setRunning(value) {
     this.running = value;
     this.send.classList.toggle("is-running", value);
-    this.send.setAttribute("aria-label", value ? "Stop" : "Write");
-    this.send.title = value ? "Stop (Esc)" : "Write (Enter)";
+    this.send.setAttribute("aria-label", value ? tr("Stop") : tr("Write"));
+    this.send.title = value ? tr("Stop (Esc)") : tr("Write (Enter)");
     this.syncInput();
     this.syncButtons();
   }
@@ -223,7 +224,7 @@ export default class ContentWorkspace {
   /** Pede os rascunhos: acrescenta o briefing, mostra o "escrevendo" e, ao terminar, o resultado com um cartão por canal. */
   async generate({ brief, display = brief, platforms = [...this.draft.config.platforms], config = { ...this.draft.config }, sources = null, version = null }) {
     if (this.running) {
-      this.notify("Wait for the current drafts, or stop them first.");
+      this.notify(tr("Wait for the current drafts, or stop them first."));
       return;
     }
     this.setRunning(true);
@@ -241,10 +242,10 @@ export default class ContentWorkspace {
       this.feed.render();
     } catch (error) {
       pending.remove();
-      if (error.name === "AbortError") this.draft.add({ role: "note", text: "Writing stopped." });
+      if (error.name === "AbortError") this.draft.add({ role: "note", text: tr("Writing stopped.") });
       else {
         log.error("escrita falhou", error);
-        this.draft.add({ role: "note", text: "Something went wrong while writing. Try again." });
+        this.draft.add({ role: "note", text: tr("Something went wrong while writing. Try again.") });
       }
       this.feed.render();
     } finally {
@@ -258,7 +259,7 @@ export default class ContentWorkspace {
   /** Escreve tudo de novo com o mesmo briefing e as mesmas fontes, mas sementes novas. */
   regenerate(batch) {
     this.generate({
-      brief: batch.brief, display: `Write again: “${shorten(batch.brief)}”`, platforms: batch.drafts.map((draft) => draft.platform),
+      brief: batch.brief, display: tr("Write again: “{brief}”", { brief: shorten(batch.brief) }), platforms: batch.drafts.map((draft) => draft.platform),
       config: { ...this.draft.config, ...batch.config }, sources: batch.sources,
     });
   }
@@ -268,7 +269,7 @@ export default class ContentWorkspace {
     const variant = draft.variants[draft.active];
     const { tone, language, length, emoji, cta } = variant.versions[variant.at];
     this.generate({
-      brief: batch.brief, display: `Turn the ${platformById(draft.platform).short} draft into ${platformById(platform).name.toLowerCase()}`,
+      brief: batch.brief, display: tr("Turn the {from} draft into {to}", { from: platformById(draft.platform).short, to: platformById(platform).name.toLowerCase() }),
       platforms: [platform], config: { ...this.draft.config, ...batch.config, variants: draft.variants.length },
       sources: batch.sources, version: { tone, language, length, emoji, cta },
     });
@@ -279,10 +280,10 @@ export default class ContentWorkspace {
   async copy(text) {
     try {
       await navigator.clipboard.writeText(text);
-      this.notify("Copied.");
+      this.notify(tr("Copied."));
     } catch (error) {
       log.error("copy failed", error);
-      this.notify("Couldn't copy the text.");
+      this.notify(tr("Couldn't copy the text."));
     }
   }
 
@@ -291,8 +292,9 @@ export default class ContentWorkspace {
       const drafts = batch.drafts.map((draft) => {
         const variant = draft.variants[draft.active];
         const out = compose(batch, draft.platform, variant.versions[variant.at]);
-        const letter = draft.variants.length > 1 ? ` (variation ${String.fromCharCode(65 + draft.active)})` : "";
-        return `## ${platformById(draft.platform).name}${letter}\n\n${out.text}`;
+        const name = platformById(draft.platform).name;
+        const title = draft.variants.length > 1 ? tr("{name} (variation {letter})", { name, letter: String.fromCharCode(65 + draft.active) }) : name;
+        return `## ${title}\n\n${out.text}`;
       });
       return `# ${batch.brief}\n\n${drafts.join("\n\n")}`;
     }).join("\n\n---\n\n");
@@ -307,7 +309,7 @@ export default class ContentWorkspace {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    this.notify("Saved content-studio-drafts.md.");
+    this.notify(tr("Saved {file}.", { file: "content-studio-drafts.md" }));
   }
 
   removeDraft(batch, draft) {
@@ -332,7 +334,7 @@ export default class ContentWorkspace {
     const label = this.clearBtn.firstChild;
     if (this.clearBtn.dataset.confirm !== "1") {
       this.clearBtn.dataset.confirm = "1";
-      label.textContent = "Click again to clear";
+      label.textContent = tr("Click again to clear");
       this.confirmTimer = setTimeout(() => this.resetClear(), CONFIRM_MS);
       return;
     }
@@ -341,12 +343,12 @@ export default class ContentWorkspace {
     this.feed.render();
     this.draft.save();
     this.syncButtons();
-    this.notify("Chat cleared.");
+    this.notify(tr("Chat cleared."));
   }
 
   resetClear() {
     clearTimeout(this.confirmTimer);
     delete this.clearBtn.dataset.confirm;
-    this.clearBtn.firstChild.textContent = "Clear chat";
+    this.clearBtn.firstChild.textContent = tr("Clear chat");
   }
 }

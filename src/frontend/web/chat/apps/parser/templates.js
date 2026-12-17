@@ -1,3 +1,4 @@
+import { tr } from "../../js/core/i18n.js";
 import { DEFAULT_PROMPT, SAMPLE_TEXT } from "./state.js";
 
 /** Compact node builder: ids are `n1, n2…` in order of appearance; positions are laid out later by `schema.tidy()`. */
@@ -63,11 +64,11 @@ const INVOICE_PROMPT = "You extract structured data from invoices. Copy values e
 /** Ready-made scenarios: text, system prompt and schema. `schema: null` keeps the app's original minimal example. */
 export const TEMPLATES = [
   {
-    id: "simple", name: "Simple example", hint: "Name and age from a sentence. The quickest test.",
+    id: "simple", name: tr("Simple example"), hint: tr("Name and age from a sentence. The quickest test."),
     text: SAMPLE_TEXT, systemPrompt: DEFAULT_PROMPT, schema: null,
   },
   {
-    id: "comments", name: "Customer comments", hint: "Classify sentiment, topics and follow-ups in a batch of reviews.",
+    id: "comments", name: tr("Customer comments"), hint: tr("Classify sentiment, topics and follow-ups in a batch of reviews."),
     text: COMMENTS_TEXT, systemPrompt: COMMENTS_PROMPT,
     schema: tree([
       ["root", "object", "feedback_report", "Analysis of the whole batch of comments", null],
@@ -90,7 +91,7 @@ export const TEMPLATES = [
     ]),
   },
   {
-    id: "invoice", name: "Invoice extraction", hint: "Vendor, dates, line items and totals from an invoice.",
+    id: "invoice", name: tr("Invoice extraction"), hint: tr("Vendor, dates, line items and totals from an invoice."),
     text: INVOICE_TEXT, systemPrompt: INVOICE_PROMPT,
     schema: tree([
       ["root", "object", "invoice", "Data of the invoice", null],

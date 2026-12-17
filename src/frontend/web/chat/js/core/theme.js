@@ -1,10 +1,11 @@
+import { tr } from "./i18n.js";
 import { logger } from "./log.js";
 
 const log = logger("theme");
 
-export const THEMES = [["light", "Light"], ["auto", "Auto"], ["dark", "Dark"]];
-export const FONTS = [["serif", "Serif"], ["sans", "Sans"], ["system", "System"]];
-export const SIZES = [["small", "Small"], ["normal", "Normal"], ["large", "Large"]];
+export const THEMES = [["light", tr("Light")], ["auto", tr("Auto")], ["dark", tr("Dark")]];
+export const FONTS = [["serif", tr("Serif")], ["sans", tr("Sans")], ["system", tr("System")]];
+export const SIZES = [["small", tr("Small")], ["normal", tr("Normal")], ["large", tr("Large")]];
 
 const OPTIONS = {
   theme: { initial: "auto", plain: "auto" },

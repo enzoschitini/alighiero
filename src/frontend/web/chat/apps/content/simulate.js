@@ -1,28 +1,31 @@
+import { plural, tr } from "../../js/core/i18n.js";
 import { hashOf } from "./compose.js";
 import { estimate, modelById, pickBatchConfig, platformById, uid } from "./state.js";
 import { pickSources } from "./sources.js";
 
 /** Fases mostradas enquanto "escreve" (a de fontes só aparece quando há fontes). */
 export const phasesFor = (hasSources) => [
-  "Reading your brief",
-  ...(hasSources ? ["Searching your sources"] : []),
-  "Choosing an angle",
-  "Writing the drafts",
-  "Checking tone and length",
+  tr("Reading your brief"),
+  ...(hasSources ? [tr("Searching your sources")] : []),
+  tr("Choosing an angle"),
+  tr("Writing the drafts"),
+  tr("Checking tone and length"),
 ];
 
 const abortError = () => new DOMException("Writing stopped.", "AbortError");
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 
-const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-
 function replyFor(batch, config) {
   const names = batch.drafts.map((draft) => platformById(draft.platform).short);
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+  const list = names.length > 1 ? tr("{list} and {last}", { list: names.slice(0, -1).join(", "), last: names.at(-1) }) : names[0];
+  const count = batch.drafts.length;
+  const lead = config.variants === 1
+    ? plural(count, "Here is a draft for {list}.", "Here are {count} drafts for {list}.", { list })
+    : plural(count, "Here is a draft for {list}, with {variants} variations.", "Here are {count} drafts for {list}, with {variants} variations each.", { list, variants: config.variants });
   const grounded = batch.sources.length
-    ? ` I used ${plural(batch.sources.length, "source")} you attached.`
-    : config.useSources ? " No usable sources were attached, so I wrote it from your brief alone." : "";
-  return `Here ${batch.drafts.length === 1 ? "is a draft" : `are ${batch.drafts.length} drafts`} for ${list}, with ${plural(config.variants, "variation")} each.${grounded} Refine any of them below, or turn one into another channel.`;
+    ? plural(batch.sources.length, "I used {count} source you attached.", "I used {count} sources you attached.")
+    : config.useSources ? tr("No usable sources were attached, so I wrote it from your brief alone.") : "";
+  return [lead, grounded, tr("Refine any of them below, or turn one into another channel.")].filter(Boolean).join(" ");
 }
 
 /**
@@ -57,7 +60,7 @@ export function simulateContent({ brief, platforms, config, sources = null, vers
         drafts: platforms.map((platform) => ({
           id: uid("d"), platform, active: 0,
           variants: Array.from({ length: config.variants }, (_, index) => ({
-            id: uid("v"), at: 0, versions: [{ ...baseSpec, seed: (base + hashOf(platform) + index * 7919) >>> 0, label: "First draft" }],
+            id: uid("v"), at: 0, versions: [{ ...baseSpec, seed: (base + hashOf(platform) + index * 7919) >>> 0, label: tr("First draft") }],
           })),
         })),
       };

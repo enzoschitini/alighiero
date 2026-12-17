@@ -1,3 +1,5 @@
+import { tr } from "../../js/core/i18n.js";
+
 const NAME_HINT = /nome|name|cliente|autore|persona/i;
 const AGE_HINT = /et[àa]|age|anni|years/i;
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/;
@@ -56,7 +58,7 @@ function missing(model, id, value, path = "") {
   for (const kid of model.children(id)) {
     const here = path ? `${path}.${kid.name}` : kid.name;
     const got = value?.[kid.name];
-    if (kid.required && (got === null || got === undefined)) errors.push(`Required field missing: ${here}`);
+    if (kid.required && (got === null || got === undefined)) errors.push(tr("Required field missing: {path}", { path: here }));
     else if (kid.type === "object" && got) errors.push(...missing(model, kid.id, got, here));
   }
   return errors;
@@ -68,7 +70,7 @@ export async function simulateParse({ model, text, config }) {
   await pause(700 + Math.random() * 700);
   const root = model.root;
   const data = root ? build(model, root.id, text) : {};
-  const errors = root ? missing(model, root.id, data) : ["The schema is empty"];
+  const errors = root ? missing(model, root.id, data) : [tr("The schema is empty")];
   const output = JSON.stringify(data);
   return {
     ok: errors.length === 0 || !config.strict,

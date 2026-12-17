@@ -73,7 +73,8 @@ An application is registered in three places: `applications/catalog.py`, `RUNNER
 
 ## Conventions
 
-- Comments and docstrings are in Portuguese; identifiers are in English. Every user-facing text (CLI, web chat, launcher, errors, logs, argparse help) is in English. The agents' prompts (`prompts/**/*.md`) are in Portuguese.
+- Comments and docstrings are in Portuguese; identifiers are in English. Every user-facing text (CLI, web chat, launcher, errors, logs, argparse help) is written in English. The agents' prompts (`prompts/**/*.md`) are in Portuguese.
+- The web chat is translated into Portuguese and Italian (language picker in Settings > Appearance; changing it reloads the page). Wrap every new visible string in `tr("English text")` or `plural(n, "{count} x", "{count} xs")` from `js/core/i18n.js`, with a literal first argument and whole sentences with `{placeholders}`, and add the translations to `js/i18n/pt.js` and `it.js`. `uv run python -m src.frontend.web.i18n --missing pt` lists what is missing; `tests/test_web_i18n.py` fails on missing or unused keys. Static `index.html` texts are translated on load. Fixed texts the server sends in English (application catalog, agent descriptions, suggestions, skills and modes, the default knowledge base) are translated as they arrive by `js/core/server_texts.js`; their keys come from the Python catalogs (`data_keys` in `src/frontend/web/i18n.py`), so changing one of those texts also needs new translations. `blog/`, `js/ui/dom.js`, `clipboard.js`, `markdown.js` and `js/core/log.js` are also bundled into the public website and must not import `i18n.js` (the blog has its own `blog/i18n.js`).
 - Entry points insert the repo root into `sys.path` before importing (hence `# noqa: E402`), so they also run with the editor's Play button. Keep it.
 
 ## Outdated documentation

@@ -1,3 +1,4 @@
+import { tr } from "../core/i18n.js";
 import { logger } from "../core/log.js";
 import { modelName } from "../core/model_name.js";
 import { byId, el, icon, iconButton } from "../ui/dom.js";
@@ -63,8 +64,8 @@ export class AgentPicker {
     this.button.hidden = !id;
     this.infoButton.hidden = !id;
     this.button.replaceChildren(agentBadge(agent.name), el("span", { class: "agent-name", text: agent.name }), icon("chevron", "icon-sm"));
-    this.button.setAttribute("aria-label", `Agent: ${agent.name}. Change agent`);
-    this.button.title = "Change agent";
+    this.button.setAttribute("aria-label", tr("Agent: {name}. Change agent", { name: agent.name }));
+    this.button.title = tr("Change agent");
     this.button.setAttribute("aria-haspopup", "dialog");
   }
 
@@ -108,13 +109,13 @@ export class AgentPicker {
     this.note = el("p", { class: "agent-note" });
     this.confirm = el("button", { type: "button", class: "btn btn-primary", onclick: () => this.use() });
     const actions = switching
-      ? [el("button", { type: "button", class: "btn", text: "Cancel", onclick: () => this.close() }), this.confirm]
-      : [el("button", { type: "button", class: "btn", text: "Switch agent…", onclick: () => this.open("switch") }),
-        el("button", { type: "button", class: "btn btn-primary", text: "Close", onclick: () => this.close() })];
+      ? [el("button", { type: "button", class: "btn", text: tr("Cancel"), onclick: () => this.close() }), this.confirm]
+      : [el("button", { type: "button", class: "btn", text: tr("Switch agent…"), onclick: () => this.open("switch") }),
+        el("button", { type: "button", class: "btn btn-primary", text: tr("Close"), onclick: () => this.close() })];
     this.node.replaceChildren(
       el("div", { class: "agent-head" },
-        el("h2", { id: "agentDialogTitle", text: switching ? "Choose an agent" : "Agent details" }),
-        iconButton("x", "Close", "icon-btn agent-close", () => this.close())),
+        el("h2", { id: "agentDialogTitle", text: switching ? tr("Choose an agent") : tr("Agent details") }),
+        iconButton("x", tr("Close"), "icon-btn agent-close", () => this.close())),
       el("div", { class: "agent-body", "data-mode": mode }, switching && this.listNode(), this.preview),
       el("div", { class: "agent-foot" }, switching ? this.note : el("p", { class: "agent-note" }), el("div", { class: "agent-actions" }, ...actions)));
     this.node.setAttribute("aria-labelledby", "agentDialogTitle");
@@ -123,7 +124,7 @@ export class AgentPicker {
   }
 
   listNode() {
-    const list = el("div", { class: "agent-list", role: "listbox", "aria-label": "Agents" },
+    const list = el("div", { class: "agent-list", role: "listbox", "aria-label": tr("Agents") },
       ...this.catalog.map((agent) => this.option(agent)));
     list.addEventListener("keydown", (event) => this.onKey(event));
     list.addEventListener("pointerleave", () => this.hover(""));
@@ -140,7 +141,7 @@ export class AgentPicker {
     agentBadge(agent.name),
     el("span", { class: "agent-option-text" }, el("span", { class: "agent-option-name", text: agent.name }),
       el("span", { class: "agent-option-desc", text: agent.description })),
-    inUse && el("span", { class: "agent-pill", text: "In use" }));
+    inUse && el("span", { class: "agent-pill", text: tr("In use") }));
     return node;
   }
 
@@ -178,13 +179,15 @@ export class AgentPicker {
     const target = this.entry(this.selected);
     const same = this.selected === this.current;
     const busy = Boolean(this.isBusy?.());
-    this.confirm.textContent = same ? "Currently in use" : "Use this agent";
+    this.confirm.textContent = same ? tr("Currently in use") : tr("Use this agent");
     this.confirm.disabled = same || busy;
-    if (!this.multiple) this.note.textContent = `${target.name} is the only agent available for now. Other agents will show up here.`;
-    else if (same) this.note.textContent = "This agent is already in use.";
-    else if (busy) this.note.textContent = "Wait for the current reply to finish before switching.";
+    if (!this.multiple) this.note.textContent = tr("{name} is the only agent available for now. Other agents will show up here.", { name: target.name });
+    else if (same) this.note.textContent = tr("This agent is already in use.");
+    else if (busy) this.note.textContent = tr("Wait for the current reply to finish before switching.");
     else {
-      this.note.textContent = `Switching opens a new chat with ${target.name}. Your current chat with ${this.entry(this.current).name} stays saved and comes back when you switch back.`;
+      this.note.textContent = tr("Switching opens a new chat with {target}. Your current chat with {current} stays saved and comes back when you switch back.", {
+        target: target.name, current: this.entry(this.current).name,
+      });
     }
   }
 
@@ -192,11 +195,11 @@ export class AgentPicker {
     const token = ++this.token;
     const summary = this.entry(id);
     const cached = this.details.get(id);
-    if (!cached) this.preview.replaceChildren(this.previewHead(summary), el("p", { class: "agent-loading", text: "Loading details…" }));
+    if (!cached) this.preview.replaceChildren(this.previewHead(summary), el("p", { class: "agent-loading", text: tr("Loading details…") }));
     const detail = cached ?? await this.detail(id);
     if (token !== this.token) return;
     if (!detail) {
-      this.preview.replaceChildren(this.previewHead(summary), el("p", { class: "agent-error", text: "Could not load the details of this agent." }));
+      this.preview.replaceChildren(this.previewHead(summary), el("p", { class: "agent-error", text: tr("Could not load the details of this agent.") }));
       return;
     }
     this.preview.replaceChildren(this.previewHead(detail), ...this.sections(detail));
@@ -207,8 +210,8 @@ export class AgentPicker {
       agentBadge(agent.name, "agent-badge-lg"),
       el("div", { class: "agent-preview-title" },
         el("h3", { text: agent.name }),
-        el("p", { class: "agent-meta" }, agent.model && el("span", { text: `Model: ${modelName(agent.model)}` }),
-          agent.id === this.current && el("span", { class: "agent-pill", text: "In use" }))),
+        el("p", { class: "agent-meta" }, agent.model && el("span", { text: tr("Model: {model}", { model: modelName(agent.model) }) }),
+          agent.id === this.current && el("span", { class: "agent-pill", text: tr("In use") }))),
       agent.description && el("p", { class: "agent-desc", text: agent.description }));
   }
 
@@ -218,12 +221,12 @@ export class AgentPicker {
     const section = (title, items, body) => items.length && el("section", { class: "agent-section" },
       el("h4", {}, title, el("span", { class: "agent-count", text: String(items.length) })), body);
     return [
-      section("Tools", detail.tools, list(detail.tools, (tool) => row(tool.name, tool.description))),
-      section("Skills", detail.skills, list(detail.skills, (skill) => row(skill.name, skill.description))),
-      section("Sub-agents", detail.subagents, list(detail.subagents, (sub) => row(sub.name, sub.description))),
+      section(tr("Tools"), detail.tools, list(detail.tools, (tool) => row(tool.name, tool.description))),
+      section(tr("Skills"), detail.skills, list(detail.skills, (skill) => row(skill.name, skill.description))),
+      section(tr("Sub-agents"), detail.subagents, list(detail.subagents, (sub) => row(sub.name, sub.description))),
       el("details", { class: "agent-section agent-prompt", open: true },
-        el("summary", { text: "System prompt" }),
-        el("pre", { tabindex: "0", "aria-label": "System prompt", text: detail.system_prompt || "(empty)" })),
+        el("summary", { text: tr("System prompt") }),
+        el("pre", { tabindex: "0", "aria-label": tr("System prompt"), text: detail.system_prompt || tr("(empty)") })),
     ].filter(Boolean);
   }
 
