@@ -206,9 +206,29 @@ def test_runtime_keeps_everything_under_the_agent_storage_root(tmp_path, monkeyp
     assert runtime.agent is not None and runtime.gateway.config.spec == MODEL.spec
 
 
+def _no_provider_keys(monkeypatch, keep: dict[str, str] | None = None) -> None:
+    """Ambiente sem chaves de provedor (nem as do .env): só as de `keep`."""
+    from src.harness.model import credentials
+
+    monkeypatch.setattr(credentials, "_dotenv_loaded", True)   # não recarrega o .env real
+    for names in credentials.PROVIDER_KEYS.values():
+        for name in names:
+            monkeypatch.delenv(name, raising=False)
+    for name, value in (keep or {}).items():
+        monkeypatch.setenv(name, value)
+
+
+def test_runtime_falls_back_to_a_model_whose_provider_has_a_key(tmp_path, monkeypatch):
+    _no_provider_keys(monkeypatch, {"ANTHROPIC_API_KEY": "teste-sem-rede"})
+
+    runtime = AgentRuntime.start(make_spec(tmp_path))
+
+    assert runtime.agent is not None and runtime.startup_error is None
+    assert runtime.gateway.config.provider == "anthropic"
+
+
 def test_runtime_starts_without_credentials_and_remembers_why_there_is_no_agent(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("OPENAI_ADMIN_KEY", raising=False)
+    _no_provider_keys(monkeypatch)
 
     runtime = AgentRuntime.start(make_spec(tmp_path))
 

@@ -52,3 +52,14 @@ def test_injected_model_skips_the_check(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     fake = object()
     assert LLMGateway(ModelConfig.from_spec("openai:gpt-5.4"), model=fake).build() is fake
+
+
+def test_pick_default_falls_back_to_the_first_model_with_a_key():
+    from src.harness.model.catalog import pick_default
+    from src.harness.model.model_config import ModelConfig
+
+    preferred = ModelConfig(provider="openai", model_id="gpt-6.1-sol")
+    assert pick_default(preferred, {"OPENAI_API_KEY": "x"}) == preferred
+    picked = pick_default(preferred, {"ANTHROPIC_API_KEY": "x"})
+    assert picked.provider == "anthropic" and picked.model_id == "claude-fable-5-2"
+    assert pick_default(preferred, {}) == preferred   # sem nenhuma chave: mantém o preferido

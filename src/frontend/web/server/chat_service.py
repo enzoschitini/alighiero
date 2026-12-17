@@ -23,6 +23,7 @@ from src.frontend.web.server.audit import TurnAudit
 from src.frontend.web.server.usage import UsageReport
 from src.harness.memory.session_search import SessionSearch
 from src.harness.model.catalog import enabled_models, resolve_choice
+from src.harness.model.credentials import has_credentials
 from src.harness.model.metrics import format_metrics
 from src.harness.prompts.user_instructions import CONFIG_KEY
 from src.harness.results import manage_result_json
@@ -123,11 +124,17 @@ class ChatService:
             logger.exception("failed to clean up the files of removed messages")
 
     def model_specs(self) -> list[str]:
-        """Modelos oferecidos (os mesmos do /model da CLI: só provedores com chave preenchida no .env); o atual entra na
-        lista mesmo se não for um deles."""
+        """Modelos oferecidos (os mesmos do /model da CLI: só provedores com chave preenchida no .env). O atual também
+        entra se não estiver no catálogo (ex.: digitado à mão), mas só se o provedor dele tiver chave: sem chave, o
+        modelo padrão não deve aparecer como se pudesse ser usado."""
         specs = [m.spec for m in enabled_models()]
-        current = self.backend.gateway.config.spec
-        return specs if current in specs else [current, *specs]
+        gateway = self.backend.gateway
+        if gateway is None:
+            return specs
+        current = gateway.config.spec
+        if current in specs or not has_credentials(current.partition(":")[0]):
+            return specs
+        return [current, *specs]
 
     def set_model(self, choice: str) -> str | None:
         """Troca o modelo como o /model da CLI: reconstrói agente e gateway; em caso de erro mantém o anterior.

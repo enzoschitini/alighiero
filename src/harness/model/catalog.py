@@ -32,6 +32,17 @@ def enabled_models(models: list[ModelConfig] | None = None,
     return [m for m in (AVAILABLE_MODELS if models is None else models) if has_credentials(m.provider, environ)]
 
 
+def pick_default(preferred: ModelConfig, environ: Mapping[str, str] | None = None) -> ModelConfig:
+    """O modelo com que o agente deve subir: o preferido da spec se o provedor dele tem chave; senão o primeiro do
+    catálogo com chave (mantendo timeout/max_retries/etc. do preferido). Sem nenhuma chave, devolve o preferido
+    (o agente sobe sem modelo e a interface explica o motivo)."""
+    if has_credentials(preferred.provider, environ):
+        return preferred
+    for model in enabled_models(environ=environ):
+        return replace(preferred, provider=model.provider, model_id=model.model_id)
+    return preferred
+
+
 def resolve_choice(choice: str, models: list[ModelConfig], current: ModelConfig) -> ModelConfig | None:
     """Converte o que o usuário digitou ("2" ou "provider:model_id") em um ModelConfig.
 

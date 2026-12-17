@@ -102,7 +102,12 @@ export class GeneralSection {
   }
 
   update(state, busy) {
-    const specs = state.models?.length ? state.models : [state.model];
+    const specs = state.models || [];
+    if (!specs.length) {
+      this.model.replaceChildren(el("option", { value: "", text: tr("No models available. Add an API key to the .env file.") }));
+      this.model.disabled = true;
+      return;
+    }
     this.model.replaceChildren(...specs.map((spec) => el("option", {
       value: spec, text: spec.includes(":") ? `${shortModel(spec)} (${providerName(spec.split(":")[0])})` : spec,
     })));

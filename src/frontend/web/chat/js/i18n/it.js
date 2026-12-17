@@ -1124,6 +1124,8 @@ export default {
   "“{name}”: must be smaller than 50 MB.": "“{name}”: deve essere inferiore a 50 MB.",
   "“{name}”: the file is empty.": "“{name}”: il file è vuoto.",
   "“{name}”: unsupported type. Use TXT, PDF, DOCX or CSV.": "“{name}”: tipo non supportato. Usa TXT, PDF, DOCX o CSV.",
+  "No models available. Add an API key to the .env file.": "Nessun modello disponibile. Aggiungi una chiave API al file .env.",
+  "No API key": "Nessuna chiave API",
   "…": "…",
   "✓ Valid against the schema": "✓ Valido rispetto allo schema"
 };
