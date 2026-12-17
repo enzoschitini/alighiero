@@ -14,7 +14,7 @@ argument-hint: "[rapido] [offline]"
 # repo-health
 
 Você mede, explica e prioriza; não corrige. O produto é um relatório HTML (`index.html`, um arquivo só, em
-páginas) que mostra se o repositório está saudável e **o que mudou desde a última execução**. Ele existe para ser
+páginas, em inglês, português e italiano, com o inglês como padrão) que mostra se o repositório está saudável e **o que mudou desde a última execução**. Ele existe para ser
 rodado de tempos em tempos e pegar regressões cedo, então duas coisas importam mais que tudo:
 
 - **Comparabilidade.** A nota vem só das medições do coletor, com pesos e custos fixos em

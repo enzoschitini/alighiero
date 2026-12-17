@@ -14,7 +14,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from common import ASSETS, EFFORTS, PENALTY, SEVERITIES, HealthError, run
+from common import ASSETS, EFFORTS, LANGS, PENALTY, SEVERITIES, HealthError, L, is_blank, ljoin, lmap, plural, run, tr
 
 REPORT_SCHEMA = "1.0"
 SEV_ORDER = {s: i for i, s in enumerate(SEVERITIES)}
@@ -89,16 +89,23 @@ class ReportBuilder:
                     or old.get("dimension") not in self.dims:
                 continue
             known.add(key)
+            day, commit = self.previous["date"][:10], self.previous["commit"]
             items.append({
                 "key": key, "dimension": old["dimension"], "severity": old["severity"], "title": old["title"],
                 "location": old.get("location", ""), "effort": old.get("effort", "S"),
-                "detail": f"Não medido nesta execução. O achado vem da execução de {self.previous['date'][:10]} "
-                          f"({self.previous['commit']}) e continua contando até uma coleta completa conferir de novo.",
-                "evidence": "herdado de history.json", "recommendation": "Rodar a coleta completa (sem --quick nem --offline).",
+                "detail": L(f"Not measured in this run. The finding comes from the {day} run ({commit}) and keeps counting "
+                            "until a full collection checks it again.",
+                            f"Não medido nesta execução. O achado vem da execução de {day} ({commit}) e continua contando "
+                            "até uma coleta completa conferir de novo.",
+                            f"Non misurato in questa esecuzione. La rilevazione viene dall'esecuzione del {day} ({commit}) e continua "
+                            "a contare finché una raccolta completa non la ricontrolla."),
+                "evidence": L("carried over from history.json", "herdado de history.json", "ereditato da history.json"),
+                "recommendation": L("Run the full collection (without --quick or --offline).", "Rodar a coleta completa (sem --quick nem --offline).",
+                                    "Eseguire la raccolta completa (senza --quick né --offline)."),
                 "penalty": old.get("penalty", PENALTY[old["severity"]]), "fingerprint": "", "origin": "medição",
                 "source": "execução anterior", "status": "accepted" if self.is_accepted(key, "") else "persisting"})
         for review in self.analysis.get("review", []):
-            key = review.get("key") or "review:" + re.sub(r"\W+", "-", review.get("title", "")).strip("-").lower()[:60]
+            key = review.get("key") or "review:" + re.sub(r"\W+", "-", tr(review.get("title", ""))).strip("-").lower()[:60]
             if key in known:
                 self.warnings.append(f"achado de revisão repete a chave {key}; ignorado")
                 continue
@@ -156,20 +163,28 @@ class ReportBuilder:
             before = prev_dims.get(dim)
             if before is None:
                 continue
-            name = self.dims[dim]["name"]
+            item = {"title": lmap(lambda n: f"{n} {score - before:+d}", self.dims[dim]["name"]),
+                    "detail": L(f"From {before} to {score}.", f"De {before} para {score}.", f"Da {before} a {score}."), "finding": None}
             if score <= before - 3:
-                regressions.append({"title": f"{name} {score - before:+d}", "detail": f"De {before} para {score}.", "finding": None})
+                regressions.append(item)
             elif score >= before + 3:
-                improvements.append({"title": f"{name} {score - before:+d}", "detail": f"De {before} para {score}.", "finding": None})
+                improvements.append(item)
         if resolved:
             titles = [v.get("title", k) for k, v in resolved]
-            improvements.insert(0, {"title": f"{len(resolved)} achado{'s' if len(resolved) > 1 else ''} resolvido{'s' if len(resolved) > 1 else ''}",
-                                    "detail": "; ".join(titles[:5]) + ("…" if len(titles) > 5 else ""), "finding": None})
+            n = len(resolved)
+            improvements.insert(0, {"title": plural(n, ("{n} finding resolved", "{n} findings resolved"), ("{n} achado resolvido", "{n} achados resolvidos"),
+                                                    ("{n} rilevazione risolta", "{n} rilevazioni risolte")),
+                                    "detail": ljoin("", [ljoin("; ", titles[:5]), "…" if len(titles) > 5 else ""]), "finding": None})
         tests, prev_tests = self.snapshot.get("tests") or {}, self.previous.get("tests") or {}
         if tests.get("ran") and prev_tests:
-            grown = (tests["passed"] + tests["failed"]) - (prev_tests.get("passed", 0) + prev_tests.get("failed", 0))
-            if grown > 0:
-                improvements.append({"title": f"{grown} testes novos", "detail": f"A suíte foi de {prev_tests.get('passed', 0) + prev_tests.get('failed', 0)} para {tests['passed'] + tests['failed']} testes.", "finding": None})
+            before_n = prev_tests.get("passed", 0) + prev_tests.get("failed", 0)
+            now_n = tests["passed"] + tests["failed"]
+            if now_n > before_n:
+                grown = now_n - before_n
+                improvements.append({"title": plural(grown, ("{n} new test", "{n} new tests"), ("{n} teste novo", "{n} testes novos"),
+                                                     ("{n} nuovo test", "{n} nuovi test")),
+                                     "detail": L(f"The suite went from {before_n} to {now_n} tests.", f"A suíte foi de {before_n} para {now_n} testes.",
+                                                 f"La suite è passata da {before_n} a {now_n} test."), "finding": None})
 
         notes = self.analysis.get("changes") or {}
         ids = {f["key"]: f["id"] for f in findings}
@@ -180,37 +195,47 @@ class ReportBuilder:
 
     # ---------------------------------------------------------------- textos padrão
 
-    def dimension_summary(self, dim: str, findings: list[dict], detail) -> str:
+    def dimension_summary(self, dim: str, findings: list[dict], detail) -> dict:
         text = (self.analysis.get("dimension_summaries") or {}).get(dim)
         if text:
             return text
         own = [f for f in findings if f["dimension"] == dim]
         open_ = [f for f in own if f["status"] != "accepted"]
         if not own:
-            return "Nenhum achado nesta dimensão."
+            return L("No findings in this dimension.", "Nenhum achado nesta dimensão.", "Nessuna rilevazione in questa dimensione.")
         crit = sum(f["severity"] == "critical" for f in open_)
         warn = sum(f["severity"] == "warning" for f in open_)
-        parts = [f"{len(open_)} achado{'s' if len(open_) != 1 else ''} em aberto"
-                 + (f" ({crit} crítico{'s' if crit != 1 else ''}, {warn} de atenção)" if crit or warn else "")]
+        parts = [ljoin("", [plural(len(open_), ("{n} open finding", "{n} open findings"), ("{n} achado em aberto", "{n} achados em aberto"),
+                                   ("{n} rilevazione aperta", "{n} rilevazioni aperte")),
+                            L(f" ({crit} critical, {warn} warning)", f" ({crit} crítico{'s' if crit != 1 else ''}, {warn} de atenção)",
+                              f" ({crit} critic{'he' if crit != 1 else 'a'}, {warn} di attenzione)") if crit or warn else ""])]
         accepted = len(own) - len(open_)
         if accepted:
-            parts.append(f"{accepted} aceito{'s' if accepted != 1 else ''} na baseline")
+            parts.append(plural(accepted, ("{n} accepted in the baseline", "{n} accepted in the baseline"),
+                                ("{n} aceito na baseline", "{n} aceitos na baseline"), ("{n} accettata nella baseline", "{n} accettate nella baseline")))
         if detail[dim]:
             group, cost = detail[dim][0]
-            parts.append(f"o que mais pesa: {group} (−{cost:g})")
-        return "; ".join(parts) + "."
+            parts.append(L(f"heaviest: {group} (−{cost:g})", f"o que mais pesa: {group} (−{cost:g})", f"pesa di più: {group} (−{cost:g})"))
+        return ljoin("", [ljoin("; ", parts), "."])
 
-    def verdict(self, overall: int, previous: int | None, findings: list[dict]) -> str:
+    def verdict(self, overall: int, previous: int | None, findings: list[dict]) -> dict:
         if self.analysis.get("verdict"):
             return self.analysis["verdict"]
         threshold = self.config["threshold"]
         crit = [f for f in findings if f["severity"] == "critical" and f["status"] != "accepted"]
-        side = "acima" if overall >= threshold else "abaixo"
-        trend = "" if previous is None else (" em queda" if overall < previous else " em alta" if overall > previous else " estável")
-        text = f"Score {overall}, {side} do limite de {threshold}{',' + trend if trend else ''}."
+        above = overall >= threshold
+        trend = None if previous is None else ("down" if overall < previous else "up" if overall > previous else "flat")
+        words = {"down": ("falling", "em queda", "in calo"), "up": ("rising", "em alta", "in crescita"), "flat": ("steady", "estável", "stabile")}
+        t = words.get(trend, ("", "", ""))
+        text = L(f"Score {overall}, {'above' if above else 'below'} the {threshold} threshold{', ' + t[0] if trend else ''}.",
+                 f"Score {overall}, {'acima' if above else 'abaixo'} do limite de {threshold}{', ' + t[1] if trend else ''}.",
+                 f"Score {overall}, {'sopra' if above else 'sotto'} la soglia di {threshold}{', ' + t[2] if trend else ''}.")
         if crit:
-            text += f" {len(crit)} achado{'s' if len(crit) > 1 else ''} crítico{'s' if len(crit) > 1 else ''} em aberto: " + \
-                    "; ".join(f["title"] for f in crit[:2]) + ("…" if len(crit) > 2 else ".")
+            n = len(crit)
+            head = plural(n, (" {n} open critical finding: ", " {n} open critical findings: "),
+                          (" {n} achado crítico em aberto: ", " {n} achados críticos em aberto: "),
+                          (" {n} rilevazione critica aperta: ", " {n} rilevazioni critiche aperte: "))
+            text = ljoin("", [text, head, ljoin("; ", [f["title"] for f in crit[:2]]), "…" if n > 2 else "."])
         return text
 
     # ---------------------------------------------------------------- montagem
@@ -243,7 +268,7 @@ class ReportBuilder:
 
         tools = list(meta.get("tools", []))
         if self.analysis:
-            tools.append({"name": "análise do Claude", "version": ""})
+            tools.append({"name": L("Claude's analysis", "análise do Claude", "analisi di Claude"), "version": ""})
 
         data = {
             "schema_version": REPORT_SCHEMA,
@@ -273,7 +298,8 @@ class ReportBuilder:
             "hotspots": [{k: f[k] for k in ("file", "churn", "complexity", "loc")} for f in (snap.get("hotspots") or {}).get("files", [])],
             "hotspot_zone": (snap.get("hotspots") or {}).get("zone", self.config["hotspots"]["zone"]),
             "hotspot_days": (snap.get("hotspots") or {}).get("days", self.config["hotspots"]["days"]),
-            "dependencies": [{k: r[k] for k in ("name", "current", "latest", "kind", "advisory", "note")} for r in (snap.get("dependencies") or {}).get("rows", [])],
+            "dependencies": [{**{k: r[k] for k in ("name", "current", "latest", "kind", "advisory", "note")}, "vendored": r.get("vendored", False)}
+                             for r in (snap.get("dependencies") or {}).get("rows", [])],
             "checks": [{k: c[k] for k in ("id", "name", "status", "detail", "source")} for c in snap.get("checks", [])],
             "findings": [{k: f.get(k) for k in ("id", "key", "severity", "dimension", "status", "effort", "title", "location",
                                                  "detail", "evidence", "recommendation", "origin", "penalty")} for f in findings],
@@ -321,7 +347,7 @@ def validate_report(data: dict, config: dict) -> None:
         if f.get("effort") not in EFFORTS:
             problems.append(f"{where}: esforço inválido {f.get('effort')!r}")
         for field in ("title", "recommendation"):
-            if not (f.get(field) or "").strip():
+            if is_blank(f.get(field)):
                 problems.append(f"{where}: {field} vazio")
     for c in data.get("checks", []):
         if c["status"] not in ("pass", "warn", "fail", "skip"):
@@ -340,8 +366,9 @@ def check_analysis(analysis: dict, snapshot: dict, config: dict, root: Path) -> 
     allowed = {"verdict", "signals", "review", "changes", "dimension_summaries", "priorities"}
     for extra in set(analysis) - allowed:
         errors.append(f"chave desconhecida no topo: {extra} (use {', '.join(sorted(allowed))})")
-    if not (analysis.get("verdict") or "").strip():
+    if is_blank(analysis.get("verdict")):
         warnings.append("sem verdict: o relatório usa uma frase automática")
+    _check_languages(analysis, errors)
     for key, override in (analysis.get("signals") or {}).items():
         if key not in keys:
             errors.append(f"signals.{key}: não existe no snapshot (as chaves vêm de snapshot.json → signals[].key)")
@@ -354,9 +381,9 @@ def check_analysis(analysis: dict, snapshot: dict, config: dict, root: Path) -> 
     if missing:
         warnings.append(f"{len(missing)} sinais sem texto revisado (ficam com o texto padrão): " + ", ".join(sorted(missing)[:8]) + ("…" if len(missing) > 8 else ""))
     for n, review in enumerate(analysis.get("review") or []):
-        where = f"review[{n}] {review.get('title', '')[:40]!r}"
+        where = f"review[{n}] {tr(review.get('title', ''), 'pt')[:40]!r}"
         for field in ("severity", "dimension", "title", "location", "detail", "evidence", "recommendation"):
-            if not (review.get(field) or "").strip():
+            if is_blank(review.get(field)):
                 errors.append(f"{where}: falta {field}")
         if review.get("severity") and review["severity"] not in SEVERITIES:
             errors.append(f"{where}: severidade {review['severity']!r} (use {', '.join(SEVERITIES)})")
@@ -381,6 +408,44 @@ def check_analysis(analysis: dict, snapshot: dict, config: dict, root: Path) -> 
     return errors, warnings
 
 
+# Campos de texto que a análise escreve nos três idiomas ({"en", "pt", "it"}). evidence e location podem ser string
+# simples quando são só código, caminho ou saída de ferramenta.
+LOCALIZED_FIELDS = ("title", "detail", "recommendation")
+
+
+def _check_languages(analysis: dict, errors: list[str]) -> None:
+    """Todo texto da análise que o leitor lê precisa vir em en, pt e it."""
+    def need(value, where):
+        if value is None or value == "":
+            return
+        if not isinstance(value, dict):
+            errors.append(f"{where}: escreva nos três idiomas, {{\"en\": ..., \"pt\": ..., \"it\": ...}}")
+            return
+        missing = [lang for lang in LANGS if not (value.get(lang) or "").strip()]
+        if missing:
+            errors.append(f"{where}: falta o texto em {', '.join(missing)}")
+
+    def maybe(value, where):  # evidence: string simples vale para os três; texto localizado precisa dos três
+        if isinstance(value, dict):
+            need(value, where)
+
+    need(analysis.get("verdict"), "verdict")
+    for dim, text in (analysis.get("dimension_summaries") or {}).items():
+        need(text, f"dimension_summaries.{dim}")
+    for key, override in (analysis.get("signals") or {}).items():
+        for field in LOCALIZED_FIELDS:
+            need(override.get(field), f"signals.{key}.{field}")
+        maybe(override.get("evidence"), f"signals.{key}.evidence")
+    for n, review in enumerate(analysis.get("review") or []):
+        for field in LOCALIZED_FIELDS:
+            need(review.get(field), f"review[{n}].{field}")
+        maybe(review.get("evidence"), f"review[{n}].evidence")
+    for side in ("regressions", "improvements"):
+        for n, item in enumerate((analysis.get("changes") or {}).get(side, [])):
+            need(item.get("title"), f"changes.{side}[{n}].title")
+            need(item.get("detail"), f"changes.{side}[{n}].detail")
+
+
 # ---------------------------------------------------------------- HTML
 
 def render_html(data: dict, root: Path, config: dict) -> str:
@@ -397,7 +462,7 @@ def render_html(data: dict, root: Path, config: dict) -> str:
         html = html.replace("url(__FONT__)", f"url({uri})")
     else:
         html = html.replace('src: url(__FONT__) format("woff2");', "src: local(\"Inter\");")
-    title = f"Saúde do repositório · {data['meta']['repo']} · {data['meta']['commit']}"
+    title = f"Repository health · {data['meta']['repo']} · {data['meta']['commit']}"
     return re.sub(r"<title>.*?</title>", f"<title>{title}</title>", html, count=1)
 
 

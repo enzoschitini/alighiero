@@ -2,13 +2,13 @@
   "repo_name": "alighiero",
   "threshold": 70,
   "dimensions": [
-    {"id": "tests", "name": "Testes", "weight": 0.20},
-    {"id": "architecture", "name": "Arquitetura", "weight": 0.20},
-    {"id": "security", "name": "Segurança", "weight": 0.15},
-    {"id": "maintain", "name": "Manutenibilidade", "weight": 0.15},
-    {"id": "deps", "name": "Dependências", "weight": 0.10},
-    {"id": "frontend", "name": "Frontend", "weight": 0.10},
-    {"id": "docs", "name": "Docs e convenções", "weight": 0.10}
+    {"id": "tests", "name": {"en": "Tests", "pt": "Testes", "it": "Test"}, "weight": 0.20},
+    {"id": "architecture", "name": {"en": "Architecture", "pt": "Arquitetura", "it": "Architettura"}, "weight": 0.20},
+    {"id": "security", "name": {"en": "Security", "pt": "Segurança", "it": "Sicurezza"}, "weight": 0.15},
+    {"id": "maintain", "name": {"en": "Maintainability", "pt": "Manutenibilidade", "it": "Manutenibilità"}, "weight": 0.15},
+    {"id": "deps", "name": {"en": "Dependencies", "pt": "Dependências", "it": "Dipendenze"}, "weight": 0.10},
+    {"id": "frontend", "name": {"en": "Frontend", "pt": "Frontend", "it": "Frontend"}, "weight": 0.10},
+    {"id": "docs", "name": {"en": "Docs and conventions", "pt": "Docs e convenções", "it": "Documentazione e convenzioni"}, "weight": 0.10}
   ],
   "tests": {
     "command": ["uv", "run", "python", "-m", "pytest", "-q", "-p", "no:cacheprovider"],

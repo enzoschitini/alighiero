@@ -11,6 +11,19 @@ Três arquivos por execução, em `.claude/repo-health/runs/<data>-<commit>/`:
 `index.html` é `assets/template.html` com `data.json` dentro de `<script id="report-data" type="application/json">`
 e a fonte Inter embutida. O template tem dados de exemplo nesse bloco, para ser aberto sozinho como prévia.
 
+## Textos em três idiomas
+
+O relatório abre em inglês e troca para português ou italiano pelo seletor do menu (a escolha fica no
+`localStorage`; `?lang=pt` na URL também vale). Por isso todo texto que o leitor lê, nos três arquivos, é um
+**texto localizado**: `{"en": ..., "pt": ..., "it": ...}`. Uma string simples vale igual nos três idiomas e serve
+para o que não se traduz (código, caminho, saída de ferramenta, ids). No Python: `L(en, pt, it)`, `tr(valor,
+idioma)`, `ljoin`, `lmap` e `plural` em `scripts/common.py`. No template: `T(valor)` para os dados e `t("texto em
+inglês")` para os textos fixos da página, com as traduções no dicionário `I18N`.
+
+Campos localizados: `title`, `detail`, `evidence`, `recommendation` (sinais e achados); `name`, `detail`, `source`
+(checks); `verdict`; `name` e `summary` das dimensões (o `name` vem do config.json); `title` e `detail` de
+`changes`; `note` das dependências; `meta.unmeasured`; `name` de `meta.tools`.
+
 ## snapshot.json → signals[]
 
 ```
@@ -31,7 +44,7 @@ tests{ran, passed, failed, skipped, duration_s, previous | null, failing[{name, 
 architecture{layers[{id, name, modules, loc, violations, debt}], outside[{name, loc, known}], known_debt, rule_source}
 size[{module, py, js}]
 hotspots[{file, churn, complexity, loc}], hotspot_zone{churn, complexity}, hotspot_days
-dependencies[{name, current, latest, kind: major|minor|patch|unknown, advisory | null, note}]
+dependencies[{name, current, latest, kind: major|minor|patch|unknown, advisory | null, note, vendored}]
 checks[{id, name, status: pass|warn|fail|skip, detail, source}]
 findings[{id, key, severity, dimension, status: new|persisting|accepted, effort, title, location, detail, evidence,
   recommendation, origin: medição|revisão, penalty}]
@@ -49,4 +62,6 @@ O template é um arquivo só: CSS (tokens copiados do dashboard de tracing e da 
 - um campo novo nos dados entra primeiro em `report.py` (`build`) e neste arquivo, depois no renderizador;
 - o renderizador deve tolerar o campo ausente (`|| []`, `?? "—"`), porque o histórico tem execuções antigas e o
   bloco de exemplo do template não é regerado;
-- confira com `node --check` no JavaScript extraído e com `health.py shots` numa execução real.
+- um texto fixo novo vai em inglês no HTML com `data-i18n` (ou `t("...")` no renderizador) e ganha a linha
+  `"texto em inglês": ["português", "italiano"]` no `I18N`; sem ela, o texto aparece em inglês nos três;
+- confira com `node --check` no JavaScript extraído e com `health.py shots --lang en|pt|it` numa execução real.

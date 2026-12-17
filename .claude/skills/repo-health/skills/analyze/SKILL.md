@@ -66,15 +66,18 @@ entrega; não tente contornar.
 
 ## 5. Escrever o findings.json
 
+O relatório tem três idiomas (inglês é o padrão; português e italiano no seletor). Todo texto que o leitor lê
+vai como objeto `{"en": ..., "pt": ..., "it": ...}`, os três escritos por você, com o mesmo conteúdo:
+
 ```json
 {
-  "verdict": "Duas frases: o estado geral e a coisa mais importante a fazer agora.",
+  "verdict": { "en": "Two sentences: ...", "pt": "Duas frases: o estado geral e a coisa mais importante a fazer agora.", "it": "Due frasi: ..." },
   "signals": {
     "<chave do sinal>": {
-      "title": "o problema em uma frase, específico",
-      "detail": "o que está acontecendo, a causa e por que importa",
-      "evidence": "opcional: trecho de código ou saída que prova",
-      "recommendation": "o que fazer, onde, e como conferir",
+      "title": { "en": "...", "pt": "o problema em uma frase, específico", "it": "..." },
+      "detail": { "en": "...", "pt": "o que está acontecendo, a causa e por que importa", "it": "..." },
+      "evidence": "opcional: trecho de código ou saída que prova (string simples vale para os três)",
+      "recommendation": { "en": "...", "pt": "o que fazer, onde, e como conferir", "it": "..." },
       "effort": "S"
     }
   },
@@ -82,18 +85,23 @@ entrega; não tente contornar.
     {
       "key": "review:nome-curto-estavel",
       "severity": "warning", "dimension": "architecture", "effort": "M",
-      "title": "...", "location": "src/caminho/arquivo.py:42",
-      "detail": "...", "evidence": "trecho real", "recommendation": "..."
+      "title": { "en": "...", "pt": "...", "it": "..." }, "location": "src/caminho/arquivo.py:42",
+      "detail": { "en": "...", "pt": "...", "it": "..." }, "evidence": "trecho real",
+      "recommendation": { "en": "...", "pt": "...", "it": "..." }
     }
   ],
   "priorities": ["chave 1", "chave 2", "até 6 chaves, na ordem de ataque"],
-  "dimension_summaries": { "tests": "uma frase por dimensão, se tiver algo a dizer" },
+  "dimension_summaries": { "tests": { "en": "...", "pt": "uma frase por dimensão, se tiver algo a dizer", "it": "..." } },
   "changes": {
-    "regressions": [{ "title": "...", "detail": "...", "key": "chave do achado relacionado" }],
-    "improvements": [{ "title": "...", "detail": "..." }]
+    "regressions": [{ "title": { "en": "...", "pt": "...", "it": "..." }, "detail": { "en": "...", "pt": "...", "it": "..." }, "key": "chave do achado relacionado" }],
+    "improvements": [{ "title": { "en": "...", "pt": "...", "it": "..." }, "detail": { "en": "...", "pt": "...", "it": "..." } }]
   }
 }
 ```
+
+- `verdict`, `title`, `detail`, `recommendation`, `dimension_summaries` e os textos de `changes` precisam dos três
+  idiomas; o `check` recusa string simples ou idioma faltando. `evidence` e `location` podem ser string simples
+  (código, caminho, saída de ferramenta); se a evidência tiver frase sua, use o objeto com os três.
 
 - Em `signals`, só os campos `title`, `detail`, `evidence`, `recommendation`, `location` e `effort`, e só das
   chaves que existem no snapshot. Campo omitido fica com o texto padrão.
@@ -107,7 +115,10 @@ entrega; não tente contornar.
 
 ## Como escrever
 
-Português do Brasil, frases curtas, para o desenvolvedor que vai abrir o arquivo amanhã.
+Frases curtas, para o desenvolvedor que vai abrir o arquivo amanhã. Escreva primeiro em português do Brasil e
+depois passe para inglês e italiano com o mesmo conteúdo, sem acrescentar nem cortar. Código, caminhos, comandos,
+nomes de função e de pacote ficam iguais nos três. Termos de engenharia de uso comum (commit, baseline, hotspot,
+check, lock) não se traduzem; em italiano "achado" é "rilevazione".
 
 - Diga o fato, não a impressão: "chat_service.py cresceu 120 linhas e a função `stream` foi de complexidade 18
   para 27", não "o arquivo está ficando complexo".

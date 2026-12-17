@@ -27,6 +27,46 @@ class HealthError(Exception):
     """Erro que impede a etapa de continuar. Parâmetros: message."""
 
 
+# ---------------------------------------------------------------- textos em três idiomas
+# Todo texto que o relatório mostra é um "texto localizado": {"en": ..., "pt": ..., "it": ...}. O inglês é o
+# padrão do HTML; uma string simples vale igual nos três idiomas (caminhos, código, saída de ferramenta).
+
+LANGS = ("en", "pt", "it")
+
+
+def L(en: str, pt: str | None = None, it: str | None = None) -> dict:
+    """Um texto nos três idiomas; o que faltar repete o inglês."""
+    return {"en": en, "pt": en if pt is None else pt, "it": en if it is None else it}
+
+
+def tr(value, lang: str = "en") -> str:
+    """O texto num idioma. Aceita string simples (igual em todos) ou texto localizado."""
+    if isinstance(value, dict):
+        return value.get(lang) or value.get("en") or next((v for v in value.values() if v), "")
+    return value or ""
+
+
+def lmap(fn, *values) -> dict:
+    """Aplica fn ao texto de cada idioma: lmap(lambda a, b: a + b, x, y) -> texto localizado."""
+    return {lang: fn(*(tr(v, lang) for v in values)) for lang in LANGS}
+
+
+def ljoin(sep, values) -> dict:
+    """Junta textos (simples ou localizados) com um separador (simples ou localizado)."""
+    values = list(values)
+    return {lang: tr(sep, lang).join(tr(v, lang) for v in values) for lang in LANGS}
+
+
+def plural(n: int, en: tuple[str, str], pt: tuple[str, str], it: tuple[str, str]) -> dict:
+    """Singular ou plural em cada idioma, com {n} no lugar do número: plural(3, ("{n} test", "{n} tests"), ...)."""
+    pick = lambda pair: (pair[0] if n == 1 else pair[1]).replace("{n}", str(n))
+    return {"en": pick(en), "pt": pick(pt), "it": pick(it)}
+
+
+def is_blank(value) -> bool:
+    return not any(tr(value, lang).strip() for lang in LANGS)
+
+
 @dataclass
 class Signal:
     """Um problema medido pelo coletor. Vira um achado no relatório.
@@ -36,7 +76,8 @@ class Signal:
             achado é novo, persistente ou aceito na baseline.
         dimension: id da dimensão que ele afeta (config.json).
         severity: critical, warning ou improvement.
-        title, location, detail, evidence, recommendation: texto padrão, em português. A análise pode reescrever.
+        title, location, detail, evidence, recommendation: texto padrão, localizado (L(en, pt, it)) ou string
+            simples quando é só código/caminho. A análise pode reescrever.
         effort: S (até 1 hora), M (até 1 dia) ou L (mais).
         penalty: pontos que tira da dimensão; None usa PENALTY[severity].
         fingerprint: muda quando o conteúdo do problema muda; uma aceitação na baseline com outro fingerprint
@@ -47,11 +88,11 @@ class Signal:
     key: str
     dimension: str
     severity: str
-    title: str
+    title: str | dict
     location: str = ""
-    detail: str = ""
-    evidence: str = ""
-    recommendation: str = ""
+    detail: str | dict = ""
+    evidence: str | dict = ""
+    recommendation: str | dict = ""
     effort: str = "S"
     penalty: float | None = None
     fingerprint: str = ""
@@ -81,10 +122,10 @@ class Check:
     """
 
     id: str
-    name: str
+    name: str | dict
     status: str = "pass"
-    detail: str = ""
-    source: str = ""
+    detail: str | dict = ""
+    source: str | dict = ""
     signals: list[Signal] = field(default_factory=list)
     facts: dict = field(default_factory=dict)
 

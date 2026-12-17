@@ -5,11 +5,14 @@ Teste (sem custo): `uv run --with pytest python -m pytest tests/unit/harness/mod
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import replace
 
+from src.harness.model.credentials import has_credentials
 from src.harness.model.model_config import ModelConfig
 
-# Modelos mostrados no seletor. Para outros, digite "provider:model_id" no próprio seletor.
+# Modelos do catálogo. Os seletores mostram só os de `enabled_models()` (provedor com chave preenchida no .env).
+# Para outros, digite "provider:model_id" no próprio seletor.
 AVAILABLE_MODELS: list[ModelConfig] = [
     ModelConfig(provider="openai", model_id="gpt-6.1-sol"),
     ModelConfig(provider="openai", model_id="gpt-5.4"),
@@ -21,6 +24,12 @@ AVAILABLE_MODELS: list[ModelConfig] = [
     ModelConfig(provider="anthropic", model_id="claude-sonnet-5-5"),
     ModelConfig(provider="anthropic", model_id="claude-haiku-5-5"),
 ]
+
+
+def enabled_models(models: list[ModelConfig] | None = None,
+                   environ: Mapping[str, str] | None = None) -> list[ModelConfig]:
+    """Os modelos do catálogo (ou de `models`) cujo provedor tem chave de API definida e preenchida."""
+    return [m for m in (AVAILABLE_MODELS if models is None else models) if has_credentials(m.provider, environ)]
 
 
 def resolve_choice(choice: str, models: list[ModelConfig], current: ModelConfig) -> ModelConfig | None:

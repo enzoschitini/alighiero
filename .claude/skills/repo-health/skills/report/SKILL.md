@@ -39,8 +39,13 @@ Cite na entrega.
 python .claude/skills/repo-health/scripts/health.py shots
 ```
 
-Gera um PNG por página em `runs/<execução>/shots/` (Edge ou Chrome headless). **Abra e olhe cada um.** O build
-confere o formato dos dados, não o que aparece na tela. Procure:
+Gera um PNG por página em `runs/<execução>/shots/` (Edge ou Chrome headless), em inglês, o idioma padrão. Para
+os outros idiomas: `shots --lang pt` e `shots --lang it` (arquivos `<página>.pt.png`, `<página>.it.png`; dá para
+limitar com `--pages overview findings`). **Abra e olhe cada um.** O build confere o formato dos dados, não o que
+aparece na tela. Procure:
+
+- texto em inglês na tela em português ou italiano (falta a linha no `I18N` do template, ou a análise escreveu
+  string simples onde devia ter os três idiomas);
 
 - texto cortado ou sobreposto (títulos longos de achados, nomes de arquivo no gráfico de hotspots);
 - gráfico vazio ou achatado (um valor fora da escala espreme os outros);

@@ -44,6 +44,10 @@ python .claude/skills/repo-health/scripts/health.py build
 | `.claude/repo-health/history.json` | uma linha por execução: a linha do tempo da nota | sim |
 | `.claude/repo-health/runs/` | snapshot, análise e relatório de cada execução | não |
 
+O relatório abre em inglês; o seletor no menu troca para português ou italiano (a escolha fica salva no
+navegador, e `?lang=pt` ou `?lang=it` na URL abre direto no idioma). Os textos dos achados vêm da coleta e da
+análise já nos três idiomas (`references/contract.md`).
+
 Para levar o plugin para outro repositório: copie a pasta do plugin, copie `assets/config.example.json` para
 `.claude/repo-health/config.json` e ajuste o bloco `project` e a lista `checks` (ver `references/checks.md`).
 

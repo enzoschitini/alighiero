@@ -38,10 +38,11 @@ caminhos lidos do bloco `project` de `.claude/repo-health/config.json`. A lista 
 1. Em `checks.py`, um método `check_<id com _>(self) -> Check`. Leia caminhos de `self.project`, nunca fixos.
 2. Para cada problema, um `Signal` com:
    - `key` estável entre execuções (sem número de linha, que muda a cada edição);
-   - `dimension` de `config.json`, `severity`, título e recomendação em português;
+   - `dimension` de `config.json`, `severity`, e título, detalhe e recomendação nos três idiomas com
+     `L(en, pt, it)` (e `plural` para singular/plural); evidência que é só código fica string simples;
    - `penalty` quando o custo padrão da severidade não serve; `fingerprint` quando aceitar o problema deve deixar
      de valer se o conteúdo mudar.
-3. Defina `status` (pass, warn, fail, skip) e `detail` em uma frase. Um check que não consegue rodar devolve
+3. Defina `status` (pass, warn, fail, skip) e `detail` em uma frase, também com `L(...)`; o `name` do Check idem. Um check que não consegue rodar devolve
    `skip` com o motivo; nunca `pass`.
 4. Acrescente o id na lista `checks` do config e, se o grupo puder ter muitos sinais, um teto em `penalty_caps`.
 5. Rode `health.py collect --quick` e confira a linha do check e os sinais com `health.py signals`.

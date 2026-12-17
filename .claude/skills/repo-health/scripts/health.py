@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import DATA_DIR_NAME, HealthError, find_repo_root, load_json, save_json  # noqa: E402
+from common import DATA_DIR_NAME, LANGS, HealthError, find_repo_root, load_json, save_json, tr  # noqa: E402
 
 PAGES = ("overview", "changes", "dimensions", "findings", "checks", "architecture", "hotspots", "tests", "deps", "method")
 BROWSERS = (
@@ -92,7 +92,7 @@ def cmd_collect(ws: Workspace, args) -> int:
         print(f"testes: {tests['passed']} aprovados, {tests['failed']} falharam, {tests['errors']} erros, {tests['skipped']} pulados "
               f"em {tests['duration_s']} s; cobertura {(tests.get('coverage') or {}).get('total', '?')}%")
     for check in snapshot["checks"]:
-        print(f"  {check['status']:<5} {check['id']:<16} {check['detail'][:110]}")
+        print(f"  {check['status']:<5} {check['id']:<16} {tr(check['detail'], 'pt')[:110]}")
     print(f"{len(snapshot['signals'])} sinais em {snapshot['meta']['duration_s']} s")
     return 0
 
@@ -105,7 +105,7 @@ def cmd_signals(ws: Workspace, args) -> int:
     for s in sorted(snapshot["signals"], key=lambda s: (s["dimension"], s["severity"], s["key"])):
         mark = "aceito" if s["key"] in baseline else ("persistente" if previous and s["key"] in previous.get("findings", {}) else "novo")
         print(f"{s['severity']:<11} {s['dimension']:<12} -{s['penalty']:<4} {mark:<11} {s['key']}")
-        print(f"{'':>12}{s['title']}  [{s['location']}]")
+        print(f"{'':>12}{tr(s['title'], 'pt')}  [{s['location']}]")
     print(f"\n{len(snapshot['signals'])} sinais · snapshot: {(run / 'snapshot.json').relative_to(ws.root).as_posix()}")
     return 0
 
@@ -143,7 +143,7 @@ def cmd_build(ws: Workspace, args) -> int:
     save_json(run / "data.json", data)
     (run / "index.html").write_text(render_html(data, ws.root, ws.config), encoding="utf-8")
     if builder.partial and not args.record_partial and not args.no_record:
-        print("aviso  execução parcial (não mediu: " + ", ".join(data["meta"]["unmeasured"]) + "): fora do histórico, "
+        print("aviso  execução parcial (não mediu: " + ", ".join(tr(n, "pt") for n in data["meta"]["unmeasured"]) + "): fora do histórico, "
               "para não parecer que esses problemas foram resolvidos. Use --record-partial para gravar mesmo assim.")
     elif not args.no_record:
         entries = [h for h in history.get("runs", []) if h.get("run_id") != run.name]
@@ -153,7 +153,7 @@ def cmd_build(ws: Workspace, args) -> int:
         print("aviso  " + warning)
     score = data["score"]
     delta = "" if score["previous"] is None else f" ({score['overall'] - score['previous']:+d} desde {data['meta']['previous']['commit']})"
-    print(f"score {score['overall']}/100{delta}; " + ", ".join(f"{d['name']} {d['score']}" for d in data["dimensions"]))
+    print(f"score {score['overall']}/100{delta}; " + ", ".join(f"{tr(d['name'], 'pt')} {d['score']}" for d in data["dimensions"]))
     counts = {s: sum(f["severity"] == s and f["status"] != "accepted" for f in data["findings"]) for s in ("critical", "warning", "improvement")}
     print(f"achados em aberto: {counts['critical']} críticos, {counts['warning']} de atenção, {counts['improvement']} melhorias"
           f"{'' if analysis else ' (sem análise: textos padrão)'}")
@@ -174,8 +174,8 @@ def cmd_shots(ws: Workspace, args) -> int:
     jobs = []
     for name in args.pages or PAGES:
         profile = tempfile.mkdtemp(prefix="repo-health-shot-")
-        target = out / f"{name}.png"
-        url = page.resolve().as_uri() + "#" + name
+        target = out / (f"{name}.png" if args.lang == "en" else f"{name}.{args.lang}.png")
+        url = page.resolve().as_uri() + f"?lang={args.lang}#{name}"
         jobs.append((target, subprocess.Popen(
             [browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={profile}",
              f"--window-size={args.width},{args.height}", "--virtual-time-budget=4000", f"--screenshot={target}", url],
@@ -250,6 +250,7 @@ def main(argv: list[str]) -> int:
     p.add_argument("--pages", nargs="*")
     p.add_argument("--width", type=int, default=1440)
     p.add_argument("--height", type=int, default=1500)
+    p.add_argument("--lang", choices=LANGS, default="en", help="idioma do relatório nas fotos (padrão: en)")
     p = sub.add_parser("accept", help="aceita um achado na baseline")
     p.add_argument("key")
     p.add_argument("--reason", required=True)

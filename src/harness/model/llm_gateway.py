@@ -14,6 +14,7 @@ from typing import Any, Callable, Iterator
 from langchain.chat_models import init_chat_model
 from langchain_core.callbacks import BaseCallbackHandler
 
+from src.harness.model.credentials import ensure_credentials
 from src.harness.model.metrics import CallMetrics, RunReport
 from src.harness.model.metrics_callback import MetricsCallbackHandler
 from src.harness.model.model_config import ModelConfig
@@ -48,6 +49,7 @@ class LLMGateway:
     # -- modelo --
     def build(self):
         if self._model is None:
+            ensure_credentials(self.config.provider)   # sem chave preenchida: erro claro antes de chamar o provedor
             kwargs = build_kwargs(self.config, self.rules)
             self._model = init_chat_model(self.config.spec, **kwargs)
         return self._model

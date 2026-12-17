@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saúde do repositório · alighiero</title>
+<title>Repository health · alighiero</title>
 <!--
   Mockup do relatório de saúde do repositório.
   Contrato: tudo o que varia entre execuções está no bloco JSON #report-data.
@@ -85,6 +85,7 @@
   .tools { display: flex; gap: 8px; }
   .pill { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); font-size: .8rem; font-weight: 600; white-space: nowrap; }
   .pill:hover { background: var(--hover); }
+  .tools .select.lang { height: 36px; padding: 0 12px; border-radius: 999px; background: var(--card); font-size: .8rem; font-weight: 600; cursor: pointer; }
   .nav > nav a.on { background: var(--text); color: var(--bg); }
   .nav > nav a .n { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 6px; padding: 0 5px; border-radius: 99px; background: var(--err-soft); color: var(--err); font-size: .68rem; font-weight: 700; }
   .nav > nav a.on .n { background: var(--err); color: var(--bg); }
@@ -1118,30 +1119,35 @@
 </script>
 
 <header class="nav">
-  <a class="brand" href="#overview" title="Saúde do repositório"><i>A</i><span>Saúde do repo</span></a>
-  <nav aria-label="Páginas" id="menu">
-    <a href="#overview">Visão geral</a>
-    <a href="#changes">O que mudou</a>
-    <a href="#dimensions">Dimensões</a>
-    <a href="#findings">Achados</a>
-    <a href="#checks">Checks</a>
-    <a href="#architecture">Arquitetura</a>
-    <a href="#hotspots">Hotspots</a>
-    <a href="#tests">Testes</a>
-    <a href="#deps">Dependências</a>
-    <a href="#method">Método</a>
+  <a class="brand" href="#overview" data-i18n-title="Repository health" title="Repository health"><i>A</i><span data-i18n>Repo health</span></a>
+  <nav aria-label="Pages" data-i18n-aria="Pages" id="menu">
+    <a href="#overview" data-i18n>Overview</a>
+    <a href="#changes" data-i18n>What changed</a>
+    <a href="#dimensions" data-i18n>Dimensions</a>
+    <a href="#findings" data-i18n>Findings</a>
+    <a href="#checks" data-i18n>Checks</a>
+    <a href="#architecture" data-i18n>Architecture</a>
+    <a href="#hotspots" data-i18n>Hotspots</a>
+    <a href="#tests" data-i18n>Tests</a>
+    <a href="#deps" data-i18n>Dependencies</a>
+    <a href="#method" data-i18n>Method</a>
   </nav>
   <div class="tools">
-    <button class="pill" id="theme-btn" type="button">Claro</button>
-    <button class="pill" type="button" id="print-btn">Imprimir</button>
+    <select class="select lang" id="lang-pick" aria-label="Language" data-i18n-aria="Language">
+      <option value="en" title="English">EN</option>
+      <option value="pt" title="Português">PT</option>
+      <option value="it" title="Italiano">IT</option>
+    </select>
+    <button class="pill" id="theme-btn" type="button">Light</button>
+    <button class="pill" type="button" id="print-btn" data-i18n>Print</button>
   </div>
 </header>
 
 <main class="wrap">
-<section class="page" id="overview" data-title="Visão geral">
+<section class="page" id="overview" data-title="Overview">
   <div class="hero">
     <span class="run-badge" id="run-badge"></span>
-    <h1 id="title">Saúde do repositório</h1>
+    <h1 id="title" data-i18n>Repository health</h1>
     <p class="sub" id="verdict"></p>
     <div class="meta" id="meta"></div>
   </div>
@@ -1150,8 +1156,8 @@
     <div class="slab" id="slab"></div>
     <div class="card" id="trend-card">
       <div class="card-head">
-        <div><h3>Score ao longo do tempo</h3><div class="hint">Um ponto por execução · a linha tracejada é o limite de atenção</div></div>
-        <button class="btn table-toggle" type="button">Tabela</button>
+        <div><h3 data-i18n>Score over time</h3><div class="hint" data-i18n>One point per run · the dashed line is the attention threshold</div></div>
+        <button class="btn table-toggle" type="button" data-i18n>Table</button>
       </div>
       <div class="card-body">
         <div class="chart-view" id="trend"></div>
@@ -1162,27 +1168,27 @@
   <div class="db-kpis" id="kpis"></div>
 
   <div class="card" style="margin-top:14px">
-    <div class="card-head"><div><h3>O que resolver primeiro</h3><div class="hint">Os achados que mais importam agora, na ordem sugerida</div></div></div>
+    <div class="card-head"><div><h3 data-i18n>What to fix first</h3><div class="hint" data-i18n>The findings that matter most right now, in the suggested order</div></div></div>
     <ul class="prio" id="prio" style="margin-top:8px"></ul>
-    <div class="card-foot"><a href="#findings">Ver todos os achados →</a></div>
+    <div class="card-foot"><a href="#findings" data-i18n>See all findings →</a></div>
   </div>
 </section>
 
   <section class="page" id="changes">
-    <div class="sec-head"><div><div class="eyebrow">Desde a última execução</div><h2>O que mudou</h2><p id="changes-lede"></p></div></div>
+    <div class="sec-head"><div><div class="eyebrow" data-i18n>Since the last run</div><h2 data-i18n>What changed</h2><p id="changes-lede"></p></div></div>
     <div class="grid g-2">
-      <div class="card"><div class="card-head"><div><h3>Piorou</h3><div class="hint">Regressões que precisam de atenção</div></div></div>
+      <div class="card"><div class="card-head"><div><h3 data-i18n>Got worse</h3><div class="hint" data-i18n>Regressions that need attention</div></div></div>
         <div class="card-body"><ul class="delta-list" id="regressions"></ul></div></div>
-      <div class="card"><div class="card-head"><div><h3>Melhorou</h3><div class="hint">Resolvido ou melhorado</div></div></div>
+      <div class="card"><div class="card-head"><div><h3 data-i18n>Got better</h3><div class="hint" data-i18n>Resolved or improved</div></div></div>
         <div class="card-body"><ul class="delta-list" id="improvements"></ul></div></div>
     </div>
   </section>
 
   <section class="page" id="dimensions">
-    <div class="sec-head"><div><div class="eyebrow">Composição do score</div><h2>Dimensões</h2><p>Cada dimensão recebe uma nota de 0 a 100. O score geral é a média ponderada delas. Passe o mouse numa linha para ver os detalhes.</p></div></div>
+    <div class="sec-head"><div><div class="eyebrow" data-i18n>Score breakdown</div><h2 data-i18n>Dimensions</h2><p data-i18n>Each dimension gets a score from 0 to 100. The overall score is their weighted average. Hover a row to see the details.</p></div></div>
     <div class="card" id="dims-card">
-      <div class="card-head"><div><h3>Score por dimensão</h3><div class="hint">Barra: atual · marcador: execução anterior · tracejado: limite</div></div>
-        <button class="btn table-toggle" type="button">Tabela</button></div>
+      <div class="card-head"><div><h3 data-i18n>Score by dimension</h3><div class="hint" data-i18n>Bar: current · marker: previous run · dashed: threshold</div></div>
+        <button class="btn table-toggle" type="button" data-i18n>Table</button></div>
       <div class="card-body">
         <div class="chart-view"><div class="ch-hb" id="dims"></div></div>
         <div class="table-view table-wrap" id="dims-table"></div>
@@ -1191,42 +1197,42 @@
   </section>
 
   <section class="page" id="findings">
-    <div class="sec-head"><div><div class="eyebrow">Problemas</div><h2>Achados</h2><p>Todo achado tem local, evidência e recomendação. Clique num deles para expandir.</p></div></div>
+    <div class="sec-head"><div><div class="eyebrow" data-i18n>Problems</div><h2 data-i18n>Findings</h2><p data-i18n>Every finding has a location, evidence and a recommendation. Click one to expand it.</p></div></div>
     <div class="filters">
       <div class="seg" id="f-sev">
-        <button type="button" data-sev="all" class="on">Todos</button>
-        <button type="button" data-sev="critical">Crítico</button>
-        <button type="button" data-sev="warning">Atenção</button>
-        <button type="button" data-sev="improvement">Melhoria</button>
+        <button type="button" data-sev="all" class="on" data-i18n>All</button>
+        <button type="button" data-sev="critical" data-i18n>Critical</button>
+        <button type="button" data-sev="warning" data-i18n>Warning</button>
+        <button type="button" data-sev="improvement" data-i18n>Improvement</button>
       </div>
-      <select class="select" id="f-dim" aria-label="Dimensão"><option value="all">Todas as dimensões</option></select>
-      <select class="select" id="f-status" aria-label="Status">
-        <option value="all">Qualquer status</option>
-        <option value="new">Novo</option>
-        <option value="persisting">Persistente</option>
-        <option value="accepted">Aceito (baseline)</option>
+      <select class="select" id="f-dim" aria-label="Dimension" data-i18n-aria="Dimension"><option value="all" data-i18n>All dimensions</option></select>
+      <select class="select" id="f-status" aria-label="Status" data-i18n-aria="Status">
+        <option value="all" data-i18n>Any status</option>
+        <option value="new" data-i18n>New</option>
+        <option value="persisting" data-i18n>Persisting</option>
+        <option value="accepted" data-i18n>Accepted (baseline)</option>
       </select>
-      <input class="input search" type="search" id="f-q" placeholder="Buscar título ou arquivo…" aria-label="Buscar achados">
+      <input class="input search" type="search" id="f-q" placeholder="Search title or file…" data-i18n-placeholder="Search title or file…" aria-label="Search findings" data-i18n-aria="Search findings">
       <span class="count" id="f-count"></span>
     </div>
     <div class="findings" id="finding-list"></div>
   </section>
 
   <section class="page" id="checks">
-    <div class="sec-head"><div><div class="eyebrow">Regras do repositório</div><h2>Checks do projeto</h2><p>Regras que só existem neste repositório, tiradas do CLAUDE.md e da suíte de testes.</p></div></div>
+    <div class="sec-head"><div><div class="eyebrow" data-i18n>Repository rules</div><h2 data-i18n>Project checks</h2><p data-i18n>Rules that only exist in this repository, taken from CLAUDE.md and the test suite.</p></div></div>
     <div class="card"><div class="checks" id="check-list"></div></div>
   </section>
 
   <section class="page" id="architecture">
-    <div class="sec-head"><div><div class="eyebrow">Estrutura</div><h2>Arquitetura</h2><p id="arch-lede">Direção de import permitida entre as camadas.</p></div></div>
+    <div class="sec-head"><div><div class="eyebrow" data-i18n>Structure</div><h2 data-i18n>Architecture</h2><p id="arch-lede" data-i18n>Allowed import direction between the layers.</p></div></div>
     <div class="card">
-      <div class="card-head"><div><h3>Camadas</h3><div class="hint">Cada camada só pode importar das camadas à sua esquerda</div></div></div>
+      <div class="card-head"><div><h3 data-i18n>Layers</h3><div class="hint" data-i18n>Each layer may only import from the layers to its left</div></div></div>
       <div class="layers" id="layers"></div>
       <div class="outside" id="outside"></div>
     </div>
     <div class="card" id="size-card" style="margin-top:14px">
-      <div class="card-head"><div><h3>Tamanho do código por pacote</h3><div class="hint">Linhas de código, sem arquivos vendorizados e gerados</div></div>
-        <button class="btn table-toggle" type="button">Tabela</button></div>
+      <div class="card-head"><div><h3 data-i18n>Code size by package</h3><div class="hint" data-i18n>Lines of code, without vendored and generated files</div></div>
+        <button class="btn table-toggle" type="button" data-i18n>Table</button></div>
       <div class="card-body">
         <div class="chart-view"><div class="ch-hb" id="size"></div>
           <div class="ch-legend"><span><i class="ch-sw" style="background:var(--c1)"></i>Python</span><span><i class="ch-sw" style="background:var(--c2)"></i>JavaScript</span></div></div>
@@ -1236,10 +1242,10 @@
   </section>
 
   <section class="page" id="hotspots">
-    <div class="sec-head"><div><div class="eyebrow">Risco</div><h2>Hotspots</h2><p>Arquivos que mudam com frequência e também são complexos. A área sombreada é de onde os bugs costumam sair.</p></div></div>
+    <div class="sec-head"><div><div class="eyebrow" data-i18n>Risk</div><h2 data-i18n>Hotspots</h2><p data-i18n>Files that change often and are also complex. The shaded area is where bugs usually come from.</p></div></div>
     <div class="card" id="hot-card">
-      <div class="card-head"><div><h3>Frequência de mudança × complexidade</h3><div class="hint" id="hot-hint">x: commits que mexeram no arquivo · y: maior complexidade de função (arquivos Python)</div></div>
-        <button class="btn table-toggle" type="button">Tabela</button></div>
+      <div class="card-head"><div><h3 data-i18n>Change frequency × complexity</h3><div class="hint" id="hot-hint" data-i18n>x: commits that touched the file · y: highest function complexity (Python files)</div></div>
+        <button class="btn table-toggle" type="button" data-i18n>Table</button></div>
       <div class="card-body">
         <div class="chart-view" id="hot"></div>
         <div class="table-view table-wrap" id="hot-table"></div>
@@ -1248,23 +1254,23 @@
   </section>
 
   <section class="page" id="tests">
-    <div class="sec-head"><div><div class="eyebrow">Suíte de testes</div><h2>Testes</h2><p id="tests-lede"></p></div></div>
+    <div class="sec-head"><div><div class="eyebrow" data-i18n>Test suite</div><h2 data-i18n>Tests</h2><p id="tests-lede"></p></div></div>
     <div class="grid g-2">
       <div class="card">
-        <div class="card-head"><div><h3>Testes falhando</h3><div class="hint">Falhas conhecidas estão na baseline e não baixam o score</div></div></div>
+        <div class="card-head"><div><h3 data-i18n>Failing tests</h3><div class="hint" data-i18n>Known failures are in the baseline and do not lower the score</div></div></div>
         <div class="card-body"><div class="table-wrap" id="failing"></div></div>
       </div>
       <div class="card" id="cov-card">
-        <div class="card-head"><div><h3>Cobertura por pacote</h3><div class="hint" id="cov-hint">Linhas executadas pela suíte · tracejado: meta</div></div>
-          <button class="btn table-toggle" type="button">Tabela</button></div>
+        <div class="card-head"><div><h3 data-i18n>Coverage by package</h3><div class="hint" id="cov-hint" data-i18n>Lines run by the suite · dashed: target</div></div>
+          <button class="btn table-toggle" type="button" data-i18n>Table</button></div>
         <div class="card-body">
           <div class="chart-view"><div class="ch-hb" id="cov"></div></div>
           <div class="table-view table-wrap" id="cov-table"></div>
         </div>
       </div>
       <div class="card" id="slow-card">
-        <div class="card-head"><div><h3>Arquivos de teste mais lentos</h3><div class="hint">Segundos por arquivo</div></div>
-          <button class="btn table-toggle" type="button">Tabela</button></div>
+        <div class="card-head"><div><h3 data-i18n>Slowest test files</h3><div class="hint" data-i18n>Seconds per file</div></div>
+          <button class="btn table-toggle" type="button" data-i18n>Table</button></div>
         <div class="card-body">
           <div class="chart-view"><div class="ch-hb" id="slow"></div></div>
           <div class="table-view table-wrap" id="slow-table"></div>
@@ -1274,31 +1280,31 @@
   </section>
 
   <section class="page" id="deps">
-    <div class="sec-head"><div><div class="eyebrow">Cadeia de dependências</div><h2>Dependências</h2><p>Pacotes com atualização disponível, do uv.lock e dos arquivos vendorizados.</p></div></div>
+    <div class="sec-head"><div><div class="eyebrow" data-i18n>Dependency chain</div><h2 data-i18n>Dependencies</h2><p data-i18n>Packages with an update available, from uv.lock and the vendored files.</p></div></div>
     <div class="card"><div class="table-wrap" id="dep-table"></div></div>
   </section>
 
   <section class="page" id="method">
-    <div class="sec-head"><div><div class="eyebrow">Método</div><h2>Como este relatório é feito</h2></div></div>
+    <div class="sec-head"><div><div class="eyebrow" data-i18n>Method</div><h2 data-i18n>How this report is made</h2></div></div>
     <div class="grid g-2">
       <div class="card">
-        <div class="card-head"><div><h3>Pontuação</h3><div class="hint">Pesos fixos, para as execuções serem comparáveis. Achados aceitos não contam.</div></div></div>
+        <div class="card-head"><div><h3 data-i18n>Scoring</h3><div class="hint" data-i18n>Fixed weights, so runs can be compared. Accepted findings do not count.</div></div></div>
         <div class="card-body"><div class="table-wrap" id="weights"></div>
-          <h3 style="font-size:13.5px;margin-top:18px">De onde vêm os pontos perdidos</h3>
+          <h3 style="font-size:13.5px;margin-top:18px" data-i18n>Where the lost points come from</h3>
           <p class="hint" id="penalty-note" style="margin:6px 0 10px"></p>
           <div class="table-wrap" id="costs"></div></div>
       </div>
       <div class="card">
-        <div class="card-head"><div><h3>Severidade</h3><div class="hint">O que cada nível significa</div></div></div>
+        <div class="card-head"><div><h3 data-i18n>Severity</h3><div class="hint" data-i18n>What each level means</div></div></div>
         <div class="card-body"><div id="sev-legend"></div>
-          <h3 style="font-size:13.5px;margin-top:18px">Fontes</h3>
+          <h3 style="font-size:13.5px;margin-top:18px" data-i18n>Sources</h3>
           <div class="chips" id="tools" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <nav class="pager" id="pager" aria-label="Página anterior e próxima"></nav>
+  <nav class="pager" id="pager" aria-label="Previous and next page" data-i18n-aria="Previous and next page"></nav>
   <footer id="footer"></footer>
 </main>
 
@@ -1310,6 +1316,255 @@
   "use strict";
   const R = JSON.parse(document.getElementById("report-data").textContent);
   const SVG = "http://www.w3.org/2000/svg";
+
+  // ---------- idioma ----------
+  // Inglês é o padrão. A escolha vem de ?lang=, depois do localStorage. Trocar recarrega a página (como o chat web).
+  // Os textos fixos da página são chaves em inglês; os textos dos dados vêm como {en, pt, it} (ou string, igual em todos).
+  const LANGS = ["en", "pt", "it"];
+  const LOCALE = { en: "en-US", pt: "pt-BR", it: "it-IT" };
+  const STORE = "repo-health-lang";
+  const LANG = (() => {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (LANGS.includes(q)) return q;
+    try { const s = localStorage.getItem(STORE); if (LANGS.includes(s)) return s; } catch (e) { /* file:// sem storage */ }
+    return "en";
+  })();
+  const I18N = {
+    // ---- moldura e páginas
+    "Repository health": ["Saúde do repositório", "Salute del repository"],
+    "Repo health": ["Saúde do repo", "Salute del repo"],
+    "Pages": ["Páginas", "Pagine"],
+    "Overview": ["Visão geral", "Panoramica"],
+    "What changed": ["O que mudou", "Cosa è cambiato"],
+    "Dimensions": ["Dimensões", "Dimensioni"],
+    "Findings": ["Achados", "Rilevazioni"],
+    "Checks": ["Checks", "Check"],
+    "Architecture": ["Arquitetura", "Architettura"],
+    "Hotspots": ["Hotspots", "Hotspot"],
+    "Tests": ["Testes", "Test"],
+    "Dependencies": ["Dependências", "Dipendenze"],
+    "Method": ["Método", "Metodo"],
+    "Language": ["Idioma", "Lingua"],
+    "Light": ["Claro", "Chiaro"],
+    "Dark": ["Escuro", "Scuro"],
+    "Print": ["Imprimir", "Stampa"],
+    "Table": ["Tabela", "Tabella"],
+    "Chart": ["Gráfico", "Grafico"],
+    "Previous and next page": ["Página anterior e próxima", "Pagina precedente e successiva"],
+    "← Previous": ["← Anterior", "← Precedente"],
+    "Next →": ["Próxima →", "Successiva →"],
+    "critical / failures": ["críticos / falhas", "critiche / fallimenti"],
+    // ---- visão geral
+    "Score over time": ["Score ao longo do tempo", "Score nel tempo"],
+    "One point per run · the dashed line is the attention threshold": ["Um ponto por execução · a linha tracejada é o limite de atenção", "Un punto per esecuzione · la linea tratteggiata è la soglia di attenzione"],
+    "What to fix first": ["O que resolver primeiro", "Cosa risolvere prima"],
+    "The findings that matter most right now, in the suggested order": ["Os achados que mais importam agora, na ordem sugerida", "Le rilevazioni più importanti ora, nell'ordine suggerito"],
+    "See all findings →": ["Ver todos os achados →", "Vedi tutte le rilevazioni →"],
+    "Simulated": ["Simulado", "Simulato"],
+    "Run": ["Execução", "Esecuzione"],
+    "Partial": ["Parcial", "Parziale"],
+    "Layout mockup · no number comes from a real run": ["Mockup de layout · nenhum número vem de uma execução real", "Mockup del layout · nessun numero viene da un'esecuzione reale"],
+    "Not measured in this run: {list}": ["Não medido nesta execução: {list}", "Non misurato in questa esecuzione: {list}"],
+    "How healthy is {repo}?": ["Quão saudável está o {repo}?", "Quanto è in salute {repo}?"],
+    "run on {date}": ["execução em {date}", "esecuzione del {date}"],
+    "compared with ": ["comparado com ", "confrontato con "],
+    " · {n} commits before": [" · {n} commits antes", " · {n} commit prima"],
+    "first run": ["primeira execução", "prima esecuzione"],
+    "{n} uncommitted file included": ["{n} arquivo não commitado incluído", "{n} file non committato incluso"],
+    "{n} uncommitted files included": ["{n} arquivos não commitados incluídos", "{n} file non committati inclusi"],
+    "not measured: {list}": ["não medido: {list}", "non misurato: {list}"],
+    "Overall health": ["Saúde geral", "Salute generale"],
+    "threshold {n}": ["limite {n}", "soglia {n}"],
+    "{d} since the last run": ["{d} desde a última execução", "{d} dall'ultima esecuzione"],
+    "Score {n} out of 100": ["Score {n} de 100", "Score {n} su 100"],
+    "Above the attention threshold.": ["Acima do limite de atenção.", "Sopra la soglia di attenzione."],
+    "Above the attention threshold. {n} new findings since {commit}.": ["Acima do limite de atenção. {n} achados novos desde {commit}.", "Sopra la soglia di attenzione. {n} nuove rilevazioni da {commit}."],
+    "Below the attention threshold: fix the critical ones before the next release.": ["Abaixo do limite de atenção: resolva os críticos antes do próximo release.", "Sotto la soglia di attenzione: risolvere le critiche prima del prossimo rilascio."],
+    "Tests passing": ["Testes passando", "Test superati"],
+    "the suite did not run in this run": ["a suíte não rodou nesta execução", "la suite non è stata eseguita in questa esecuzione"],
+    "{f} failing · {s} skipped": ["{f} falhando · {s} pulados", "{f} falliti · {s} saltati"],
+    "Critical findings": ["Achados críticos", "Rilevazioni critiche"],
+    "{w} warning · {i} improvements": ["{w} de atenção · {i} melhorias", "{w} di attenzione · {i} miglioramenti"],
+    "New findings": ["Achados novos", "Nuove rilevazioni"],
+    "{n} resolved since the last run": ["{n} resolvidos desde a última execução", "{n} risolte dall'ultima esecuzione"],
+    "first run: everything is new": ["primeira execução: tudo é novo", "prima esecuzione: tutto è nuovo"],
+    "Project checks": ["Checks do projeto", "Check del progetto"],
+    "{f} failing · {w} warning": ["{f} falhando · {w} de atenção", "{f} falliti · {w} di attenzione"],
+    "Test time": ["Tempo dos testes", "Tempo dei test"],
+    "coverage {p}%": ["cobertura {p}%", "copertura {p}%"],
+    "full offline suite": ["suíte offline completa", "suite offline completa"],
+    "vs. previous run": ["vs. execução anterior", "vs. esecuzione precedente"],
+    "Overall score per run": ["Score geral por execução", "Score generale per esecuzione"],
+    "{d} vs. previous run": ["{d} vs. execução anterior", "{d} vs. esecuzione precedente"],
+    "Date": ["Data", "Data"],
+    "Nothing open that is critical or new.": ["Nada em aberto que seja crítico ou novo.", "Niente di aperto che sia critico o nuovo."],
+    // ---- mudanças
+    "Since the last run": ["Desde a última execução", "Dall'ultima esecuzione"],
+    "Got worse": ["Piorou", "Peggiorato"],
+    "Regressions that need attention": ["Regressões que precisam de atenção", "Regressioni che richiedono attenzione"],
+    "Got better": ["Melhorou", "Migliorato"],
+    "Resolved or improved": ["Resolvido ou melhorado", "Risolto o migliorato"],
+    "First run: nothing to compare with yet. The next run shows here what got worse and what got better.": ["Primeira execução: ainda não há com o que comparar. A próxima execução mostra aqui o que piorou e o que melhorou.", "Prima esecuzione: non c'è ancora niente da confrontare. La prossima esecuzione mostrerà qui cosa è peggiorato e cosa è migliorato."],
+    "{n} commits between {a} and {b}. The score went from {p} to {s}.": ["{n} commits entre {a} e {b}. O score foi de {p} para {s}.", "{n} commit tra {a} e {b}. Lo score è passato da {p} a {s}."],
+    "Between {a} and {b}. The score went from {p} to {s}.": ["Entre {a} e {b}. O score foi de {p} para {s}.", "Tra {a} e {b}. Lo score è passato da {p} a {s}."],
+    "Nothing got worse.": ["Nada piorou.", "Niente è peggiorato."],
+    "Nothing got better.": ["Nada melhorou.", "Niente è migliorato."],
+    "No previous run.": ["Sem execução anterior.", "Nessuna esecuzione precedente."],
+    // ---- dimensões
+    "Score breakdown": ["Composição do score", "Composizione dello score"],
+    "Each dimension gets a score from 0 to 100. The overall score is their weighted average. Hover a row to see the details.": ["Cada dimensão recebe uma nota de 0 a 100. O score geral é a média ponderada delas. Passe o mouse numa linha para ver os detalhes.", "Ogni dimensione riceve un voto da 0 a 100. Lo score generale è la loro media ponderata. Passa il mouse su una riga per vedere i dettagli."],
+    "Score by dimension": ["Score por dimensão", "Score per dimensione"],
+    "Bar: current · marker: previous run · dashed: threshold": ["Barra: atual · marcador: execução anterior · tracejado: limite", "Barra: attuale · indicatore: esecuzione precedente · tratteggio: soglia"],
+    "weight {n}%": ["peso {n}%", "peso {n}%"],
+    "{n} now": ["{n} agora", "{n} ora"],
+    " · {n} in the previous run": [" · {n} na execução anterior", " · {n} nell'esecuzione precedente"],
+    "Dimension": ["Dimensão", "Dimensione"],
+    "Weight": ["Peso", "Peso"],
+    "Previous": ["Anterior", "Precedente"],
+    "Summary": ["Resumo", "Riepilogo"],
+    // ---- achados
+    "Problems": ["Problemas", "Problemi"],
+    "Every finding has a location, evidence and a recommendation. Click one to expand it.": ["Todo achado tem local, evidência e recomendação. Clique num deles para expandir.", "Ogni rilevazione ha posizione, evidenza e raccomandazione. Clicca su una per espanderla."],
+    "All": ["Todos", "Tutte"],
+    "Critical": ["Crítico", "Critica"],
+    "Warning": ["Atenção", "Attenzione"],
+    "Improvement": ["Melhoria", "Miglioramento"],
+    "All dimensions": ["Todas as dimensões", "Tutte le dimensioni"],
+    "Status": ["Status", "Stato"],
+    "Any status": ["Qualquer status", "Qualsiasi stato"],
+    "New": ["Novo", "Nuova"],
+    "Persisting": ["Persistente", "Persistente"],
+    "Accepted": ["Aceito", "Accettata"],
+    "Accepted (baseline)": ["Aceito (baseline)", "Accettata (baseline)"],
+    "Search title or file…": ["Buscar título ou arquivo…", "Cerca titolo o file…"],
+    "Search findings": ["Buscar achados", "Cerca rilevazioni"],
+    "review": ["revisão", "revisione"],
+    "Finding from Claude's review: it does not change the score": ["Achado da revisão do Claude: não muda a nota", "Rilevazione della revisione di Claude: non cambia lo score"],
+    "Points it takes from the dimension (before the group cap)": ["Pontos que tira da dimensão (antes do teto do grupo)", "Punti che toglie alla dimensione (prima del tetto del gruppo)"],
+    "Effort: S up to 1 hour · M up to 1 day · L more than 1 day": ["Esforço: S até 1 hora · M até 1 dia · L mais de 1 dia", "Sforzo: S fino a 1 ora · M fino a 1 giorno · L più di 1 giorno"],
+    "effort {e}": ["esforço {e}", "sforzo {e}"],
+    "What": ["O quê", "Cosa"],
+    "Evidence": ["Evidência", "Evidenza"],
+    "Recommendation": ["Recomendação", "Raccomandazione"],
+    "No findings with these filters.": ["Nenhum achado com esses filtros.", "Nessuna rilevazione con questi filtri."],
+    "{a} of {b}": ["{a} de {b}", "{a} di {b}"],
+    // ---- checks
+    "Repository rules": ["Regras do repositório", "Regole del repository"],
+    "Rules that only exist in this repository, taken from CLAUDE.md and the test suite.": ["Regras que só existem neste repositório, tiradas do CLAUDE.md e da suíte de testes.", "Regole che esistono solo in questo repository, prese da CLAUDE.md e dalla suite di test."],
+    "Failure": ["Falha", "Fallimento"],
+    "OK": ["OK", "OK"],
+    "Regression": ["Regressão", "Regressione"],
+    "Improved": ["Melhorou", "Migliorato"],
+    "Did not run": ["Não rodou", "Non eseguito"],
+    // ---- arquitetura
+    "Structure": ["Estrutura", "Struttura"],
+    "Allowed import direction between the layers.": ["Direção de import permitida entre as camadas.", "Direzione di import consentita tra i livelli."],
+    "Allowed import direction between the layers, enforced by {src}.": ["Direção de import permitida entre as camadas, garantida por {src}.", "Direzione di import consentita tra i livelli, garantita da {src}."],
+    " {n} forbidden imports are on the known-debt list.": [" {n} imports proibidos estão na lista de dívida conhecida.", " {n} import vietati sono nella lista del debito noto."],
+    "Layers": ["Camadas", "Livelli"],
+    "Each layer may only import from the layers to its left": ["Cada camada só pode importar das camadas à sua esquerda", "Ogni livello può importare solo dai livelli alla sua sinistra"],
+    "{m} modules · {l} lines": ["{m} módulos · {l} linhas", "{m} moduli · {l} righe"],
+    "✕ {n} violation": ["✕ {n} violação", "✕ {n} violazione"],
+    "✕ {n} violations": ["✕ {n} violações", "✕ {n} violazioni"],
+    "✓ ok · {n} in the debt": ["✓ ok · {n} na dívida", "✓ ok · {n} nel debito"],
+    "imports": ["importa", "importa"],
+    "Outside the layers · known debt": ["Fora das camadas · dívida conhecida", "Fuori dai livelli · debito noto"],
+    "Code size by package": ["Tamanho do código por pacote", "Dimensione del codice per pacchetto"],
+    "Lines of code, without vendored and generated files": ["Linhas de código, sem arquivos vendorizados e gerados", "Righe di codice, senza file vendorizzati e generati"],
+    "Package": ["Pacote", "Pacchetto"],
+    "(root)": ["(raiz)", "(radice)"],
+    // ---- hotspots
+    "Risk": ["Risco", "Rischio"],
+    "Files that change often and are also complex. The shaded area is where bugs usually come from.": ["Arquivos que mudam com frequência e também são complexos. A área sombreada é de onde os bugs costumam sair.", "File che cambiano spesso e sono anche complessi. L'area ombreggiata è da dove escono di solito i bug."],
+    "Change frequency × complexity": ["Frequência de mudança × complexidade", "Frequenza di modifica × complessità"],
+    "x: commits that touched the file · y: highest function complexity (Python files)": ["x: commits que mexeram no arquivo · y: maior complexidade de função (arquivos Python)", "x: commit che hanno toccato il file · y: complessità massima di funzione (file Python)"],
+    "x: commits that touched the file in the last {n} days · y: highest function complexity (Python files)": ["x: commits que mexeram no arquivo nos últimos {n} dias · y: maior complexidade de função (arquivos Python)", "x: commit che hanno toccato il file negli ultimi {n} giorni · y: complessità massima di funzione (file Python)"],
+    "Hotspots: change frequency versus complexity": ["Hotspots: frequência de mudança versus complexidade", "Hotspot: frequenza di modifica rispetto alla complessità"],
+    "Risk zone": ["Zona de risco", "Zona di rischio"],
+    "commits in the last {n} days →": ["commits nos últimos {n} dias →", "commit negli ultimi {n} giorni →"],
+    "highest complexity →": ["complexidade máxima →", "complessità massima →"],
+    "{n} commits in {d} days": ["{n} commits em {d} dias", "{n} commit in {d} giorni"],
+    "highest complexity {n}": ["complexidade máxima {n}", "complessità massima {n}"],
+    "{n} lines": ["{n} linhas", "{n} righe"],
+    "In the risk zone": ["Na zona de risco", "Nella zona di rischio"],
+    "▲ Above {n}, off the scale: ": ["▲ Acima de {n}, fora da escala: ", "▲ Sopra {n}, fuori scala: "],
+    "File": ["Arquivo", "File"],
+    "Commits ({n} days)": ["Commits ({n} dias)", "Commit ({n} giorni)"],
+    "Max complexity": ["Complexidade máx.", "Complessità max"],
+    "Lines": ["Linhas", "Righe"],
+    "yes": ["sim", "sì"],
+    // ---- testes
+    "Test suite": ["Suíte de testes", "Suite di test"],
+    "Failing tests": ["Testes falhando", "Test falliti"],
+    "Known failures are in the baseline and do not lower the score": ["Falhas conhecidas estão na baseline e não baixam o score", "I fallimenti noti sono nella baseline e non abbassano lo score"],
+    "Coverage by package": ["Cobertura por pacote", "Copertura per pacchetto"],
+    "Lines run by the suite · dashed: target": ["Linhas executadas pela suíte · tracejado: meta", "Righe eseguite dalla suite · tratteggio: obiettivo"],
+    "Total {p}% of the lines run by the suite": ["Total {p}% das linhas executadas pela suíte", "Totale {p}% delle righe eseguite dalla suite"],
+    " · dashed: {n}% target": [" · tracejado: meta de {n}%", " · tratteggio: obiettivo del {n}%"],
+    "{a} of {b} lines": ["{a} de {b} linhas", "{a} di {b} righe"],
+    "{p}% covered": ["{p}% cobertas", "{p}% coperte"],
+    "Covered": ["Cobertas", "Coperte"],
+    "Slowest test files": ["Arquivos de teste mais lentos", "File di test più lenti"],
+    "Seconds per file": ["Segundos por arquivo", "Secondi per file"],
+    "Seconds": ["Segundos", "Secondi"],
+    "The suite did not run in this run (quick mode). The numbers below stay empty.": ["A suíte não rodou nesta execução (modo rápido). Os números abaixo ficam vazios.", "La suite non è stata eseguita in questa esecuzione (modalità rapida). I numeri qui sotto restano vuoti."],
+    "{p} passed · {f} failed · {s} skipped in {t} s ": ["{p} aprovados · {f} falharam · {s} pulados em {t} s ", "{p} superati · {f} falliti · {s} saltati in {t} s "],
+    "No failing tests.": ["Nenhum teste falhando.", "Nessun test fallito."],
+    "Test": ["Teste", "Test"],
+    "Reason": ["Motivo", "Motivo"],
+    "known · in the baseline": ["conhecida · na baseline", "noto · nella baseline"],
+    // ---- dependências
+    "Dependency chain": ["Cadeia de dependências", "Catena delle dipendenze"],
+    "Packages with an update available, from uv.lock and the vendored files.": ["Pacotes com atualização disponível, do uv.lock e dos arquivos vendorizados.", "Pacchetti con un aggiornamento disponibile, da uv.lock e dai file vendorizzati."],
+    "No direct dependency with a new version, and no advisory.": ["Nenhuma dependência direta com versão nova, nem alerta.", "Nessuna dipendenza diretta con una nuova versione, né avvisi."],
+    "Current": ["Atual", "Attuale"],
+    "Latest": ["Mais recente", "Più recente"],
+    "Update": ["Atualização", "Aggiornamento"],
+    "Advisory": ["Alerta", "Avviso"],
+    "Note": ["Observação", "Nota"],
+    "manual": ["manual", "manuale"],
+    " (vendored)": [" (vendorizado)", " (vendorizzato)"],
+    // ---- método
+    "How this report is made": ["Como este relatório é feito", "Come è fatto questo report"],
+    "Scoring": ["Pontuação", "Punteggio"],
+    "Fixed weights, so runs can be compared. Accepted findings do not count.": ["Pesos fixos, para as execuções serem comparáveis. Achados aceitos não contam.", "Pesi fissi, così le esecuzioni sono confrontabili. Le rilevazioni accettate non contano."],
+    "Where the lost points come from": ["De onde vêm os pontos perdidos", "Da dove vengono i punti persi"],
+    "Severity": ["Severidade", "Gravità"],
+    "What each level means": ["O que cada nível significa", "Cosa significa ogni livello"],
+    "Sources": ["Fontes", "Fonti"],
+    "Contribution": ["Contribuição", "Contributo"],
+    "Group": ["Grupo", "Gruppo"],
+    "Points": ["Pontos", "Punti"],
+    "Cap": ["Teto", "Tetto"],
+    "No points lost.": ["Nenhum ponto perdido.", "Nessun punto perso."],
+    "Each measured finding takes points from its dimension: critical −{c}, warning −{w}, improvement −{i}, unless the check itself sets another value. Findings in the same group share a summed cap, so one topic cannot dominate the score. Accepted findings and findings from Claude's review take no points.": ["Cada achado medido tira pontos da sua dimensão: crítico −{c}, atenção −{w}, melhoria −{i}, salvo quando o próprio check define outro valor. Achados do mesmo grupo têm um teto somado, para um tema não dominar a nota. Achados aceitos e achados da revisão do Claude não tiram pontos.", "Ogni rilevazione misurata toglie punti alla sua dimensione: critica −{c}, attenzione −{w}, miglioramento −{i}, salvo quando il check stesso definisce un altro valore. Le rilevazioni dello stesso gruppo hanno un tetto sommato, così un tema non domina lo score. Le rilevazioni accettate e quelle della revisione di Claude non tolgono punti."],
+    "It broke a rule or a test, or exposes a risk now. Fix before the next release.": ["Quebrou uma regra ou um teste, ou expõe um risco agora. Corrigir antes do próximo release.", "Ha violato una regola o un test, o espone un rischio adesso. Correggere prima del prossimo rilascio."],
+    "Not broken yet, but likely to cause trouble. Plan it.": ["Ainda não quebrou, mas tende a dar problema. Planejar.", "Non si è ancora rotto, ma tende a dare problemi. Pianificare."],
+    "Worth doing next time you touch the area.": ["Vale fazer na próxima vez que mexer na área.", "Vale la pena farlo la prossima volta che si tocca l'area."],
+    "Report schema {v} · generated on {d} · took {s} s": ["Schema do relatório {v} · gerado em {d} · levou {s} s", "Schema del report {v} · generato il {d} · ha richiesto {s} s"],
+    "Mockup with simulated data": ["Mockup com dados simulados", "Mockup con dati simulati"],
+    "Run {id} · accepted findings come from .claude/repo-health/baseline.json and stay out of the score": ["Execução {id} · achados aceitos vêm de .claude/repo-health/baseline.json e ficam fora do score", "Esecuzione {id} · le rilevazioni accettate vengono da .claude/repo-health/baseline.json e restano fuori dallo score"],
+  };
+  // t("Texto em inglês {x}", {x}) -> texto no idioma escolhido; sem tradução, fica o inglês.
+  function t(en, vars) {
+    const row = I18N[en];
+    let s = LANG === "en" || !row ? en : row[LANG === "pt" ? 0 : 1] || en;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.split("{" + k + "}").join(String(v));
+    return s;
+  }
+  const pl = (n, one, many, vars) => t(n === 1 ? one : many, { n, ...(vars || {}) });
+  // Texto dos dados: {en, pt, it} ou string simples.
+  const T = (v) => v == null ? "" : typeof v === "object" ? (v[LANG] || v.en || Object.values(v).find(Boolean) || "") : String(v);
+  const pkgName = (p) => (p === "(root)" || p === "(raiz)" ? t("(root)") : p);
+
+  function translateStatic() {
+    document.documentElement.lang = LANG === "pt" ? "pt-BR" : LANG;
+    document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = t(n.textContent.trim()); });
+    document.querySelectorAll("[data-i18n-aria]").forEach((n) => n.setAttribute("aria-label", t(n.dataset.i18nAria)));
+    document.querySelectorAll("[data-i18n-title]").forEach((n) => n.setAttribute("title", t(n.dataset.i18nTitle)));
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((n) => n.setAttribute("placeholder", t(n.dataset.i18nPlaceholder)));
+    document.querySelectorAll(".page[data-title]").forEach((p) => (p.dataset.title = t(p.dataset.title)));
+  }
 
   // ---------- helpers ----------
   const $ = (id) => document.getElementById(id);
@@ -1331,10 +1586,11 @@
     for (const kid of kids.flat()) if (kid != null) n.append(kid);
     return n;
   }
-  const fmt = (n) => n.toLocaleString("pt-BR");
-  const fmt1 = (n) => n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const dimName = (id) => (R.dimensions.find((d) => d.id === id) || { name: id }).name;
-  const fmtDate = (iso, opts = { day: "2-digit", month: "short", year: "numeric" }) => new Date(iso).toLocaleDateString("pt-BR", opts);
+  const LOC = LOCALE[LANG];
+  const fmt = (n) => n.toLocaleString(LOC);
+  const fmt1 = (n) => n.toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const dimName = (id) => T((R.dimensions.find((d) => d.id === id) || { name: id }).name);
+  const fmtDate = (iso, opts = { day: "2-digit", month: "short", year: "numeric" }) => new Date(iso).toLocaleDateString(LOC, opts);
 
   // Delta no vocabulário do dashboard do tracing (.db-delta good/bad/neutral)
   function delta(cur, prev, { invert = false, suffix = "" } = {}) {
@@ -1342,7 +1598,7 @@
     const d = +(cur - prev).toFixed(1);
     const cls = d === 0 ? "neutral" : (invert ? d < 0 : d > 0) ? "good" : "bad";
     const arrow = d === 0 ? "→" : d > 0 ? "▲" : "▼";
-    return el("span", { class: "db-delta " + cls, title: "vs. execução anterior" }, `${arrow} ${d > 0 ? "+" : ""}${fmt(d)}${suffix}`);
+    return el("span", { class: "db-delta " + cls, title: t("vs. previous run") }, `${arrow} ${d > 0 ? "+" : ""}${fmt(d)}${suffix}`);
   }
 
   // Ícones de traço (estilo .ico do tracing). Status = ícone + texto + cor, nunca só cor.
@@ -1354,28 +1610,28 @@
     down: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l4 4 4-4M12 8v8",
   };
   const STATUS = {
-    critical:    { tone: "err",   label: "Crítico",    shape: "x" },
-    warning:     { tone: "warn",  label: "Atenção",     shape: "tri" },
-    improvement: { tone: "info",  label: "Melhoria", shape: "up" },
-    fail:        { tone: "err",   label: "Falha",        shape: "x" },
-    warn:        { tone: "warn",  label: "Atenção",        shape: "tri" },
-    pass:        { tone: "ok",    label: "OK",        shape: "ok" },
-    regression:  { tone: "err",   label: "Regressão",  shape: "down" },
-    better:      { tone: "ok",    label: "Melhorou",    shape: "ok" },
-    skip:        { tone: "",      label: "Não rodou",   shape: "tri" },
+    critical:    { tone: "err",   label: "Critical",    shape: "x" },
+    warning:     { tone: "warn",  label: "Warning",     shape: "tri" },
+    improvement: { tone: "info",  label: "Improvement", shape: "up" },
+    fail:        { tone: "err",   label: "Failure",     shape: "x" },
+    warn:        { tone: "warn",  label: "Warning",     shape: "tri" },
+    pass:        { tone: "ok",    label: "OK",          shape: "ok" },
+    regression:  { tone: "err",   label: "Regression",  shape: "down" },
+    better:      { tone: "ok",    label: "Improved",    shape: "ok" },
+    skip:        { tone: "",      label: "Did not run", shape: "tri" },
   };
   function icon(kind, cls = "") {
     const s = sv("svg", { class: `ico ${cls}`, viewBox: "0 0 24 24", "aria-hidden": "true" });
     s.append(sv("path", { d: PATHS[STATUS[kind].shape] }));
     return s;
   }
-  const toneIcon = (kind) => { const s = icon(kind); const t = STATUS[kind].tone; s.classList.add("tone-" + (t === "info" || !t ? "muted" : t)); return s; };
-  const badge = (kind, text) => el("span", { class: "badge " + STATUS[kind].tone }, icon(kind), text || STATUS[kind].label);
+  const toneIcon = (kind) => { const s = icon(kind); const tn = STATUS[kind].tone; s.classList.add("tone-" + (tn === "info" || !tn ? "muted" : tn)); return s; };
+  const badge = (kind, text) => el("span", { class: "badge " + STATUS[kind].tone }, icon(kind), text || t(STATUS[kind].label));
 
   // ---------- tooltip ----------
   const tip = $("tip");
   function showTip(evt, title, lines) {
-    tip.replaceChildren(el("b", {}, title), ...[].concat(lines).filter(Boolean).map((t) => el("div", {}, t)));
+    tip.replaceChildren(el("b", {}, title), ...[].concat(lines).filter(Boolean).map((x) => el("div", {}, x)));
     tip.style.opacity = 1;
     moveTip(evt);
   }
@@ -1403,50 +1659,52 @@
   // ---------- abertura ----------
   function renderHero() {
     const m = R.meta, s = R.score;
-    $("run-badge").append(el("b", {}, R.simulated ? "Simulado" : "Execução"),
-      R.simulated ? "Mockup de layout · nenhum número vem de uma execução real" : `${fmtDate(m.generated_at)} · ${fmt(m.duration_s)} s`);
+    const unmeasured = (m.unmeasured || []).map(T);
+    $("run-badge").append(el("b", {}, t(R.simulated ? "Simulated" : "Run")),
+      R.simulated ? t("Layout mockup · no number comes from a real run") : `${fmtDate(m.generated_at)} · ${fmt(m.duration_s)} s`);
     if (R.simulated) $("run-badge").classList.add("sim");
-    else if (m.unmeasured && m.unmeasured.length) {
-      $("run-badge").firstChild.textContent = "Parcial";
+    else if (unmeasured.length) {
+      $("run-badge").firstChild.textContent = t("Partial");
       $("run-badge").classList.add("sim");
-      $("run-badge").title = "Não medido nesta execução: " + m.unmeasured.join(", ");
+      $("run-badge").title = t("Not measured in this run: {list}", { list: unmeasured.join(", ") });
     }
-    $("title").textContent = `Quão saudável está o ${m.repo}?`;
-    $("verdict").textContent = s.verdict;
+    $("title").textContent = t("How healthy is {repo}?", { repo: m.repo });
+    $("verdict").textContent = T(s.verdict);
     $("meta").append(
       el("span", {}, "branch ", el("code", {}, m.branch)),
       el("span", {}, "commit ", el("code", {}, m.commit)),
-      el("span", {}, `execução em ${fmtDate(m.generated_at)}`),
-      m.previous ? el("span", {}, "comparado com ", el("code", {}, m.previous.commit), m.previous.commits_between != null ? ` · ${m.previous.commits_between} commits antes` : "") : el("span", {}, "primeira execução"),
-      m.dirty_files ? el("span", {}, `${m.dirty_files} arquivos não commitados incluídos`) : null,
-      m.unmeasured && m.unmeasured.length ? el("span", { style: "color:var(--warn)" }, "não medido: " + m.unmeasured.join(", ")) : null);
+      el("span", {}, t("run on {date}", { date: fmtDate(m.generated_at) })),
+      m.previous ? el("span", {}, t("compared with "), el("code", {}, m.previous.commit), m.previous.commits_between != null ? t(" · {n} commits before", { n: m.previous.commits_between }) : "") : el("span", {}, t("first run")),
+      m.dirty_files ? el("span", {}, pl(m.dirty_files, "{n} uncommitted file included", "{n} uncommitted files included")) : "",
+      unmeasured.length ? el("span", { style: "color:var(--warn)" }, t("not measured: {list}", { list: unmeasured.join(", ") })) : "");
 
     const d = s.previous == null ? null : s.overall - s.previous;
+    const newCount = R.findings.filter((f) => f.status === "new").length;
     $("slab").append(
       el("div", {},
-        el("header", {}, el("span", {}, "Saúde geral"), el("span", {}, `limite ${s.threshold}`)),
+        el("header", {}, el("span", {}, t("Overall health")), el("span", {}, t("threshold {n}", { n: s.threshold }))),
         el("div", { class: "big" }, String(s.overall), el("small", {}, "/ 100")),
-        el("div", { class: "slab-delta" }, d == null ? "primeira execução" : `${d > 0 ? "▲ +" : d < 0 ? "▼ " : "→ "}${d} desde a última execução`)),
+        el("div", { class: "slab-delta" }, d == null ? t("first run") : t("{d} since the last run", { d: `${d > 0 ? "▲ +" : d < 0 ? "▼ " : "→ "}${d}` }))),
       el("div", {},
-        el("div", { class: "gauge", role: "img", "aria-label": `Score ${s.overall} de 100` },
+        el("div", { class: "gauge", role: "img", "aria-label": t("Score {n} out of 100", { n: s.overall }) },
           el("span", { style: `width:${s.overall}%` }), el("i", { style: `left:${s.threshold}%` })),
         el("div", { class: "scale" }, el("span", {}, "0"), el("span", {}, "50"), el("span", {}, "100")),
         el("p", {}, s.overall >= s.threshold
-          ? (R.meta.previous ? `Acima do limite de atenção. ${R.findings.filter((f) => f.status === "new").length} achados novos desde ${R.meta.previous.commit}.` : "Acima do limite de atenção.")
-          : "Abaixo do limite de atenção: resolva os críticos antes do próximo release.")));
+          ? (R.meta.previous ? t("Above the attention threshold. {n} new findings since {commit}.", { n: newCount, commit: R.meta.previous.commit }) : t("Above the attention threshold."))
+          : t("Below the attention threshold: fix the critical ones before the next release."))));
 
-    const t = R.tests, tp = t.previous || {};
+    const tt = R.tests, tp = tt.previous || {};
     const open = R.findings.filter((f) => f.status !== "accepted");
     const crit = open.filter((f) => f.severity === "critical").length;
     const kpis = [
-      t.ran === false
-        ? { label: "Testes passando", value: "—", sub: "a suíte não rodou nesta execução" }
-        : { label: "Testes passando", value: `${fmt(t.passed)} / ${fmt(t.passed + t.failed)}`, d: delta(t.failed, tp.failed, { invert: true }), sub: `${t.failed} falhando · ${t.skipped} pulados`, err: t.failed > 0 },
-      { label: "Achados críticos", value: crit, sub: `${open.filter((f) => f.severity === "warning").length} de atenção · ${open.filter((f) => f.severity === "improvement").length} melhorias`, err: crit > 0 },
-      { label: "Achados novos", value: R.findings.filter((f) => f.status === "new").length, sub: R.meta.previous ? `${R.changes.resolved_count} resolvidos desde a última execução` : "primeira execução: tudo é novo" },
-      { label: "Checks do projeto", value: `${R.checks.filter((c) => c.status === "pass").length} / ${R.checks.length}`, sub: `${R.checks.filter((c) => c.status === "fail").length} falhando · ${R.checks.filter((c) => c.status === "warn").length} de atenção` },
-      { label: "Tempo dos testes", value: t.ran === false ? "—" : `${fmt1(t.duration_s)} s`, d: t.ran === false ? null : delta(t.duration_s, tp.duration_s, { invert: true, suffix: " s" }),
-        sub: t.coverage ? `cobertura ${fmt1(t.coverage.total)}%` : "suíte offline completa" },
+      tt.ran === false
+        ? { label: t("Tests passing"), value: "—", sub: t("the suite did not run in this run") }
+        : { label: t("Tests passing"), value: `${fmt(tt.passed)} / ${fmt(tt.passed + tt.failed)}`, d: delta(tt.failed, tp.failed, { invert: true }), sub: t("{f} failing · {s} skipped", { f: tt.failed, s: tt.skipped }), err: tt.failed > 0 },
+      { label: t("Critical findings"), value: crit, sub: t("{w} warning · {i} improvements", { w: open.filter((f) => f.severity === "warning").length, i: open.filter((f) => f.severity === "improvement").length }), err: crit > 0 },
+      { label: t("New findings"), value: newCount, sub: R.meta.previous ? t("{n} resolved since the last run", { n: R.changes.resolved_count }) : t("first run: everything is new") },
+      { label: t("Project checks"), value: `${R.checks.filter((c) => c.status === "pass").length} / ${R.checks.length}`, sub: t("{f} failing · {w} warning", { f: R.checks.filter((c) => c.status === "fail").length, w: R.checks.filter((c) => c.status === "warn").length }) },
+      { label: t("Test time"), value: tt.ran === false ? "—" : `${fmt1(tt.duration_s)} s`, d: tt.ran === false ? null : delta(tt.duration_s, tp.duration_s, { invert: true, suffix: " s" }),
+        sub: tt.coverage ? t("coverage {p}%", { p: fmt1(tt.coverage.total) }) : t("full offline suite") },
     ];
     $("kpis").append(...kpis.map((k) => el("div", { class: "card kpi" + (k.err ? " err" : "") },
       el("div", { class: "label" }, k.label),
@@ -1460,7 +1718,7 @@
     const y0 = Math.min(50, Math.floor(Math.min(...H.map((p) => p.score), R.score.threshold) / 10) * 10), y1 = 100;
     const x = (i) => H.length === 1 ? (m.l + W - m.r) / 2 : m.l + (i * (W - m.l - m.r)) / (H.length - 1);
     const y = (v) => m.t + ((y1 - v) * (Ht - m.t - m.b)) / (y1 - y0);
-    const svg = sv("svg", { class: "ch-svg", viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": "Score geral por execução" });
+    const svg = sv("svg", { class: "ch-svg", viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": t("Overall score per run") });
     for (let v = y0; v <= y1; v += 10) {
       svg.append(sv("line", { class: "ch-grid", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
       svg.append(sv("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, String(v)));
@@ -1491,7 +1749,8 @@
         cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
         dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(p.score)); dot.setAttribute("visibility", "visible");
         const prev = H[i - 1];
-        showTip(e, `${p.score} / 100`, [fmtDate(p.date), `commit ${p.commit}`, prev ? `${p.score - prev.score >= 0 ? "+" : ""}${p.score - prev.score} vs. execução anterior` : "primeira execução"]);
+        showTip(e, `${p.score} / 100`, [fmtDate(p.date), `commit ${p.commit}`,
+          prev ? t("{d} vs. previous run", { d: `${p.score - prev.score >= 0 ? "+" : ""}${p.score - prev.score}` }) : t("first run")]);
       });
       hit.addEventListener("mousemove", moveTip);
       hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
@@ -1499,22 +1758,23 @@
     });
     $("trend").append(svg);
     $("trend-table").append(table(
-      [{ label: "Data", get: (p) => fmtDate(p.date) }, { label: "Commit", get: (p) => el("code", {}, p.commit) }, { label: "Score", r: true, get: (p) => p.score }],
+      [{ label: t("Date"), get: (p) => fmtDate(p.date) }, { label: "Commit", get: (p) => el("code", {}, p.commit) }, { label: "Score", r: true, get: (p) => p.score }],
       [...H].reverse()));
   }
 
   // ---------- mudanças ----------
   function renderChanges() {
     const pv = R.meta.previous;
-    $("changes-lede").textContent = !pv ? "Primeira execução: ainda não há com o que comparar. A próxima execução mostra aqui o que piorou e o que melhorou."
-      : `${pv.commits_between != null ? pv.commits_between + " commits entre " : "Entre "}${pv.commit} e ${R.meta.commit}. O score foi de ${R.score.previous} para ${R.score.overall}.`;
+    const vars = { a: pv && pv.commit, b: R.meta.commit, p: R.score.previous, s: R.score.overall, n: pv && pv.commits_between };
+    $("changes-lede").textContent = !pv ? t("First run: nothing to compare with yet. The next run shows here what got worse and what got better.")
+      : pv.commits_between != null ? t("{n} commits between {a} and {b}. The score went from {p} to {s}.", vars) : t("Between {a} and {b}. The score went from {p} to {s}.", vars);
     const item = (kind, c) => el("li", {}, toneIcon(kind),
       el("div", {},
-        el("div", { class: "t" }, c.title, c.finding ? [" ", el("a", { href: "#" + c.finding }, c.finding)] : null),
-        el("div", { class: "d" }, c.detail)));
-    const none = (t) => el("li", { class: "empty" }, t);
-    $("regressions").append(...(R.changes.regressions.length ? R.changes.regressions.map((c) => item("regression", c)) : [none(pv ? "Nada piorou." : "Sem execução anterior.")]));
-    $("improvements").append(...(R.changes.improvements.length ? R.changes.improvements.map((c) => item("better", c)) : [none(pv ? "Nada melhorou." : "Sem execução anterior.")]));
+        el("div", { class: "t" }, T(c.title), c.finding ? [" ", el("a", { href: "#" + c.finding }, c.finding)] : null),
+        el("div", { class: "d" }, T(c.detail))));
+    const none = (x) => el("li", { class: "empty" }, x);
+    $("regressions").append(...(R.changes.regressions.length ? R.changes.regressions.map((c) => item("regression", c)) : [none(t(pv ? "Nothing got worse." : "No previous run."))]));
+    $("improvements").append(...(R.changes.improvements.length ? R.changes.improvements.map((c) => item("better", c)) : [none(t(pv ? "Nothing got better." : "No previous run."))]));
   }
 
   // ---------- dimensões ----------
@@ -1523,22 +1783,22 @@
     $("dims").append(...R.dimensions.map((d) => hoverable(
       el("div", { class: "ch-hb-row" },
         el("div", { class: "ch-hb-head" },
-          el("span", { class: "ch-hb-label" }, d.name),
-          el("span", { class: "ch-hb-sub" }, `peso ${Math.round(d.weight * 100)}%`),
+          el("span", { class: "ch-hb-label" }, T(d.name)),
+          el("span", { class: "ch-hb-sub" }, t("weight {n}%", { n: Math.round(d.weight * 100) })),
           el("span", { class: "ch-hb-val" }, String(d.score)),
           delta(d.score, d.previous)),
         el("div", { class: "ch-hb-track" },
           el("div", { class: "ch-hb-fill", style: `width:${d.score}%` }),
           el("div", { class: "ch-hb-thr", style: `left:${thr}%` }),
           d.previous != null ? el("div", { class: "ch-hb-prev", style: `left:calc(${d.previous}% - 1px)` }) : null)),
-      d.name, [`${d.score} agora` + (d.previous != null ? ` · ${d.previous} na execução anterior` : ""), d.summary,
+      T(d.name), [t("{n} now", { n: d.score }) + (d.previous != null ? t(" · {n} in the previous run", { n: d.previous }) : ""), T(d.summary),
         ...(d.costs || []).slice(0, 4).map((c) => `${c.group}: −${fmt1(c.points)}`)])));
     $("dims-table").append(table([
-      { label: "Dimensão", get: (d) => d.name },
-      { label: "Peso", r: true, get: (d) => Math.round(d.weight * 100) + "%" },
+      { label: t("Dimension"), get: (d) => T(d.name) },
+      { label: t("Weight"), r: true, get: (d) => Math.round(d.weight * 100) + "%" },
       { label: "Score", r: true, get: (d) => d.score },
-      { label: "Anterior", r: true, get: (d) => d.previous ?? "—" },
-      { label: "Resumo", get: (d) => d.summary },
+      { label: t("Previous"), r: true, get: (d) => d.previous ?? "—" },
+      { label: t("Summary"), get: (d) => T(d.summary) },
     ], R.dimensions));
   }
 
@@ -1546,23 +1806,23 @@
   const fState = { sev: "all", dim: "all", status: "all", q: "" };
   const SEV_ORDER = { critical: 0, warning: 1, improvement: 2 };
   const STATUS_ORDER = { new: 0, persisting: 1, accepted: 2 };
-  const STATUS_LABEL = { new: "Novo", persisting: "Persistente", accepted: "Aceito" };
+  const STATUS_LABEL = { new: "New", persisting: "Persisting", accepted: "Accepted" };
   function findingNode(f) {
     return el("details", { class: "finding", id: f.id },
       el("summary", {},
         badge(f.severity),
-        el("div", { style: "min-width:0" }, el("span", { class: "title" }, f.title), el("span", { class: "loc" }, f.location)),
+        el("div", { style: "min-width:0" }, el("span", { class: "title" }, T(f.title)), el("span", { class: "loc" }, T(f.location))),
         el("div", { class: "right" },
           el("span", { class: "chip" }, dimName(f.dimension)),
-          f.origin === "revisão" ? el("span", { class: "chip", title: "Achado da revisão do Claude: não muda a nota" }, "revisão")
-            : f.penalty ? el("span", { class: "chip", title: "Pontos que tira da dimensão (antes do teto do grupo)" }, `−${fmt1(f.penalty)}`) : null,
-          el("span", { class: "chip", title: "Esforço: S até 1 hora · M até 1 dia · L mais de 1 dia" }, "esforço " + f.effort),
-          el("span", { class: "chip" + (f.status === "new" ? " strong" : "") }, STATUS_LABEL[f.status]),
+          f.origin === "revisão" ? el("span", { class: "chip", title: t("Finding from Claude's review: it does not change the score") }, t("review"))
+            : f.penalty ? el("span", { class: "chip", title: t("Points it takes from the dimension (before the group cap)") }, `−${fmt1(f.penalty)}`) : null,
+          el("span", { class: "chip", title: t("Effort: S up to 1 hour · M up to 1 day · L more than 1 day") }, t("effort {e}", { e: f.effort })),
+          el("span", { class: "chip" + (f.status === "new" ? " strong" : "") }, t(STATUS_LABEL[f.status])),
           el("span", { class: "chip mono" }, f.id))),
       el("div", { class: "body" },
-        el("div", {}, el("h4", {}, "O quê"), el("p", {}, f.detail)),
-        el("div", {}, el("h4", {}, "Evidência"), el("pre", {}, f.evidence)),
-        el("div", {}, el("h4", {}, "Recomendação"), el("p", {}, f.recommendation))));
+        el("div", {}, el("h4", {}, t("What")), el("p", {}, T(f.detail))),
+        el("div", {}, el("h4", {}, t("Evidence")), el("pre", {}, T(f.evidence))),
+        el("div", {}, el("h4", {}, t("Recommendation")), el("p", {}, T(f.recommendation)))));
   }
   function renderFindings() {
     const q = fState.q.toLowerCase();
@@ -1570,11 +1830,11 @@
       .filter((f) => fState.sev === "all" || f.severity === fState.sev)
       .filter((f) => fState.dim === "all" || f.dimension === fState.dim)
       .filter((f) => fState.status === "all" || f.status === fState.status)
-      .filter((f) => !q || `${f.title} ${f.location} ${f.key || ""}`.toLowerCase().includes(q))
+      .filter((f) => !q || `${T(f.title)} ${T(f.location)} ${f.key || ""}`.toLowerCase().includes(q))
       .sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
     $("finding-list").replaceChildren(...(list.length ? list.map(findingNode)
-      : [el("p", { style: "padding:28px;text-align:center;color:var(--muted)" }, "Nenhum achado com esses filtros.")]));
-    $("f-count").textContent = `${list.length} de ${R.findings.length}`;
+      : [el("p", { style: "padding:28px;text-align:center;color:var(--muted)" }, t("No findings with these filters."))]));
+    $("f-count").textContent = t("{a} of {b}", { a: list.length, b: R.findings.length });
   }
   function setupFilters() {
     $("f-dim").append(...[...new Set(R.findings.map((f) => f.dimension))].map((d) => el("option", { value: d }, dimName(d))));
@@ -1605,12 +1865,12 @@
       .filter((f) => f.status !== "accepted" && (f.severity === "critical" || f.status === "new"))
       .sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || STATUS_ORDER[a.status] - STATUS_ORDER[b.status])
       .slice(0, 6);
-    if (!list.length) $("prio").append(el("li", { class: "empty", style: "padding:14px 18px" }, "Nada em aberto que seja crítico ou novo."));
+    if (!list.length) $("prio").append(el("li", { class: "empty", style: "padding:14px 18px" }, t("Nothing open that is critical or new.")));
     $("prio").append(...list.map((f) => el("li", {}, el("a", { href: "#" + f.id },
       badge(f.severity),
-      el("div", { style: "min-width:0" }, el("span", { class: "title" }, f.title), el("span", { class: "loc" }, f.location)),
+      el("div", { style: "min-width:0" }, el("span", { class: "title" }, T(f.title)), el("span", { class: "loc" }, T(f.location))),
       el("div", { style: "display:flex;gap:6px" },
-        el("span", { class: "chip" + (f.status === "new" ? " strong" : "") }, STATUS_LABEL[f.status]),
+        el("span", { class: "chip" + (f.status === "new" ? " strong" : "") }, t(STATUS_LABEL[f.status])),
         el("span", { class: "chip mono" }, f.id))))));
   }
 
@@ -1630,7 +1890,7 @@
     };
     links.forEach((a) => {
       const n = counts[a.hash.slice(1)];
-      if (n) a.append(el("span", { class: "n", title: "críticos / falhas" }, String(n)));
+      if (n) a.append(el("span", { class: "n", title: t("critical / failures") }, String(n)));
     });
 
     function show() {
@@ -1641,12 +1901,12 @@
       pages.forEach((p, k) => p.classList.toggle("active", k === i));
       links.forEach((a) => a.classList.toggle("on", a.hash === "#" + id));
       links.find((a) => a.hash === "#" + id)?.scrollIntoView({ block: "nearest", inline: "nearest" });
-      document.title = `${titleOf(pages[i])} · Saúde do repositório · ${R.meta.repo}`;
+      document.title = `${titleOf(pages[i])} · ${t("Repository health")} · ${R.meta.repo}`;
 
       const prev = pages[i - 1], next = pages[i + 1];
       $("pager").replaceChildren(
-        prev ? el("a", { href: "#" + prev.id }, el("small", {}, "← Anterior"), el("b", {}, titleOf(prev))) : el("span"),
-        next ? el("a", { class: "next", href: "#" + next.id }, el("small", {}, "Próxima →"), el("b", {}, titleOf(next))) : el("span"));
+        prev ? el("a", { href: "#" + prev.id }, el("small", {}, t("← Previous")), el("b", {}, titleOf(prev))) : el("span"),
+        next ? el("a", { class: "next", href: "#" + next.id }, el("small", {}, t("Next →")), el("b", {}, titleOf(next))) : el("span"));
 
       hideTip();
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -1665,41 +1925,42 @@
 
   // ---------- checks ----------
   function renderChecks() {
-    const order = { fail: 0, warn: 1, pass: 2 };
+    const order = { fail: 0, warn: 1, pass: 2, skip: 3 };
     $("check-list").append(...[...R.checks].sort((a, b) => order[a.status] - order[b.status]).map((c) =>
       el("div", { class: "check" }, toneIcon(c.status),
-        el("div", {}, el("div", { class: "t" }, c.name), el("div", { class: "d" }, c.detail), el("div", { class: "src" }, c.source)),
+        el("div", {}, el("div", { class: "t" }, T(c.name)), el("div", { class: "d" }, T(c.detail)), el("div", { class: "src" }, T(c.source))),
         badge(c.status))));
   }
 
   // ---------- arquitetura ----------
   function renderArchitecture() {
     const A = R.architecture;
-    if (A.rule_source) $("arch-lede").textContent = `Direção de import permitida entre as camadas, garantida por ${A.rule_source}.` + (A.known_debt ? ` ${A.known_debt} imports proibidos estão na lista de dívida conhecida.` : "");
+    if (A.rule_source) $("arch-lede").textContent = t("Allowed import direction between the layers, enforced by {src}.", { src: A.rule_source })
+      + (A.known_debt ? t(" {n} forbidden imports are on the known-debt list.", { n: A.known_debt }) : "");
     const L = Object.fromEntries(A.layers.map((l) => [l.id, l]));
     const colors = { storage: "var(--blue)", harness: "var(--lilac)", agents: "var(--green)", applications: "var(--amber)", frontend: "var(--pink)" };
     const box = (l) => el("div", { class: "layer", style: `--c:${colors[l.id]}` },
       el("h4", {}, l.name),
-      el("div", { class: "m" }, `${l.modules} módulos · ${fmt(l.loc)} linhas`),
-      el("span", { class: "v" + (l.violations ? " bad" : "") }, l.violations ? `✕ ${l.violations} ${l.violations > 1 ? "violações" : "violação"}` : l.debt ? `✓ ok · ${l.debt} na dívida` : "✓ ok"));
-    const wire = () => el("div", { class: "wire", "aria-hidden": "true" }, el("i"), "importa");
+      el("div", { class: "m" }, t("{m} modules · {l} lines", { m: l.modules, l: fmt(l.loc) })),
+      el("span", { class: "v" + (l.violations ? " bad" : "") }, l.violations ? pl(l.violations, "✕ {n} violation", "✕ {n} violations") : l.debt ? t("✓ ok · {n} in the debt", { n: l.debt }) : "✓ ok"));
+    const wire = () => el("div", { class: "wire", "aria-hidden": "true" }, el("i"), t("imports"));
     if (L.storage && L.harness && L.agents && L.applications && L.frontend)
       $("layers").append(box(L.storage), wire(), box(L.harness), wire(),
         el("div", { class: "layer-col" }, box(L.agents), box(L.applications)), wire(), box(L.frontend));
     else $("layers").append(...A.layers.map(box));
-    if (A.outside.length) $("outside").append(el("span", { class: "lbl" }, "Fora das camadas · dívida conhecida"),
+    if (A.outside.length) $("outside").append(el("span", { class: "lbl" }, t("Outside the layers · known debt")),
       ...R.architecture.outside.map((o) => el("span", { class: "chip mono" }, `${o.name} · ${fmt(o.loc)}`)));
 
     const max = Math.max(...R.size.map((s) => s.py + s.js));
     $("size").append(...R.size.map((s) => hoverable(
       el("div", { class: "ch-hb-row" },
-        el("div", { class: "ch-hb-head" }, el("span", { class: "ch-hb-label mono" }, s.module), el("span", { class: "ch-hb-val" }, fmt(s.py + s.js))),
+        el("div", { class: "ch-hb-head" }, el("span", { class: "ch-hb-label mono" }, pkgName(s.module)), el("span", { class: "ch-hb-val" }, fmt(s.py + s.js))),
         el("div", { class: "ch-hb-stack", style: `width:${((s.py + s.js) / max) * 100}%` },
           s.py ? el("span", { style: `flex:${s.py};background:var(--c1)` }) : null,
           s.js ? el("span", { style: `flex:${s.js};background:var(--c2)` }) : null)),
-      s.module, [`Python ${fmt(s.py)}`, `JavaScript ${fmt(s.js)}`])));
+      pkgName(s.module), [`Python ${fmt(s.py)}`, `JavaScript ${fmt(s.js)}`])));
     $("size-table").append(table([
-      { label: "Pacote", get: (s) => s.module },
+      { label: t("Package"), get: (s) => pkgName(s.module) },
       { label: "Python", r: true, get: (s) => fmt(s.py) },
       { label: "JavaScript", r: true, get: (s) => fmt(s.js) },
       { label: "Total", r: true, get: (s) => fmt(s.py + s.js) },
@@ -1709,23 +1970,24 @@
   // ---------- hotspots ----------
   function renderHotspots() {
     const P = R.hotspots, Z = R.hotspot_zone, W = 1100, Ht = 340, m = { l: 44, r: 16, t: 14, b: 40 };
+    const days = R.hotspot_days || 90;
     const xMax = Math.max(20, Math.ceil((Math.max(0, ...P.map((p) => p.churn)) + 1) / 5) * 5);
     const yMax = Math.min(60, Math.max(35, Math.ceil((Math.max(0, ...P.map((p) => p.complexity)) + 1) / 5) * 5));
-    if (R.hotspot_days) $("hot-hint").textContent = `x: commits que mexeram no arquivo nos últimos ${R.hotspot_days} dias · y: maior complexidade de função (arquivos Python)`;
+    if (R.hotspot_days) $("hot-hint").textContent = t("x: commits that touched the file in the last {n} days · y: highest function complexity (Python files)", { n: days });
     const ranked = new Set([...P].filter((p) => p.complexity <= yMax).sort((a, b) => b.churn * b.complexity - a.churn * a.complexity).slice(0, 4).map((p) => p.file));
     const x = (v) => m.l + (v / xMax) * (W - m.l - m.r);
     const y = (v) => m.t + ((yMax - v) / yMax) * (Ht - m.t - m.b);
-    const svg = sv("svg", { class: "ch-svg", viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": "Hotspots: frequência de mudança versus complexidade" });
+    const svg = sv("svg", { class: "ch-svg", viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": t("Hotspots: change frequency versus complexity") });
     svg.append(sv("rect", { class: "ch-zone", x: x(Z.churn), y: m.t, width: x(xMax) - x(Z.churn), height: y(Z.complexity) - m.t, rx: 8 }));
-    svg.append(sv("text", { class: "ch-zone-t", x: x(xMax) - 10, y: m.t + 18, "text-anchor": "end" }, "Zona de risco"));
+    svg.append(sv("text", { class: "ch-zone-t", x: x(xMax) - 10, y: m.t + 18, "text-anchor": "end" }, t("Risk zone")));
     for (let v = 0; v <= yMax; v += 5) {
       svg.append(sv("line", { class: "ch-grid", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
       svg.append(sv("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, String(v)));
     }
     for (let v = 0; v <= xMax; v += 5) svg.append(sv("text", { x: x(v), y: Ht - m.b + 16, "text-anchor": "middle" }, String(v)));
     svg.append(sv("line", { class: "ch-axis-line", x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }));
-    svg.append(sv("text", { x: (m.l + W - m.r) / 2, y: Ht - 4, "text-anchor": "middle" }, `commits nos últimos ${R.hotspot_days || 90} dias →`));
-    svg.append(sv("text", { x: 12, y: (m.t + Ht - m.b) / 2, transform: `rotate(-90 12 ${(m.t + Ht - m.b) / 2})`, "text-anchor": "middle" }, "complexidade máxima →"));
+    svg.append(sv("text", { x: (m.l + W - m.r) / 2, y: Ht - 4, "text-anchor": "middle" }, t("commits in the last {n} days →", { n: days })));
+    svg.append(sv("text", { x: 12, y: (m.t + Ht - m.b) / 2, transform: `rotate(-90 12 ${(m.t + Ht - m.b) / 2})`, "text-anchor": "middle" }, t("highest complexity →")));
 
     const inZone = (p) => p.churn >= Z.churn && p.complexity >= Z.complexity;
     P.forEach((p) => {
@@ -1739,119 +2001,133 @@
         const right = cx < W - 220;
         g.append(sv("text", { class: "ch-strong", x: cx + (right ? 10 : -10), y: cy + 4, "text-anchor": right ? "start" : "end" }, p.file.split("/").pop()));
       }
-      hoverable(g, p.file, [`${p.churn} commits em 90 dias`, `complexidade máxima ${p.complexity}`, `${fmt(p.loc)} linhas`, inZone(p) ? "Na zona de risco" : null]);
+      hoverable(g, p.file, [t("{n} commits in {d} days", { n: p.churn, d: days }), t("highest complexity {n}", { n: p.complexity }),
+        t("{n} lines", { n: fmt(p.loc) }), inZone(p) ? t("In the risk zone") : null]);
       svg.append(g);
     });
     $("hot").append(svg);
     const over = P.filter((p) => p.complexity > yMax).sort((a, b) => b.complexity - a.complexity);
     if (over.length) $("hot").append(el("p", { class: "hint", style: "margin:6px 0 0" },
-      `▲ Acima de ${yMax}, fora da escala: ` + over.map((p) => `${p.file.split("/").pop()} (${p.complexity})`).join(" · ")));
+      t("▲ Above {n}, off the scale: ", { n: yMax }) + over.map((p) => `${p.file.split("/").pop()} (${p.complexity})`).join(" · ")));
     $("hot-table").append(table([
-      { label: "Arquivo", get: (p) => el("code", {}, p.file) },
-      { label: "Commits (90 dias)", r: true, get: (p) => p.churn },
-      { label: "Complexidade máx.", r: true, get: (p) => p.complexity },
-      { label: "Linhas", r: true, get: (p) => fmt(p.loc) },
-      { label: "Zona de risco", get: (p) => (inZone(p) ? badge("critical", "sim") : "") },
+      { label: t("File"), get: (p) => el("code", {}, p.file) },
+      { label: t("Commits ({n} days)", { n: days }), r: true, get: (p) => p.churn },
+      { label: t("Max complexity"), r: true, get: (p) => p.complexity },
+      { label: t("Lines"), r: true, get: (p) => fmt(p.loc) },
+      { label: t("Risk zone"), get: (p) => (inZone(p) ? badge("critical", t("yes")) : "") },
     ], [...P].sort((a, b) => b.churn * b.complexity - a.churn * a.complexity)));
   }
 
   // ---------- testes ----------
   function renderTests() {
-    const t = R.tests, p = t.previous || {};
-    if (t.ran === false) $("tests-lede").append("A suíte não rodou nesta execução (modo rápido). Os números abaixo ficam vazios.");
-    else $("tests-lede").append(`${fmt(t.passed)} aprovados · ${t.failed} falharam · ${t.skipped} pulados em ${fmt1(t.duration_s)} s `,
-      delta(t.duration_s, p.duration_s, { invert: true, suffix: " s" }) || "");
-    if (!t.failing.length) $("failing").append(el("p", { class: "empty" }, t.ran === false ? "—" : "Nenhum teste falhando."));
+    const tt = R.tests, p = tt.previous || {};
+    if (tt.ran === false) $("tests-lede").append(t("The suite did not run in this run (quick mode). The numbers below stay empty."));
+    else $("tests-lede").append(t("{p} passed · {f} failed · {s} skipped in {t} s ", { p: fmt(tt.passed), f: tt.failed, s: tt.skipped, t: fmt1(tt.duration_s) }),
+      delta(tt.duration_s, p.duration_s, { invert: true, suffix: " s" }) || "");
+    if (!tt.failing.length) $("failing").append(el("p", { class: "empty" }, tt.ran === false ? "—" : t("No failing tests.")));
     else $("failing").append(table([
       { label: "", get: (f) => toneIcon(f.known ? "warn" : "fail") },
-      { label: "Teste", get: (f) => el("code", { style: "word-break:break-all" }, f.name.replace("tests/", "")) },
-      { label: "Motivo", get: (f) => [f.reason, f.known ? el("div", { style: "color:var(--muted);font-size:12px" }, "conhecida · na baseline") : null] },
-    ], t.failing));
+      { label: t("Test"), get: (f) => el("code", { style: "word-break:break-all" }, f.name.replace("tests/", "")) },
+      { label: t("Reason"), get: (f) => [T(f.reason), f.known ? el("div", { style: "color:var(--muted);font-size:12px" }, t("known · in the baseline")) : null] },
+    ], tt.failing));
     renderCoverage();
-    if (!t.slowest.length) { $("slow-card").style.display = "none"; return; }
-    const max = Math.max(...t.slowest.map((s) => s.s));
-    $("slow").append(...t.slowest.map((s) => el("div", { class: "ch-hb-row" },
+    if (!tt.slowest.length) { $("slow-card").style.display = "none"; return; }
+    const max = Math.max(...tt.slowest.map((s) => s.s));
+    $("slow").append(...tt.slowest.map((s) => el("div", { class: "ch-hb-row" },
       el("div", { class: "ch-hb-head" }, el("span", { class: "ch-hb-label mono" }, s.file), el("span", { class: "ch-hb-val" }, fmt1(s.s) + " s")),
       el("div", { class: "ch-hb-track" }, el("div", { class: "ch-hb-fill", style: `width:${(s.s / max) * 100}%` })))));
-    $("slow-table").append(table([{ label: "Arquivo", get: (s) => s.file }, { label: "Segundos", r: true, get: (s) => fmt1(s.s) }], t.slowest));
+    $("slow-table").append(table([{ label: t("File"), get: (s) => s.file }, { label: t("Seconds"), r: true, get: (s) => fmt1(s.s) }], tt.slowest));
   }
 
   function renderCoverage() {
     const c = R.tests.coverage;
     if (!c || !c.packages || !c.packages.length) { $("cov-card").style.display = "none"; return; }
     const target = R.method && R.method.coverage_target;
-    $("cov-hint").textContent = `Total ${fmt1(c.total)}% das linhas executadas pela suíte` + (target ? ` · tracejado: meta de ${target}%` : "");
+    $("cov-hint").textContent = t("Total {p}% of the lines run by the suite", { p: fmt1(c.total) }) + (target ? t(" · dashed: {n}% target", { n: target }) : "");
     const rows = [...c.packages].sort((a, b) => a.percent - b.percent);
     $("cov").append(...rows.map((r) => hoverable(el("div", { class: "ch-hb-row" },
-      el("div", { class: "ch-hb-head" }, el("span", { class: "ch-hb-label mono" }, r.package), el("span", { class: "ch-hb-val" }, fmt1(r.percent) + "%")),
+      el("div", { class: "ch-hb-head" }, el("span", { class: "ch-hb-label mono" }, pkgName(r.package)), el("span", { class: "ch-hb-val" }, fmt1(r.percent) + "%")),
       el("div", { class: "ch-hb-track", style: "position:relative" }, el("div", { class: "ch-hb-fill", style: `width:${r.percent}%` }),
         target ? el("div", { class: "cov-target", style: `left:${target}%` }) : null)),
-      r.package, [`${fmt(r.covered)} de ${fmt(r.statements)} linhas`, `${fmt1(r.percent)}% cobertas`])));
-    $("cov-table").append(table([{ label: "Pacote", get: (r) => r.package }, { label: "Linhas", r: true, get: (r) => fmt(r.statements) },
-      { label: "Cobertas", r: true, get: (r) => fmt(r.covered) }, { label: "%", r: true, get: (r) => fmt1(r.percent) }], rows));
+      pkgName(r.package), [t("{a} of {b} lines", { a: fmt(r.covered), b: fmt(r.statements) }), t("{p}% covered", { p: fmt1(r.percent) })])));
+    $("cov-table").append(table([{ label: t("Package"), get: (r) => pkgName(r.package) }, { label: t("Lines"), r: true, get: (r) => fmt(r.statements) },
+      { label: t("Covered"), r: true, get: (r) => fmt(r.covered) }, { label: "%", r: true, get: (r) => fmt1(r.percent) }], rows));
   }
 
   // ---------- dependências ----------
   function renderDeps() {
     const order = { major: 0, minor: 1, patch: 2, unknown: 3 };
     const kindBadge = { major: "warn", minor: "info", patch: "", unknown: "" };
-    const kindLabel = { major: "major", minor: "minor", patch: "patch", unknown: "manual" };
-    if (!R.dependencies.length) { $("dep-table").append(el("p", { class: "empty", style: "padding:20px" }, "Nenhuma dependência direta com versão nova, nem alerta.")); return; }
+    const kindLabel = { major: "major", minor: "minor", patch: "patch", unknown: t("manual") };
+    if (!R.dependencies.length) { $("dep-table").append(el("p", { class: "empty", style: "padding:20px" }, t("No direct dependency with a new version, and no advisory."))); return; }
+    // dados antigos marcavam o vendorizado no próprio nome ("x (vendorizado)")
+    const depName = (d) => d.vendored ? d.name + t(" (vendored)") : d.name.replace(" (vendorizado)", t(" (vendored)"));
     $("dep-table").append(table([
-      { label: "Pacote", get: (d) => el("code", {}, d.name) },
-      { label: "Atual", get: (d) => el("code", {}, d.current) },
-      { label: "Mais recente", get: (d) => el("code", {}, d.latest) },
-      { label: "Atualização", get: (d) => el("span", { class: "badge " + (kindBadge[d.kind] ?? ""), style: "padding-left:10px" }, kindLabel[d.kind] || d.kind) },
-      { label: "Alerta", get: (d) => (d.advisory ? badge("critical", d.advisory) : el("span", { style: "color:var(--faint)" }, "—")) },
-      { label: "Observação", get: (d) => el("span", { style: "color:var(--muted)" }, d.note) },
+      { label: t("Package"), get: (d) => el("code", {}, depName(d)) },
+      { label: t("Current"), get: (d) => el("code", {}, d.current) },
+      { label: t("Latest"), get: (d) => el("code", {}, d.latest) },
+      { label: t("Update"), get: (d) => el("span", { class: "badge " + (kindBadge[d.kind] ?? ""), style: "padding-left:10px" }, kindLabel[d.kind] || d.kind) },
+      { label: t("Advisory"), get: (d) => (d.advisory ? badge("critical", d.advisory) : el("span", { style: "color:var(--faint)" }, "—")) },
+      { label: t("Note"), get: (d) => el("span", { style: "color:var(--muted)" }, T(d.note)) },
     ], [...R.dependencies].sort((a, b) => (b.advisory ? 1 : 0) - (a.advisory ? 1 : 0) || (order[a.kind] ?? 9) - (order[b.kind] ?? 9))));
   }
 
   // ---------- método ----------
   function renderMethod() {
     $("weights").append(table([
-      { label: "Dimensão", get: (d) => d.name },
-      { label: "Peso", r: true, get: (d) => Math.round(d.weight * 100) + "%" },
+      { label: t("Dimension"), get: (d) => T(d.name) },
+      { label: t("Weight"), r: true, get: (d) => Math.round(d.weight * 100) + "%" },
       { label: "Score", r: true, get: (d) => d.score },
-      { label: "Contribuição", r: true, get: (d) => fmt1(d.score * d.weight) },
+      { label: t("Contribution"), r: true, get: (d) => fmt1(d.score * d.weight) },
     ], R.dimensions));
     const M = R.method || {};
     if (M.penalties) {
-      $("penalty-note").textContent = `Cada achado medido tira pontos da sua dimensão: crítico −${M.penalties.critical}, atenção −${M.penalties.warning}, melhoria −${M.penalties.improvement}, salvo quando o próprio check define outro valor. Achados do mesmo grupo têm um teto somado, para um tema não dominar a nota. Achados aceitos e achados da revisão do Claude não tiram pontos.`;
-      const rows = R.dimensions.flatMap((d) => (d.costs || []).map((c) => ({ dim: d.name, group: c.group, points: c.points, cap: M.caps ? M.caps[c.group] : null })));
+      $("penalty-note").textContent = t("Each measured finding takes points from its dimension: critical −{c}, warning −{w}, improvement −{i}, unless the check itself sets another value. Findings in the same group share a summed cap, so one topic cannot dominate the score. Accepted findings and findings from Claude's review take no points.",
+        { c: M.penalties.critical, w: M.penalties.warning, i: M.penalties.improvement });
+      const rows = R.dimensions.flatMap((d) => (d.costs || []).map((c) => ({ dim: T(d.name), group: c.group, points: c.points, cap: M.caps ? M.caps[c.group] : null })));
       $("costs").append(rows.length ? table([
-        { label: "Dimensão", get: (r) => r.dim }, { label: "Grupo", get: (r) => el("code", {}, r.group) },
-        { label: "Pontos", r: true, get: (r) => "−" + fmt1(r.points) }, { label: "Teto", r: true, get: (r) => r.cap ?? "—" }], rows)
-        : el("p", { class: "empty" }, "Nenhum ponto perdido."));
+        { label: t("Dimension"), get: (r) => r.dim }, { label: t("Group"), get: (r) => el("code", {}, r.group) },
+        { label: t("Points"), r: true, get: (r) => "−" + fmt1(r.points) }, { label: t("Cap"), r: true, get: (r) => r.cap ?? "—" }], rows)
+        : el("p", { class: "empty" }, t("No points lost.")));
     }
     const sev = [
-      ["critical", "Quebrou uma regra ou um teste, ou expõe um risco agora. Corrigir antes do próximo release."],
-      ["warning", "Ainda não quebrou, mas tende a dar problema. Planejar."],
-      ["improvement", "Vale fazer na próxima vez que mexer na área."],
+      ["critical", "It broke a rule or a test, or exposes a risk now. Fix before the next release."],
+      ["warning", "Not broken yet, but likely to cause trouble. Plan it."],
+      ["improvement", "Worth doing next time you touch the area."],
     ];
-    $("sev-legend").append(...sev.map(([k, t]) => el("div", { class: "check", style: "grid-template-columns:120px 1fr" }, badge(k), el("div", { class: "d", style: "color:var(--text-2);padding-top:2px" }, t))));
-    $("tools").append(...R.meta.tools.map((t) => el("span", { class: "chip" }, t.name + (t.version ? " " + t.version : ""))));
+    $("sev-legend").append(...sev.map(([k, x]) => el("div", { class: "check", style: "grid-template-columns:120px 1fr" }, badge(k), el("div", { class: "d", style: "color:var(--text-2);padding-top:2px" }, t(x)))));
+    $("tools").append(...R.meta.tools.map((x) => el("span", { class: "chip" }, T(x.name) + (x.version ? " " + x.version : ""))));
     $("footer").append(
-      el("span", {}, `Schema do relatório ${R.schema_version} · gerado em ${new Date(R.meta.generated_at).toLocaleString("pt-BR")} · levou ${fmt(R.meta.duration_s)} s`),
-      el("span", {}, R.simulated ? "Mockup com dados simulados" : `Execução ${R.meta.run_id || ""} · achados aceitos vêm de .claude/repo-health/baseline.json e ficam fora do score`));
+      el("span", {}, t("Report schema {v} · generated on {d} · took {s} s", { v: R.schema_version, d: new Date(R.meta.generated_at).toLocaleString(LOC), s: fmt(R.meta.duration_s) })),
+      el("span", {}, R.simulated ? t("Mockup with simulated data") : t("Run {id} · accepted findings come from .claude/repo-health/baseline.json and stay out of the score", { id: R.meta.run_id || "" })));
   }
 
   // ---------- moldura ----------
   function setupChrome() {
     document.querySelectorAll(".table-toggle").forEach((b) => b.addEventListener("click", () => {
       const on = b.closest(".card").classList.toggle("show-table");
-      b.textContent = on ? "Gráfico" : "Tabela";
+      b.textContent = t(on ? "Chart" : "Table");
     }));
     const root = document.documentElement, btn = $("theme-btn");
-    const sync = () => (btn.textContent = root.dataset.theme === "dark" ? "Claro" : "Escuro");
+    const sync = () => (btn.textContent = t(root.dataset.theme === "dark" ? "Light" : "Dark"));
     btn.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; sync(); });
     sync();
     $("print-btn").addEventListener("click", () => {
       document.querySelectorAll("details.finding").forEach((d) => (d.open = true));
       window.print();
     });
+    // Trocar o idioma grava a escolha e recarrega na mesma página (o hash fica).
+    const pick = $("lang-pick");
+    pick.value = LANG;
+    pick.addEventListener("change", () => {
+      try { localStorage.setItem(STORE, pick.value); } catch (e) { /* file:// sem storage: vale o ?lang= */ }
+      const url = new URL(location.href);
+      url.searchParams.set("lang", pick.value);
+      location.href = url.href;
+    });
   }
 
+  translateStatic();
   renderHero();
   renderTrend();
   renderChanges();

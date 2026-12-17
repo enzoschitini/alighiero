@@ -22,7 +22,7 @@ from src.agents.catalog import load_agent
 from src.frontend.web.server.audit import TurnAudit
 from src.frontend.web.server.usage import UsageReport
 from src.harness.memory.session_search import SessionSearch
-from src.harness.model.catalog import AVAILABLE_MODELS, resolve_choice
+from src.harness.model.catalog import enabled_models, resolve_choice
 from src.harness.model.metrics import format_metrics
 from src.harness.prompts.user_instructions import CONFIG_KEY
 from src.harness.results import manage_result_json
@@ -123,8 +123,9 @@ class ChatService:
             logger.exception("failed to clean up the files of removed messages")
 
     def model_specs(self) -> list[str]:
-        """Modelos oferecidos (os mesmos do /model da CLI); o atual entra na lista mesmo se não for um deles."""
-        specs = [m.spec for m in AVAILABLE_MODELS]
+        """Modelos oferecidos (os mesmos do /model da CLI: só provedores com chave preenchida no .env); o atual entra na
+        lista mesmo se não for um deles."""
+        specs = [m.spec for m in enabled_models()]
         current = self.backend.gateway.config.spec
         return specs if current in specs else [current, *specs]
 
@@ -135,7 +136,7 @@ class ChatService:
             return "a response is in progress: wait for it to finish"
         try:
             current = self.backend.gateway.config
-            new_config = resolve_choice(choice, AVAILABLE_MODELS, current)
+            new_config = resolve_choice(choice, enabled_models(), current)
             if new_config is None:
                 logger.warning("model change refused: %r is not in the provider:model format", choice)
                 return "invalid model: use the provider:model format"
