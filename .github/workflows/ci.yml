@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+    # Só PRs com destino nestas branches.
+    branches: [production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Instalar dependências
+        run: uv sync --frozen
+      - name: Lint (só erros graves)
+        run: uvx ruff@0.16.9 check --target-version py314 --select E9,F63,F7,F82 src tests blog
+      - name: Testes
+        run: uv run --frozen pytest tests
