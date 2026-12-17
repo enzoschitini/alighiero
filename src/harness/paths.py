@@ -1,4 +1,4 @@
-"""Caminhos do projeto. Teste (sem custo): `uv run --with pytest python -m pytest tests/test_paths.py`."""
+"""Caminhos do projeto. Teste (sem custo): `uv run --with pytest python -m pytest tests/unit/harness/test_paths.py`."""
 
 from pathlib import Path
 

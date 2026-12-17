@@ -187,7 +187,8 @@ Analyzes a text and returns JSON. Without a text, it uses a built-in example.
 ## **Tests**
 
 ```
-uv run python -m pytest tests
+uv run python -m pytest          # everything except the paid `live` tests
+uv run python -m pytest -m live  # real models, costs money
 ```
 
-Always pass `tests`: a bare `pytest` also collects `docs/python-standards/tests` and fails at import. The tests run offline and cost nothing. Two tests in `tests/test_layers.py` (`test_no_layer_imports_what_it_may_not` and `test_only_the_layers_hold_code_in_the_package`) already fail, because some modules sit outside the layers; every other test should pass.
+The tests run offline and cost nothing, apart from `tests/live/`. They are grouped into unit, integration, architecture, smoke and live tests; [tests/README.md](tests/README.md) has the commands and conventions. Every test should pass.

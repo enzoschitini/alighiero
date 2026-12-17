@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natal que perfuma · Campanha de presentes</title>
+<style>
+  :root {
+    --wine: #3a0f1e;
+    --wine-deep: #2a0915;
+    --cream: #f5ede3;
+    --amber: #d8a24a;
+    --amber-deep: #8f5f17;
+    --rose: #c9a3ab;
+    --pine: #2e5a4c;
+    --ink: #2a1a1f;
+    --muted: #7a5a62;
+    --display: "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, "Times New Roman", serif;
+    --text: "Avenir Next", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--text); font-size: 18px; line-height: 1.5; color: var(--ink); background: var(--cream); }
+  .slide {
+    min-height: 100vh; scroll-snap-align: start; padding: clamp(32px, 6vw, 104px) clamp(24px, 7vw, 120px);
+    display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden;
+  }
+  .dark { background: var(--wine); color: var(--cream); }
+  .dark .muted { color: var(--rose); }
+  .muted { color: var(--muted); }
+  h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.02; margin: 0 0 24px; letter-spacing: -0.01em; }
+  h1 { font-size: clamp(56px, 11vw, 160px); }
+  h2 { font-size: clamp(36px, 5.4vw, 76px); max-width: 16ch; }
+  h1 em, h2 em { font-style: italic; color: var(--amber); }
+  p { margin: 0 0 16px; max-width: 60ch; }
+  .lead { font-size: clamp(18px, 1.8vw, 24px); }
+  .tag { font-size: 15px; letter-spacing: 0.04em; color: var(--amber-deep); margin-bottom: 24px; }
+  .dark .tag { color: var(--amber); }
+  .slide:not(.dark) h2 em { color: var(--amber-deep); }
+
+  /* capa */
+  .cover { display: grid; grid-template-columns: 3fr 2fr; gap: 40px; align-items: center; }
+  .cover svg { width: 100%; max-width: 380px; justify-self: end; }
+  .cover footer { grid-column: 1 / -1; font-size: 15px; color: var(--rose); border-top: 1px solid rgba(245, 237, 227, .2); padding-top: 16px; }
+
+  /* números */
+  .figures { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 56px; margin-top: 40px; align-items: end; }
+  .figure strong { display: block; white-space: nowrap; font-family: var(--display); font-weight: 400; font-size: clamp(56px, 8vw, 128px); line-height: 1; color: var(--wine); }
+  .figure:first-child strong { font-size: clamp(64px, 9vw, 140px); }
+  .figure span { display: block; margin-top: 8px; max-width: 26ch; }
+  .figure small { display: block; color: var(--muted); font-size: 14px; margin-top: 8px; }
+
+  /* escada de preço */
+  .ladder { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: end; }
+  .ladder li { border-top: 2px solid var(--amber); padding-top: 16px; }
+  .ladder li:nth-child(1) { margin-bottom: 0; }
+  .ladder li:nth-child(2) { margin-bottom: 40px; }
+  .ladder li:nth-child(3) { margin-bottom: 80px; }
+  .ladder li:nth-child(4) { margin-bottom: 120px; }
+  .ladder li:nth-child(5) { margin-bottom: 160px; }
+  .ladder b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(26px, 3vw, 44px); color: var(--amber); }
+  .ladder .hot b::after { content: " oferta"; font-family: var(--text); font-size: 13px; color: var(--wine); background: var(--amber); padding: 2px 8px; border-radius: 2px; vertical-align: middle; }
+
+  /* gráfico */
+  .chart-wrap { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; align-items: center; }
+  .chart { width: 100%; height: auto; }
+  .chart text { font-family: var(--text); font-size: 13px; fill: var(--muted); }
+  .chart .label { font-size: 14px; font-weight: 600; }
+  .legend { list-style: none; padding: 0; margin: 24px 0 0; font-size: 16px; }
+  .legend li { margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+  .legend i { width: 24px; height: 4px; display: inline-block; }
+
+  /* kits */
+  .kits { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 24px; margin-top: 24px; }
+  .kit { border-top: 1px solid rgba(245, 237, 227, .3); padding-top: 24px; }
+  .kit.premium { border-top: 3px solid var(--amber); }
+  .kit h3 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 2.6vw, 36px); margin: 0 0 4px; }
+  .kit .for { color: var(--rose); font-size: 15px; margin-bottom: 16px; }
+  .kit ul { padding: 0; margin: 0 0 16px; list-style: none; font-size: 16px; }
+  .kit li { padding: 6px 0; border-bottom: 1px dashed rgba(245, 237, 227, .18); display: flex; justify-content: space-between; gap: 16px; }
+  .kit li span:last-child { white-space: nowrap; color: var(--rose); }
+  .kit .total { font-family: var(--display); font-size: clamp(40px, 4.4vw, 64px); color: var(--amber); line-height: 1; }
+
+  /* argumentos */
+  table { border-collapse: collapse; width: 100%; max-width: 1100px; margin-top: 24px; font-size: 17px; }
+  th, td { text-align: left; padding: 14px 16px 14px 0; border-bottom: 1px solid rgba(58, 15, 30, .15); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 15px; }
+  td:first-child { font-family: var(--display); font-size: 22px; color: var(--wine); width: 36%; }
+  .table-box { overflow-x: auto; }
+
+  /* mensagem */
+  .message-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .bubble { background: var(--cream); color: var(--ink); border-radius: 18px 18px 18px 4px; padding: 24px 28px; font-size: 16px; max-width: 460px; box-shadow: 0 24px 48px rgba(0, 0, 0, .25); }
+  .bubble p { margin-bottom: 12px; }
+  .bubble .meta { font-size: 13px; color: var(--muted); text-align: right; margin: 0; }
+
+  /* próximos passos */
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 24px 0 40px; display: grid; gap: 16px; max-width: 900px; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 72px 1fr; align-items: baseline; font-size: clamp(18px, 1.8vw, 24px); }
+  .steps li::before { content: counter(step); font-family: var(--display); font-size: 48px; color: var(--amber-deep); line-height: 1; }
+  .sources { font-size: 13px; color: var(--muted); max-width: 900px; border-top: 1px solid rgba(58, 15, 30, .15); padding-top: 16px; }
+  .sources a { color: var(--muted); }
+
+  /* navegação */
+  .nav { position: fixed; right: 24px; bottom: 20px; display: flex; gap: 8px; align-items: center; z-index: 5; font-size: 14px; }
+  .nav button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--amber); background: rgba(42, 9, 21, .75); color: var(--cream); font-size: 18px; cursor: pointer; }
+  .nav button:focus-visible, a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+  .nav output { background: rgba(42, 9, 21, .75); color: var(--cream); padding: 8px 12px; border-radius: 20px; min-width: 64px; text-align: center; }
+
+  @media (max-width: 860px) {
+    .cover, .chart-wrap, .message-wrap { grid-template-columns: 1fr; }
+    .cover svg { justify-self: start; max-width: 220px; }
+    .figures, .kits { grid-template-columns: 1fr; }
+    .ladder { grid-template-columns: 1fr; }
+    .ladder li { margin-bottom: 0 !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    html { scroll-snap-type: none; }
+    .slide { min-height: auto; page-break-after: always; break-after: page; }
+    .nav { display: none; }
+    .dark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<section class="slide dark cover" id="s1" aria-label="Capa">
+  <div>
+    <p class="tag">Campanha de fim de ano · equipe de revenda</p>
+    <h1>Natal que <em>perfuma</em></h1>
+    <p class="lead muted">Kits, preços e argumentos de venda montados a partir dos catálogos O Boticário (ciclo 16-2025) e de dados de mercado.</p>
+  </div>
+  <svg viewBox="0 0 200 220" role="img" aria-label="Caixa de presente com laço">
+    <rect x="22" y="92" width="156" height="118" fill="#2a0915" stroke="#d8a24a" stroke-width="2"/>
+    <rect x="12" y="70" width="176" height="30" fill="#3a0f1e" stroke="#d8a24a" stroke-width="2"/>
+    <rect x="92" y="70" width="16" height="140" fill="#d8a24a"/>
+    <path d="M100 70 C 70 30, 30 40, 52 66 C 62 76, 86 72, 100 70 Z" fill="none" stroke="#d8a24a" stroke-width="3"/>
+    <path d="M100 70 C 130 30, 170 40, 148 66 C 138 76, 114 72, 100 70 Z" fill="none" stroke="#d8a24a" stroke-width="3"/>
+    <circle cx="100" cy="70" r="7" fill="#d8a24a"/>
+  </svg>
+  <footer>Reunião da equipe · [data da reunião]</footer>
+</section>
+
+<section class="slide" id="s2" aria-label="Por que agora">
+  <p class="tag">Por que agora</p>
+  <h2>O brasileiro está comprando <em>mais perfume</em>, e compara preço</h2>
+  <div class="figures">
+    <div class="figure"><strong>R$ 18 bi</strong><span>faturamento do mercado de perfumes em 12 meses, alta de 15% (17% mais unidades)</span><small>Kantar · 12 meses até julho de 2025</small></div>
+    <div class="figure"><strong>36%</strong><span>querem dar perfumes e cosméticos no Natal: 2º lugar, atrás só de roupas</span><small>CNDL e SPC Brasil · Natal 2025</small></div>
+    <div class="figure"><strong>82%</strong><span>de quem vai às compras pretende pesquisar preços antes</span><small>CNDL e SPC Brasil · Natal 2025</small></div>
+  </div>
+</section>
+
+<section class="slide dark" id="s3" aria-label="O catálogo de Natal">
+  <p class="tag">O catálogo de Natal · perfumes masculinos amadeirados</p>
+  <h2>Uma opção em <em>cada degrau</em> de preço</h2>
+  <ol class="ladder">
+    <li><b>R$ 45,90</b>Kit Malbec com 7 miniaturas</li>
+    <li><b>R$ 164,90</b>Boticollection Horizonte e Portinari Memórias</li>
+    <li class="hot"><b>R$ 169,90</b>Malbec Icon (de R$ 209,90)</li>
+    <li><b>R$ 209,90 a 249,90</b>Malbec, Bleu, Gold, Pure Gold, X e Noir</li>
+    <li><b>R$ 319,90 a 349,90</b>Zaad, The Blend e Malbec Signature</li>
+  </ol>
+</section>
+
+<section class="slide" id="s4" aria-label="Preços ao longo dos ciclos">
+  <p class="tag">Preço de tabela em sete ciclos</p>
+  <div class="chart-wrap">
+    <svg class="chart" viewBox="0 0 800 340" role="img" aria-label="Gráfico: Malbec Noir passou de R$ 249,90 para R$ 259,90 e Malbec de R$ 199,90 para R$ 209,90, enquanto o Kit Malbec ficou em R$ 184,90 nos sete ciclos">
+      <g stroke="rgba(58,15,30,.12)">
+        <line x1="60" y1="66" x2="760" y2="66"/><line x1="60" y1="144" x2="760" y2="144"/><line x1="60" y1="222" x2="760" y2="222"/><line x1="60" y1="300" x2="760" y2="300"/>
+      </g>
+      <text x="8" y="70">R$ 260</text><text x="8" y="148">R$ 230</text><text x="8" y="226">R$ 200</text><text x="8" y="304">R$ 170</text>
+      <g text-anchor="middle">
+        <text x="80" y="328">05-25</text><text x="190" y="328">07-25</text><text x="300" y="328">14-25</text><text x="410" y="328">16-25</text><text x="520" y="328">01-26</text><text x="630" y="328">02-26</text><text x="740" y="328">03-26</text>
+      </g>
+      <polyline fill="none" stroke="#3a0f1e" stroke-width="4" points="80,92 190,92 300,92 410,92 520,92 630,66 740,66"/>
+      <polyline fill="none" stroke="#b07a2c" stroke-width="4" points="80,222 190,222 300,196 410,196 520,196 630,196 740,196"/>
+      <polyline fill="none" stroke="#2e5a4c" stroke-width="5" stroke-dasharray="0" points="80,261 190,261 300,261 410,261 520,261 630,261 740,261"/>
+      <text class="label" x="744" y="58" text-anchor="end" style="fill:#3a0f1e">Malbec Noir +4,0%</text>
+      <text class="label" x="744" y="186" text-anchor="end" style="fill:#8a5d1f">Malbec 100 ml +5,0%</text>
+      <text class="label" x="744" y="252" text-anchor="end" style="fill:#2e5a4c">Kit Malbec 0%</text>
+    </svg>
+    <div>
+      <h2>O perfume subiu. <em>O kit, não.</em></h2>
+      <p>O Kit Malbec custa R$ 184,90 em todos os sete ciclos da base, e o de miniaturas, R$ 45,90. Enquanto isso, o Malbec 100 ml subiu 5% e as versões premium ganharam R$ 10 em 2026.</p>
+      <ul class="legend">
+        <li><i style="background:#2e5a4c"></i>Argumento: "o preço do kit é o mesmo desde o começo de 2025"</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide dark" id="s5" aria-label="Os três kits">
+  <p class="tag">Três kits · produtos do ciclo 16-2025</p>
+  <h2>Um presente para <em>cada perfil</em></h2>
+  <div class="kits">
+    <article class="kit">
+      <h3>Descobridor</h3>
+      <p class="for">Amigo secreto, colega, quem não sabe qual perfume usa</p>
+      <ul>
+        <li><span>Kit Malbec, 7 miniaturas</span><span>R$ 45,90</span></li>
+        <li><span>Sabonetes Malbec Pure Gold</span><span>R$ 29,90</span></li>
+        <li><span>Caixa Laço M Natal</span><span>R$ 15,75</span></li>
+      </ul>
+      <div class="total">R$ 91,55</div>
+    </article>
+    <article class="kit">
+      <h3>Clássica com Batom</h3>
+      <p class="for">Mãe, sogra, amiga: floral com um toque de make</p>
+      <ul>
+        <li><span>Kit Floratta Blue (de R$ 129,90)</span><span>R$ 109,90</span></li>
+        <li><span>Batom Cereja Rouge Red Cherry</span><span>R$ 62,90</span></li>
+      </ul>
+      <div class="total">R$ 172,80</div>
+    </article>
+    <article class="kit premium">
+      <h3>Malbec Premium</h3>
+      <p class="for">O presente principal: parceiro, pai, fã de Malbec</p>
+      <ul>
+        <li><span>Kit Malbec Jumbo</span><span>R$ 299,90</span></li>
+        <li><span>Nécessaire Malbec</span><span>R$ 75,90</span></li>
+      </ul>
+      <div class="total">R$ 375,80</div>
+    </article>
+  </div>
+</section>
+
+<section class="slide" id="s6" aria-label="Argumentos de venda">
+  <p class="tag">Do mercado para o balcão</p>
+  <h2>Argumentos que <em>vendem</em></h2>
+  <div class="table-box">
+    <table>
+      <thead><tr><th>O que o mercado mostra</th><th>O que dizer ao cliente</th></tr></thead>
+      <tbody>
+        <tr><td>82% pesquisam preço</td><td>"O kit custa o mesmo desde o começo de 2025, e o Malbec Icon está R$ 40 mais barato neste ciclo."</td></tr>
+        <tr><td>Perfume é o 2º presente mais desejado</td><td>"Tem opção de R$ 45,90 a R$ 375,80: você acerta em qualquer orçamento."</td></tr>
+        <tr><td>Notas quentes e ambaradas em alta</td><td>"Malbec Gold e Pure Gold são ambarados, intensos, perfeitos para as festas."</td></tr>
+        <tr><td>Amadeirados conquistaram as mulheres</td><td>"Floratta Gold e a linha Liz trazem o amadeirado numa versão feminina."</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="slide dark" id="s7" aria-label="Mensagem pronta">
+  <div class="message-wrap">
+    <div>
+      <p class="tag">Pronto para enviar</p>
+      <h2>A mensagem do <em>Kit Descobridor</em></h2>
+      <p class="muted">Cada revendedora troca os colchetes, anexa a foto do kit montado e envia para quem compra perfume masculino ou presentes de fim de ano.</p>
+    </div>
+    <div class="bubble" role="figure" aria-label="Exemplo de mensagem de WhatsApp">
+      <p>Oi, [nome do cliente]! Já pensou no presente daquele amigo secreto ou daquele homem que nunca sabe qual perfume usar? 🎄</p>
+      <p>🎁 <b>Kit Descobridor</b>: 7 miniaturas de Malbec, 2 sabonetes Pure Gold (edição limitada) e caixa de Natal com laço, por <b>R$ 91,55</b>.</p>
+      <p>Quer que eu separe o seu? É só responder aqui!</p>
+      <p class="meta">[seu nome] · [seu telefone]</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s8" aria-label="Próximos passos">
+  <p class="tag">Próximos passos</p>
+  <h2>Até o <em>fim do ciclo</em></h2>
+  <ol class="steps">
+    <li>Confirmar os preços no catálogo vigente da nossa região.</li>
+    <li>Montar um kit de cada para fotografar e mostrar aos clientes.</li>
+    <li>Disparar a mensagem e a legenda até [data].</li>
+    <li>Acompanhar as vendas por kit e repor as miniaturas e as caixas de Natal.</li>
+  </ol>
+  <p class="sources">Produtos e preços: catálogos digitais O Boticário dos ciclos 05, 07, 14 e 16 de 2025 e 01, 02 e 03 de 2026 (podem variar por região).
+    Mercado: <a href="https://www.kantar.com/brazil/inspiration/consumo/2025/mercado-perfumes-brasil-crescimento-autocuidado" target="_blank" rel="noopener">Kantar</a> ·
+    <a href="https://mercadoeconsumo.com.br/27/11/2025/noticias-varejo/vendas-no-natal-devem-movimentar-r-85-bi-na-economia-brasileira-mostra-pesquisa/" target="_blank" rel="noopener">CNDL e SPC Brasil via Mercado &amp; Consumo</a> ·
+    <a href="https://catracalivre.com.br/saude-bem-estar/perfumaria-masculina-ganha-espaco-na-rotina-e-na-construcao-da-identidade/" target="_blank" rel="noopener">Catraca Livre</a> ·
+    <a href="https://forbes.com.br/forbes-life/2026/07/por-que-os-perfumes-amadeirados-se-tornaram-tendencia-entre-as-mulheres/" target="_blank" rel="noopener">Forbes Brasil</a></p>
+</section>
+
+<nav class="nav" aria-label="Navegação entre slides" hidden>
+  <button type="button" data-step="-1" aria-label="Slide anterior">‹</button>
+  <output aria-live="polite">1 / 8</output>
+  <button type="button" data-step="1" aria-label="Próximo slide">›</button>
+</nav>
+
+<script>
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    var nav = document.querySelector(".nav");
+    var counter = nav.querySelector("output");
+    var current = 0;
+    nav.hidden = false;
+
+    function go(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides[current].scrollIntoView();
+      counter.textContent = (current + 1) + " / " + slides.length;
+    }
+
+    nav.addEventListener("click", function (event) {
+      var button = event.target.closest("button");
+      if (button) go(current + Number(button.dataset.step));
+    });
+
+    document.addEventListener("keydown", function (event) {
+      var next = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[event.key];
+      if (event.key === "Home") { event.preventDefault(); go(0); }
+      else if (event.key === "End") { event.preventDefault(); go(slides.length - 1); }
+      else if (next) { event.preventDefault(); go(current + next); }
+    });
+
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            current = slides.indexOf(entry.target);
+            counter.textContent = (current + 1) + " / " + slides.length;
+          }
+        });
+      }, { threshold: 0.6 });
+      slides.forEach(function (slide) { observer.observe(slide); });
+    }
+  })();
+</script>
+</body>
+</html>

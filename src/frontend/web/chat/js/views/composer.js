@@ -155,9 +155,10 @@ export class Composer {
   }
 
   openModels() {
-    const specs = this.models.length ? this.models : [this.model];
+    const specs = this.models;
     this.menu.open(this.modelButton, [
       { title: tr("Model") },
+      ...(specs.length ? [] : [{ title: tr("No models available. Add an API key to the .env file.") }]),
       ...specs.map((spec) => ({
         label: shortModel(spec), hint: spec.includes(":") ? providerName(spec.split(":")[0]) : "",
         checked: spec === this.model, onSelect: () => this.onModel(spec),
@@ -178,8 +179,9 @@ export class Composer {
   setModels(model, models) {
     this.model = model;
     this.models = models || [];
-    this.modelName.textContent = shortModel(model);
-    this.modelButton.title = model ? tr("Change model ({model})", { model: modelName(model) }) : tr("Change model");
+    const noKeys = !this.models.length;
+    this.modelName.textContent = noKeys ? tr("No API key") : shortModel(model);
+    this.modelButton.title = noKeys ? tr("No models available. Add an API key to the .env file.") : model ? tr("Change model ({model})", { model: modelName(model) }) : tr("Change model");
   }
 
   setModelPending(pending) {

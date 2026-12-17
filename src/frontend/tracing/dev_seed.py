@@ -54,8 +54,8 @@ from src.harness.toolkit.side_channel import SideChannel  # noqa: E402
 from src.harness.tracing import TraceOptions, Tracer, build_config_snapshot  # noqa: E402
 from src.harness.tracing.options import DEFAULT_DIR  # noqa: E402
 from src.harness.tracing.snapshot import config_hash  # noqa: E402
-from tests.fakes import SUMMARY_MARKER, read_skill, search, tool_call, tool_round  # noqa: E402
-from tests.fakes_stream import StreamingScriptedChat  # noqa: E402
+from tests.support.fakes import SUMMARY_MARKER, read_skill, search, tool_call, tool_round  # noqa: E402
+from tests.support.fakes_stream import StreamingScriptedChat  # noqa: E402
 
 SPEC = load_agent(DEFAULT_AGENT)
 

@@ -6,7 +6,7 @@ Canal lateral: kind="documents" com `{id, file_id, file_name, score}` de cada tr
 O alcance vem do turno: só as bases marcadas no chat; sem marcação, não há conexão, embedding nem consulta.
 
 Como testar, na raiz do repositório (sem custo, sem rede):
-    uv run --with pytest python -m pytest tests/test_vector_db_tool.py
+    uv run --with pytest python -m pytest tests/integration/tools/test_vector_db_tool.py
 """
 
 import logging

@@ -39,7 +39,24 @@ packages = ["src"]
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+# Sem argumento, o pytest procura só aqui (docs/python-standards/tests falha no import).
+testpaths = ["tests"]
+# Os testes `live` (APIs pagas) são pulados em tests/conftest.py, a não ser que `-m` cite `live`.
+addopts = ["--strict-markers"]
+markers = [
+    "live: calls a paid API for real (needs keys in .env); run with -m live",
+    "slow: takes several seconds; skip with -m 'not slow'",
+]
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["src/docs/*"]
+
+[tool.coverage.report]
+skip_empty = true
+show_missing = true

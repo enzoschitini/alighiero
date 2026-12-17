@@ -4,7 +4,7 @@ Compara as URLs citadas com as páginas que as buscas e leituras deste turno pub
 URL que nenhuma tool trouxe foi lembrada ou inventada pelo modelo, não pesquisada.
 
 Como testar, na raiz do repositório (sem custo, sem rede):
-    uv run --with pytest python -m pytest tests/test_research.py -k citation
+    uv run --with pytest python -m pytest tests/integration/agents/test_research.py -k citation
 """
 
 import logging

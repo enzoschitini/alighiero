@@ -2,7 +2,7 @@
 
 Rodar: `uv run alighiero` (menu) ou `uv run alighiero web tracing` (direto, sem menu); `--agent laura-deep`
 vale para a web e a CLI. Também `uv run python -m src.frontend.launcher` ou o botão Play.
-Teste (sem custo): `uv run alighiero --list` e `uv run python -m pytest tests/test_launcher.py`.
+Teste (sem custo): `uv run alighiero --list` e `uv run python -m pytest tests/unit/frontend/launcher/test_launcher.py`.
 """
 
 import sys

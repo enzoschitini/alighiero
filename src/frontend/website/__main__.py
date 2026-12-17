@@ -3,7 +3,7 @@
 Rodar: `uv run python -m src.frontend.website [--port 8080] [--no-browser]`.
 Só serve o que o site usa (index.html, o blog, `src/frontend/website/`, o ícone e `image/`):
 o resto da raiz do repositório (`.env`, código, dados) nunca é entregue.
-Teste (sem custo): `uv run python -m pytest tests/test_website_server.py`.
+Teste (sem custo): `uv run python -m pytest tests/integration/http/website/test_website_server.py`.
 """
 
 from __future__ import annotations

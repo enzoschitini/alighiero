@@ -5,7 +5,7 @@ Canal lateral: kind="sources" com `{domain, title, url}` de cada página.
 Não há navegador: `read_page` é a extração do Tavily, que baixa a página no servidor dele e devolve o texto.
 
 Como testar, na raiz do repositório (sem custo, sem rede):
-    uv run --with pytest python -m pytest tests/test_tavily_tools.py
+    uv run --with pytest python -m pytest tests/unit/agents/tools/test_tavily_tools.py
 """
 
 import logging

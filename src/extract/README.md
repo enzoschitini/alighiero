@@ -46,7 +46,7 @@ uv run python -m src.extract.runner C:\my\folder\a.pdf
 uv run python -m src.extract.runner --out C:\temp\md
 
 # Automated tests (offline)
-uv run --with pytest python -m pytest tests/test_extract.py
+uv run --with pytest python -m pytest tests/unit/extract/test_extract.py
 ```
 
 The runner prints, per file: characters, headings, table rows and seconds. It exits with code 1 if any file fails

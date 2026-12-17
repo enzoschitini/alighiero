@@ -1,6 +1,6 @@
 """Subagent completo: um agente Deep Agents inteiro, com plano, rascunho, skills e subagents próprios.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_subagents.py -k deep`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_research.py`.
 """
 
 from __future__ import annotations

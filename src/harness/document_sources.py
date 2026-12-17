@@ -1,7 +1,7 @@
 """Arquivos consultados num turno: o ranking por score e a ligação deles com a resposta gravada.
 
 Como testar, na raiz do repositório (sem custo, sem rede):
-    uv run --with pytest python -m pytest tests/test_document_sources.py
+    uv run --with pytest python -m pytest tests/integration/tools/test_document_sources.py
 """
 
 from __future__ import annotations

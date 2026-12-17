@@ -29,10 +29,11 @@ export class DraftStore {
     this.restore();
   }
 
-  /** Modelos vindos do servidor; o modelo guardado só fica se ainda existir. */
+  /** Modelos vindos do servidor (só os com chave no .env; lista vazia = nenhum); o guardado só fica se ainda existir. */
   setModels(models, preferred) {
-    if (!models?.length) return;
+    if (!Array.isArray(models)) return;
     this.models = models;
+    if (!models.length) return;
     if (!models.includes(this.config.model)) this.config.model = models.includes(preferred) ? preferred : models[0];
   }
 

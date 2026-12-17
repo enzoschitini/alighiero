@@ -1,0 +1,179 @@
+{
+  "id": "boticario-christmas",
+  "lang": "it",
+  "title": "Esempio · Campagna di Natale con O Boticário",
+  "agent": "laura-deep",
+  "agent_name": "Laura Deep",
+  "knowledge_base": "O Boticário",
+  "notice": "Questa è una conversazione di esempio con Laura Deep, che usa la base di conoscenza O Boticário e ricerche sul web. È di sola lettura: inizia una nuova chat per provare.",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Ciao, Laura! Sto preparando la campagna regali di fine anno per il mio team di consulenti e voglio usare la base O Boticário. Prima di tutto: cosa c'è esattamente in questa base?"
+    },
+    {
+      "role": "assistant",
+      "content": "La base **O Boticário** raccoglie **8 cataloghi digitali in PDF**, divisi in **784 passaggi** indicizzati per la ricerca: sette cataloghi di vendita di O Boticário, dei cicli 2025 e 2026, e uno della sua linea di profumeria O.U.i. Ogni ciclo è un periodo di vendita, con lanci, offerte e prezzi propri.\n\n### File della base\n\n| File | Ciclo | Passaggi |\n|---|---|---:|\n| Catálogo Digital O Boticário Ciclo 05-2025.pdf | 05-2025 | 104 |\n| Catálogo Digital O Boticário Ciclo 07-2025.pdf | 07-2025 | 105 |\n| Catálogo Digital O Boticário Ciclo 14-2025.pdf | 14-2025 | 108 |\n| Catálogo Digital O Boticário Ciclo 16-2025.pdf | 16-2025 | 124 |\n| Boticário Ciclo 01-2026.pdf | 01-2026 | 108 |\n| Catálogo Digital O Boticário Ciclo 02-2026.pdf | 02-2026 | 114 |\n| Catálogo Digital O Boticário Ciclo 03-2026.pdf | 03-2026 | 109 |\n| Catálogo Digital O.U.i Ciclo 01-2026.pdf | O.U.i 01-2026 | 12 |\n| **Totale** | | **784** |\n\n### Cosa si trova\n\n- **Profumeria** femminile e maschile: famiglia olfattiva, note, formato e prezzo di ogni fragranza.\n- **Make-up**: rossetti, fondotinta, mascara e altro, con colori, finiture e codici.\n- **Cura** di pelle, sole, capelli e corpo (Nativa SPA, Cuide-se Bem, Boti.Sun e altre linee).\n- **Confezioni regalo**, con il contenuto di ciascuna e le misure della scatola.\n- **Prezzi e offerte**: prezzo di listino, sconti del ciclo, combo e promopack.\n\n### Cosa conta per la tua campagna\n\nIl **ciclo 16-2025** è il catalogo di fine anno: è il più grande della base (124 passaggi), ha la scelta più ampia di confezioni regalo, le scatole di Natale per comporre i regali e le offerte della campagna *Beauty November*. E poiché ogni ciclo ha i suoi prezzi, possiamo vedere come sono cambiati nel 2025 e nel 2026, il che aiuta a scegliere cosa offrire e quando.\n\nUn percorso possibile:\n\n1. Elencare i prodotti per un pubblico (profumi maschili, per esempio).\n2. Vedere l'andamento dei prezzi tra i cicli.\n3. Incrociarlo con i dati di mercato dal web.\n4. Comporre le confezioni regalo e il materiale promozionale per il team.\n\nDa dove vuoi cominciare?",
+      "steps": [
+        "Ha letto le statistiche della base O Boticário"
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Ottimo, cominciamo dal pubblico maschile. Quali profumi legnosi ci sono nel catalogo di Natale (ciclo 16-2025)? Voglio una tabella con codice, formato, prezzo e famiglia olfattiva."
+    },
+    {
+      "role": "assistant",
+      "content": "Ho trovato **17 fragranze maschili legnose** nel catalogo di Natale (ciclo 16-2025), da **R$ 164,90 a R$ 349,90**. La linea **Malbec** domina la selezione, e l'offerta di punta è il **Malbec Icon a R$ 169,90** (R$ 40 di sconto).\n\n### Profumi maschili legnosi · ciclo 16-2025\n\n| Prodotto | Codice | Formato | Prezzo | Famiglia olfattiva |\n|---|---|---|---:|---|\n| **Malbec Icon** (offerta *Beauty November*) | 54150 | 100 ml | ~~R$ 209,90~~ **R$ 169,90** | Legnosa chypre |\n| Malbec | 84387 | 100 ml | R$ 209,90 | Legnosa |\n| Malbec Bleu | 84400 | 100 ml | R$ 219,90 | Fougère legnosa |\n| Malbec Ultra Bleu | 54231 | 100 ml | R$ 219,90 | Fougère legnosa |\n| Malbec Gold | 84391 | 100 ml | R$ 239,90 | Legnosa ambrata |\n| Malbec Pure Gold (edizione limitata) | 58506 | 100 ml | R$ 239,90 | Legnosa ambrata |\n| Malbec X | 54101 | 100 ml | R$ 239,90 | Legnosa orientale |\n| Malbec Noir | 84388 | 100 ml | R$ 249,90 | Legnosa speziata |\n| Malbec Signature (eau de parfum, con oud) | 84385 | 90 ml | R$ 349,90 | Legnosa ambrata |\n| Boticollection Horizonte | — | 100 ml | R$ 164,90 | Fougère legnosa |\n| Boticollection Portinari Memórias | — | 100 ml | R$ 164,90 | Fougère legnosa |\n| Zaad Mondo, Venture ed Expedition (eau de parfum) | — | 95 ml | R$ 319,90 l'uno | Legnosa aromatica |\n| Zaad Arctic (eau de parfum) | — | 95 ml | R$ 319,90 | Legnosa agrumata |\n| The Blend (eau de parfum) | 47949 | 100 ml | R$ 349,90 | Legnosa speziata |\n| The Blend Cardamom (eau de parfum) | 83529 | 100 ml | R$ 349,90 | Legnosa speziata |\n\nIl catalogo ha anche altre versioni di Malbec (Magnetic, Black, Flame) nelle miniature e nei body spray; la tabella tiene le legnose con prezzo e famiglia chiari. Per le voci con \"—\", il catalogo mostra un prezzo unico per la linea e il codice di ogni versione non era chiaro nel passaggio: preferisco non tirare a indovinare.\n\n### Da regalare\n\n| Confezione | Codice | Prezzo | Contenuto |\n|---|---|---:|---|\n| Kit Malbec, 7 miniature | 54121 | R$ 45,90 | Malbec, Vert, Gold, Magnetic, Black, Bleu e Flame, 4 ml ciascuna |\n| Kit Malbec | 49291 | R$ 184,90 | Malbec 50 ml, antitraspirante 31 g, shower gel 75 ml e scatola |\n| Kit Zaad | 86431 | R$ 249,90 | Zaad eau de parfum 50 ml, antitraspirante 31 g, balsamo dopobarba 40 g e scatola |\n| Kit Malbec Jumbo | 86169 | R$ 299,90 | Malbec 100 ml, shower gel 200 g, lozione corpo 200 ml e scatola |\n\n### Cosa salta all'occhio\n\n- **Un ingresso economico:** il Kit Malbec con 7 miniature costa R$ 45,90 e risolve il cliente che non sa quale versione preferisce chi riceve il regalo.\n- **Due famiglie per due profili:** le *fougère* (Bleu, Ultra Bleu, Horizonte) sono più fresche, per tutti i giorni; le *ambrate* e *speziate* (Gold, Pure Gold, Noir, The Blend) sono più intense, ideali per la sera e per chi ama un profumo deciso.\n- **Una scala di prezzo chiara:** Boticollection (R$ 164,90) → Malbec (da R$ 209,90 a R$ 249,90) → Zaad, The Blend e Malbec Signature (da R$ 319,90 a R$ 349,90). Si può offrire un'opzione per ogni fascia.\n\nVuoi che controlli com'è andato il prezzo negli altri cicli?",
+      "steps": [
+        "Ha cercato nella base: profumi maschili legnosi del ciclo 16-2025",
+        "Ha cercato nella base: confezioni regalo Malbec e Zaad"
+      ],
+      "documents": [
+        {
+          "file_id": "1779707944744311000EP1T",
+          "file_name": "Catálogo Digital O Boticário Ciclo 16-2025.pdf",
+          "score": 0.79
+        },
+        {
+          "file_id": "17797079084735748001td0",
+          "file_name": "Catálogo Digital O Boticário Ciclo 03-2026.pdf",
+          "score": 0.62
+        },
+        {
+          "file_id": "1779707883061382800YyaB",
+          "file_name": "Boticário Ciclo 01-2026.pdf",
+          "score": 0.6
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Questi prezzi sono cambiati durante l'anno? Confronta i principali in tutti i cataloghi della base."
+    },
+    {
+      "role": "assistant",
+      "content": "Sono cambiati, sì, ma non allo stesso modo. I profumi **sono saliti in due scalini** (nel ciclo 14-2025 e al passaggio al 2026), mentre le **confezioni maschili hanno tenuto il prezzo** in tutti e sette i cicli. Risultato: oggi la confezione è proporzionalmente più conveniente rispetto all'inizio del 2025, ed è un buon argomento di vendita.\n\n### Prezzo di listino per ciclo (R$)\n\nTra parentesi, il prezzo promozionale quando il prodotto era in offerta in quel ciclo.\n\n| Prodotto | 05-2025 | 07-2025 | 14-2025 | 16-2025 | 01-2026 | 02-2026 | 03-2026 | Variazione |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| Malbec 100 ml | 199,90 | 199,90 | 209,90 | 209,90 | 209,90 | 209,90 | 209,90 (184,90) | **+5,0%** |\n| Malbec Icon 100 ml | 209,90 | 209,90 (179,90) | 209,90 | 209,90 (169,90) | 209,90 | 209,90 | 209,90 | 0% |\n| Malbec Bleu 100 ml | 219,90 (199,90) | 219,90 | 219,90 | 219,90 | 219,90 | 229,90 | — | +4,5% |\n| Malbec Gold 100 ml | 239,90 (209,90) | 239,90 | 239,90 | 239,90 | 239,90 | 249,90 | 249,90 | +4,2% |\n| Malbec X 100 ml | 239,90 | 239,90 | 239,90 (214,90) | 239,90 | 239,90 (189,90) | 249,90 | 249,90 | +4,2% |\n| Malbec Noir 100 ml | 249,90 | 249,90 | 249,90 | 249,90 | 249,90 | 259,90 | 259,90 | +4,0% |\n| Kit Malbec | 184,90 | 184,90 (165,90) | 184,90 | 184,90 | 184,90 | 184,90 | 184,90 | **0%** |\n| Kit Malbec, 7 miniature | 45,90 | 45,90 | 45,90 | 45,90 | 45,90 | 45,90 | 45,90 | **0%** |\n| Kit Zaad | — | — | 249,90 | 249,90 | 249,90 | 249,90 (219,90) | 249,90 | 0% |\n| Kit Egeo Blue | 159,90 | 159,90 (135,90) | 159,90 | 159,90 | 164,90 | 164,90 | 164,90 | +3,1% |\n| Kit Lily | 159,90 (143,90) | 159,90 | 162,90 | 162,90 | 169,90 | 169,90 (143,90) | 169,90 | +6,3% |\n\nLa variazione confronta il prezzo di listino dal primo all'ultimo ciclo in cui compare il prodotto. \"—\" vuol dire che non ho trovato il prodotto nei passaggi di quel catalogo.\n\n### Cosa dicono i numeri\n\n1. **Due aumenti sui profumi.** Il primo nel ciclo 14-2025 (Malbec da R$ 199,90 a R$ 209,90) e il secondo al passaggio al 2026, quando le versioni premium di Malbec sono salite di R$ 10 (Gold, X, Noir, Bleu).\n2. **Le confezioni maschili non sono salite.** Il Kit Malbec è rimasto a R$ 184,90 e quello di miniature a R$ 45,90 in tutti i cicli. Visto che il Malbec 100 ml è aumentato del 5%, la confezione (con un Malbec 50 ml, antitraspirante e shower gel) è diventata più competitiva.\n3. **Le promozioni ruotano tra le versioni.** Ogni ciclo ne mette in evidenza una: Icon nei cicli 07 e 16-2025, X nel 14-2025 e 01-2026, il Malbec classico nel 03-2026. Lo sconto maggiore è stato quello del **Malbec X nel 01-2026: R$ 50** (da R$ 239,90 a R$ 189,90).\n4. **Le confezioni femminili sono salite di più.** Il Kit Lily ha accumulato +6,3% (R$ 159,90 → R$ 169,90), l'aumento più alto della lista.\n\n### Come usarlo nella campagna\n\n- **Spingi le vendite con le confezioni:** \"il prezzo della confezione è lo stesso dall'inizio del 2025\" è un argomento concreto e verificabile.\n- **Avvisa i clienti fedeli nel ciclo in cui la loro versione è in offerta**: il risparmio arriva a R$ 40 o R$ 50.\n- Prima di promuovere, verifica il prezzo nel catalogo in vigore nella tua regione: i valori cambiano tra cicli e regioni.\n\nVuoi che incroci questi dati con quello che succede nel mercato dei profumi e dei regali di Natale?",
+      "steps": [
+        "Ha cercato nella base: prezzi di Malbec, Zaad, Lily ed Egeo in ogni ciclo (7 cataloghi)"
+      ],
+      "documents": [
+        {
+          "file_id": "1779707944744311000EP1T",
+          "file_name": "Catálogo Digital O Boticário Ciclo 16-2025.pdf",
+          "score": 0.77
+        },
+        {
+          "file_id": "1779707896489741500kabS",
+          "file_name": "Catálogo Digital O Boticário Ciclo 02-2026.pdf",
+          "score": 0.75
+        },
+        {
+          "file_id": "1779707883061382800YyaB",
+          "file_name": "Boticário Ciclo 01-2026.pdf",
+          "score": 0.74
+        },
+        {
+          "file_id": "17797079084735748001td0",
+          "file_name": "Catálogo Digital O Boticário Ciclo 03-2026.pdf",
+          "score": 0.73
+        },
+        {
+          "file_id": "1779707935237662200Nobq",
+          "file_name": "Catálogo Digital O Boticário Ciclo 14-2025.pdf",
+          "score": 0.72
+        },
+        {
+          "file_id": "1779707926075627100sjCI",
+          "file_name": "Catálogo Digital O Boticário Ciclo 07-2025.pdf",
+          "score": 0.71
+        },
+        {
+          "file_id": "1779707917554448200L93u",
+          "file_name": "Catálogo Digital O Boticário Ciclo 05-2025.pdf",
+          "score": 0.7
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Adesso incrocia questi dati con il mercato: cerca sul web cosa succede alla profumeria in Brasile e ai regali di Natale, e dimmi cosa cambia nella campagna."
+    },
+    {
+      "role": "assistant",
+      "content": "Lo scenario è favorevole: i brasiliani **comprano più profumi**, e **profumi e cosmetici sono la seconda categoria più desiderata a Natale**, dietro solo all'abbigliamento. Allo stesso tempo, chi compra **confronta molto i prezzi**. Per la campagna servono quindi confezioni con prezzi chiari e stabili, opzioni d'ingresso e fragranze in linea con le tendenze (ambrate e legnose, anche per le donne).\n\n### Il mercato dei profumi è in crescita\n\n- Nei 12 mesi chiusi a luglio 2025, il mercato dei profumi ha fatturato **circa R$ 18 miliardi (+15%)**, con il **17% di unità vendute in più**, secondo Kantar.\n- La profumeria femminile è presente nel **57% delle famiglie** (+16%) e quella maschile nel **34%** (+14%): la maschile ha meno penetrazione e quindi più spazio per crescere.\n- Il Brasile è indicato come il **secondo mercato della profumeria al mondo**, dietro gli Stati Uniti.\n\n### Natale: il profumo è un regalo sicuro, ma il cliente confronta i prezzi\n\n- Nel sondaggio sulle intenzioni d'acquisto di CNDL e SPC Brasil per il Natale 2025, **l'abbigliamento è in testa (52%)** e **profumi e cosmetici sono secondi (36%)**, davanti a calzature e giocattoli (30% ciascuno).\n- Lo stesso sondaggio prevedeva **R$ 84,9 miliardi** di vendite nel periodo e mostrava che **l'82% di chi fa acquisti intende confrontare i prezzi** prima di comprare.\n\n### Tendenze olfattive\n\n- **La profumeria maschile si è fatta più calda:** la famiglia *fougère* ha iniziato a incorporare vaniglia, fava tonka, ambra e spezie, e le note dolci e ambrate sono entrate nell'universo maschile.\n- **I legnosi hanno conquistato le donne:** Forbes indica i profumi legnosi come tendenza tra il pubblico femminile, che orienta già la strategia del settore in Brasile.\n- **Profumeria araba in espansione:** secondo la società di consulenza Circana, questo mercato è cresciuto del **380% nel 2024** in Brasile, in un movimento guidato dal Grupo Boticário. È un segnale di interesse per fragranze intense e decise.\n\n### Cosa cambia nella campagna\n\n| Segnale del mercato | Cosa fare con il catalogo del ciclo 16-2025 |\n|---|---|\n| L'82% confronta i prezzi | Mettere in evidenza le confezioni a prezzo stabile (Kit Malbec R$ 184,90) e l'offerta del Malbec Icon (R$ 169,90) |\n| Il profumo è il 2º regalo più desiderato | Avere un'opzione per fascia: miniature (R$ 45,90), confezioni (da R$ 184,90 a R$ 299,90) e profumi premium |\n| La maschile ha meno penetrazione | Puntare sul pubblico maschile e su chi compra *per* lui (partner, madri, amici del Babbo Natale segreto) |\n| Note calde e ambrate in crescita | Malbec Gold, Pure Gold e Signature (ambrati) e Malbec Noir e The Blend (speziati) |\n| Legnosi tra le donne | Floratta Gold (floriental legnosa, R$ 159,90) e la linea Liz (legnosa floreale, R$ 169,90) |\n\nUn'avvertenza: i dati di mercato variano molto tra fonti e metodologie (Kantar misura il retail su un periodo mobile; altre società usano basi diverse). Per un materiale ufficiale, conviene citare la fonte accanto a ogni numero, come ho fatto sopra.\n\n### Fonti\n\n- [Brasileiros estão usando mais perfume · Kantar](https://www.kantar.com/brazil/inspiration/consumo/2025/mercado-perfumes-brasil-crescimento-autocuidado)\n- [Economia brasileira deve movimentar R$ 84,9 bilhões neste Natal · Viva](https://viva.com.br/dinheiro/economia-brasileira-deve-movimentar-r-849-bilhoes-neste-natal.html)\n- [Vendas no Natal devem movimentar R$ 85 bi na economia brasileira · Mercado & Consumo](https://mercadoeconsumo.com.br/27/11/2025/noticias-varejo/vendas-no-natal-devem-movimentar-r-85-bi-na-economia-brasileira-mostra-pesquisa/)\n- [Brasil vira potência da perfumaria e atrai gigantes do setor · Forbes Brasil](https://forbes.com.br/forbes-life/2026/06/brasil-vira-potencia-da-perfumaria-e-atrai-gigantes-do-setor/)\n- [Por que os perfumes amadeirados se tornaram tendência entre as mulheres · Forbes Brasil](https://forbes.com.br/forbes-life/2026/07/por-que-os-perfumes-amadeirados-se-tornaram-tendencia-entre-as-mulheres/)\n- [Perfumaria masculina ganha espaço na rotina e na construção da identidade · Catraca Livre](https://catracalivre.com.br/saude-bem-estar/perfumaria-masculina-ganha-espaco-na-rotina-e-na-construcao-da-identidade/)\n- [Grupo Boticário lidera no mercado de perfumaria árabe no Brasil, que avança 380% em 2024 · Times Brasil](https://timesbrasil.com.br/empresas-e-negocios/servicos-e-varejo/boticario-fragrancia-perfumaria-arabe-crescimento-mercado-oleo/)",
+      "steps": [
+        "Ha affidato la ricerca al team di ricerca",
+        "Ha cercato sul web: mercato dei profumi in Brasile",
+        "Ha cercato sul web: intenzioni d'acquisto a Natale",
+        "Ha cercato sul web: tendenze olfattive",
+        "Ha cercato nella base: legnosi femminili del ciclo 16-2025"
+      ],
+      "documents": [
+        {
+          "file_id": "1779707944744311000EP1T",
+          "file_name": "Catálogo Digital O Boticário Ciclo 16-2025.pdf",
+          "score": 0.68
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Perfetto. Componi 3 confezioni di Natale per profili diversi, solo con prodotti del ciclo 16-2025: una fino a R$ 100, una fino a R$ 200 e una premium. Con prezzo totale e argomento di vendita."
+    },
+    {
+      "role": "assistant",
+      "content": "Ho composto tre confezioni regalo con prodotti del ciclo 16-2025, ognuna per un profilo e una fascia di prezzo. Tutte usano quello che abbiamo visto finora: prezzo stabile, un'opzione d'ingresso e le fragranze di tendenza.\n\n### 1. Lo Scopritore · fino a R$ 100\n\n**Per chi:** il Babbo Natale segreto, il collega o l'uomo che \"non sa che profumo usa\".\n\n| Articolo | Codice | Prezzo |\n|---|---|---:|\n| Kit Malbec, 7 miniature da 4 ml | 54121 | R$ 45,90 |\n| Saponette Malbec Pure Gold, 2 × 80 g (edizione limitata) | 84677 | R$ 29,90 |\n| Scatola di Natale Caixa Laço M Natal (20 × 20 × 8,5 cm) | 94776 | R$ 15,75 |\n| **Totale** | | **R$ 91,55** |\n\n**Argomento di vendita:** \"Sette versioni del profumo maschile più famoso di O Boticário per scoprire il suo preferito, in una scatola di Natale pronta da consegnare.\" Il kit di miniature costa gli stessi R$ 45,90 dall'inizio del 2025.\n\n> Piano B già pronto: il **Presente Malbec** (86201), con body spray da 100 ml e due saponette in scatola, costa **R$ 59,90** nel ciclo (invece di R$ 77,80).\n\n### 2. La Classica con Rossetto · fino a R$ 200\n\n**Per chi:** mamma, suocera, un'amica, chi ama un profumo floreale e un tocco di make-up.\n\n| Articolo | Codice | Prezzo |\n|---|---|---:|\n| Kit Floratta Blue: colonia 10 ml, crema idratante 75 g, shower gel 75 g e scatola regalo | 36486 | ~~R$ 129,90~~ R$ 109,90 |\n| Rossetto cremoso Cereja Rouge Red Cherry, 5 g (edizione limitata) | 58234 | R$ 62,90 |\n| **Totale** | | **R$ 172,80** |\n\n**Argomento di vendita:** \"Profumo, idratazione e il rossetto rosso dell'edizione di Natale in un solo regalo, con R$ 20 di sconto sulla confezione.\" Profumi e cosmetici sono il secondo regalo più desiderato a Natale, e questa confezione li unisce.\n\n### 3. Malbec Premium · oltre R$ 300\n\n**Per chi:** il regalo principale, per il partner, il papà o chi è già fan di Malbec.\n\n| Articolo | Codice | Prezzo |\n|---|---|---:|\n| Kit Malbec Jumbo: Malbec 100 ml, shower gel 200 g, lozione corpo 200 ml e scatola regalo | 86169 | R$ 299,90 |\n| Pochette Malbec (9 × 17 × 23,5 cm) | 53901 | R$ 75,90 |\n| **Totale** | | **R$ 375,80** |\n\n**Argomento di vendita:** \"Il rituale completo di Malbec in formato grande, con una pochette per il viaggio delle feste.\" Il solo Malbec 100 ml costa R$ 209,90: la confezione aggiunge doccia e idratazione con R$ 90 in più.\n\n> Versione femminile del premium: il **Kit Her Code** (86206), con eau de parfum 50 ml e lozione corpo 200 ml, costa **R$ 260,90** (invece di R$ 299,90).\n\n### Riepilogo\n\n| Confezione | Profilo | Totale |\n|---|---|---:|\n| Lo Scopritore | Ingresso, Babbo Natale segreto | R$ 91,55 |\n| La Classica con Rossetto | Floreale, make-up | R$ 172,80 |\n| Malbec Premium | Regalo principale | R$ 375,80 |\n\nI prezzi sono quelli del catalogo del ciclo 16-2025 e possono variare per regione e ciclo: verifica nel catalogo in vigore prima di promuovere. Vuoi che scriva il materiale promozionale per una di queste?",
+      "steps": [
+        "Ha cercato nella base: confezioni, scatole di Natale e rossetti del ciclo 16-2025"
+      ],
+      "documents": [
+        {
+          "file_id": "1779707944744311000EP1T",
+          "file_name": "Catálogo Digital O Boticário Ciclo 16-2025.pdf",
+          "score": 0.81
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Scrivi il messaggio WhatsApp che le consulenti manderanno ai clienti per promuovere Lo Scopritore, e una breve didascalia per Instagram."
+    },
+    {
+      "role": "assistant",
+      "content": "Ecco i due testi. Ho lasciato tra parentesi quadre quello che ogni consulente deve completare.\n\n### Messaggio WhatsApp\n\n> Ciao, [nome del cliente]! Come stai? 🎄\n>\n> Hai già pensato al regalo per il Babbo Natale segreto o per quell'uomo che non sa mai che profumo usare? Ho preparato la confezione perfetta:\n>\n> 🎁 **Lo Scopritore**\n> • 7 miniature di Malbec (4 ml ciascuna): Malbec, Vert, Gold, Magnetic, Black, Bleu e Flame\n> • 2 saponette Malbec Pure Gold, edizione limitata\n> • Scatola di Natale con fiocco, pronta da regalare\n>\n> Tutto a **R$ 91,55**. Prova tutte e sette le versioni e scopre la sua preferita. 😉\n>\n> Le scatole di Natale e l'edizione limitata durano poco. Vuoi che te ne metta da parte una? Rispondi pure qui!\n>\n> [il tuo nome] · Consulente O Boticário · [il tuo telefono]\n\n### Didascalia per Instagram\n\n> Non sa che profumo usa? Adesso lo scoprirà. 🎁\n>\n> Lo Scopritore: 7 miniature di Malbec + saponette Pure Gold + scatola di Natale, a R$ 91,55.\n>\n> Ordina il tuo in direct o dal link in bio. ✨\n>\n> #regalodinatale #malbec #babbonatalesegreto #oboticario\n\n### Consigli\n\n- **Invia il messaggio ai clienti che hanno già comprato profumi maschili** o che fanno regali ogni fine anno: sono i più propensi ad acquistare.\n- **Allega una foto della confezione montata** nella scatola di Natale: con l'immagine il messaggio è molto più efficace.\n- **Controlla il prezzo prima di inviare**, perché vale per il ciclo 16-2025 e può cambiare nella tua regione.",
+      "steps": [
+        "Ha letto la skill dei post per i social"
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Adesso trasforma tutto in una presentazione HTML da mostrare al team nella riunione di lunedì. E mandami anche il foglio di calcolo delle confezioni."
+    },
+    {
+      "role": "assistant",
+      "content": "Fatto! I due file sono allegati qui sotto.\n\n- **Presentazione** (`campagna-natale-boticario.html`): otto schermate nei toni del vino e dell'ambra, ispirate al Malbec e alla scatola di Natale con fiocco. Percorre il perché della campagna (i numeri di mercato), la scala dei prezzi del catalogo, il grafico \"il profumo è salito, la confezione no\", le tre confezioni, gli argomenti di vendita, il messaggio WhatsApp pronto e i prossimi passi. Scorri per passare da una schermata all'altra; aperta nel browser, accetta anche le frecce della tastiera e si può stampare in PDF.\n- **Foglio di calcolo** (`kit-natale-ciclo-16-2025.csv`): un articolo per riga, con confezione, profilo, codice, prezzo di listino, prezzo del ciclo e risparmio, più il totale di ogni confezione. Si apre direttamente in Excel o Google Sheets.\n\nHo lasciato tra parentesi quadre quello che sai solo tu: la data della riunione e la scadenza per inviare i messaggi. Vuoi che modifichi qualcosa, come cambiare una confezione, aggiungere la versione femminile del premium (Kit Her Code) o cambiare i colori?",
+      "steps": [
+        "Ha letto la skill di design HTML",
+        "Ha creato campagna-natale-boticario.html",
+        "Ha creato kit-natale-ciclo-16-2025.csv"
+      ],
+      "attachments": [
+        {
+          "id": "example-campagna-natale-boticario",
+          "name": "campagna-natale-boticario.html",
+          "kind": "html",
+          "size": 19099,
+          "file": "campagna-natale-boticario.html"
+        },
+        {
+          "id": "example-kit-natale-ciclo-16-2025",
+          "name": "kit-natale-ciclo-16-2025.csv",
+          "kind": "csv",
+          "size": 1093,
+          "file": "kit-natale-ciclo-16-2025.csv"
+        }
+      ]
+    }
+  ]
+}

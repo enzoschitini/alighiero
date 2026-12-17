@@ -12,6 +12,13 @@ const TEXTUAL = new Set(["html", "text", "csv"]);
 const WITH_SOURCE = new Set(["html", "csv"]);
 const VIEWS = [["preview", tr("Preview")], ["source", tr("Code")]];
 
+/** O texto de um anexo estático (servido junto com a página, fora de `/api/files/`). */
+async function staticText(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.text();
+}
+
 /** Pannello laterale che mostra un allegato. `api` legge il contenuto; `sanitize` ripulisce l'HTML del Word. */
 export class FilePanel {
   constructor({ api, sanitize }) {
@@ -92,7 +99,7 @@ export class FilePanel {
   }
 
   async content(file) {
-    if (TEXTUAL.has(file.kind)) this.text = this.text ?? await this.api.fileText(file.id);
+    if (TEXTUAL.has(file.kind)) this.text = this.text ?? await (file.url ? staticText(file.url) : this.api.fileText(file.id));
     if (this.view === "source") return [this.source()];
     if (file.kind === "html") return [this.frame(file, "allow-scripts")];
     if (file.kind === "text") return [this.source()];
@@ -106,8 +113,10 @@ export class FilePanel {
   }
 
   frame(file, sandbox) {
+    // Um anexo estático (`file.url`) entra por `srcdoc`: a página do chat não pode ser posta num iframe por URL.
     return el("iframe", {
-      class: `file-frame ${file.kind}`, src: `/api/files/${encodeURIComponent(file.id)}`, title: file.name,
+      class: `file-frame ${file.kind}`, title: file.name,
+      src: file.url ? undefined : `/api/files/${encodeURIComponent(file.id)}`, srcdoc: file.url ? this.text : undefined,
       sandbox, referrerpolicy: "no-referrer",
     });
   }

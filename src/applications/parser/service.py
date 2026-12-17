@@ -29,7 +29,8 @@ from src.applications.parser.errors import (  # noqa: E402
 )
 from src.applications.parser.json_to_model import JsonModelBuilder  # noqa: E402
 from src.applications.parser.parser import ParserConfig, TextParser  # noqa: E402
-from src.harness.model.catalog import AVAILABLE_MODELS  # noqa: E402
+from src.harness.model.catalog import enabled_models  # noqa: E402
+from src.harness.model.credentials import has_credentials, required_keys  # noqa: E402
 
 logger = logging.getLogger(f"{LOGGER_NAME}.ParserService")
 
@@ -59,9 +60,11 @@ class ParserService:
         self._factory = parser_factory
 
     def options(self) -> dict:
-        """Modelos oferecidos (os mesmos do chat) e o padrão."""
-        specs = [model.spec for model in AVAILABLE_MODELS]
-        return {"models": specs, "default_model": DEFAULT_MODEL if DEFAULT_MODEL in specs else specs[0]}
+        """Modelos oferecidos (os mesmos do chat: só provedores com chave preenchida no .env) e o padrão (None se
+        nenhum provedor tem chave)."""
+        specs = [model.spec for model in enabled_models()]
+        default = DEFAULT_MODEL if DEFAULT_MODEL in specs else (specs[0] if specs else None)
+        return {"models": specs, "default_model": default}
 
     def run(self, payload: dict) -> dict:
         """Lê o payload da tela, executa o parser e devolve data, uso, tempo e modelo."""
@@ -110,8 +113,13 @@ class ParserService:
             retries = min(MAX_RETRIES, max(0, int(payload.get("retries") or 0)))
             temperature = payload.get("temperature")
             temperature = None if temperature is None else min(1.0, max(0.0, float(temperature)))
+            model = str(payload.get("model") or DEFAULT_MODEL)
+            provider = model.partition(":")[0]
+            if not has_credentials(provider):
+                keys = " or ".join(required_keys(provider))
+                raise ApplicationError(f"The model {model} is not available: set {keys} in .env.", 400)
             return ParserConfig(
-                model=str(payload.get("model") or DEFAULT_MODEL),
+                model=model,
                 temperature=temperature,
                 max_tokens=max_tokens,
                 max_attempts=retries + 1,

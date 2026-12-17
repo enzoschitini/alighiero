@@ -175,13 +175,14 @@ export class Sidebar {
   row(session) {
     const name = sessionName(session);
     const current = session.id === this.current;
-    const row = el("div", { class: current ? "chat-row current" : "chat-row", draggable: "true" });
+    const row = el("div", { class: current ? "chat-row current" : "chat-row", draggable: session.example ? undefined : "true" });
     const link = el("button", {
       type: "button", class: "chat-link", text: name, title: name,
       "aria-current": current ? "page" : undefined,
       onclick: () => { this.closeDrawer(); this.actions.onSelect(session.id); },
     });
     row.append(link);
+    if (session.example) return row;   // conversa de exemplo: só leitura, sem menu nem arrastar
     this.attachMenu(row, name, () => sessionItems(session, this.actions));
     this.dragSource(row, session);
     // Su una chat in cartella il rilascio sale alla cartella; su una chat sciolta ne crea una nuova.

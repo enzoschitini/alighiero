@@ -5,7 +5,7 @@ brutos das buscas ficam no contexto deles; o coordenador recebe só os achados, 
 Usam um modelo mais barato que o do agente principal: buscam e resumem, não escrevem o relatório.
 
 Como testar, na raiz do repositório (sem custo, sem rede):
-    uv run --with pytest python -m pytest tests/test_research.py
+    uv run --with pytest python -m pytest tests/integration/agents/test_research.py
 """
 
 from src.harness.subagents.base import SubagentDef

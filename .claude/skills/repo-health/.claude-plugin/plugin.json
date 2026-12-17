@@ -1,0 +1,7 @@
+{
+  "name": "repo-health",
+  "version": "0.1.0",
+  "description": "Mede a saúde do repositório (testes, cobertura, camadas, hotspots, dependências, segurança, convenções do projeto) e gera um relatório HTML em páginas, comparando com a execução anterior.",
+  "author": { "name": "Alighiero" },
+  "keywords": ["health", "report", "architecture", "quality"]
+}

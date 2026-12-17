@@ -4,7 +4,7 @@ Só biblioteca: sem CLI, sem teste, sem configuração de log (quem usa decide).
     FileContentExtractor(BytesIO(dados), "pdf").extract()  ->  {"file_content": "<markdown>"}
 
 Para testar o fluxo (uma pasta, um arquivo ou o teste rápido) veja runner.py, nesta mesma pasta;
-os testes automatizados ficam em tests/test_extractor.py.
+os testes automatizados ficam em tests/unit/extract/test_extract.py.
 Os logs seguem o logger "extract.extractor"; o conteúdo dos arquivos nunca vai para o log.
 """
 
