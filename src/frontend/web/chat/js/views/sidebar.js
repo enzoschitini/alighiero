@@ -44,6 +44,8 @@ export class Sidebar {
     this.applicationsButton.addEventListener("click", () => { this.closeDrawer(); actions.onApplications(); });
     this.knowledgeButton = byId("knowledgeBtn");
     this.knowledgeButton.addEventListener("click", () => { this.closeDrawer(); actions.onKnowledge(); });
+    this.soonButton = byId("soonBtn");
+    this.soonButton.addEventListener("click", () => { this.closeDrawer(); actions.onSoon(); });
     this.blogButton = byId("blogBtn");
     this.blogButton.addEventListener("click", () => { this.closeDrawer(); actions.onBlog(); });
     this.history.addEventListener("scroll", () => menu.close(), { passive: true });
@@ -72,6 +74,11 @@ export class Sidebar {
   setKnowledgeActive(active) {
     if (active) this.knowledgeButton.setAttribute("aria-current", "page");
     else this.knowledgeButton.removeAttribute("aria-current");
+  }
+
+  setSoonActive(active) {
+    if (active) this.soonButton.setAttribute("aria-current", "page");
+    else this.soonButton.removeAttribute("aria-current");
   }
 
   setBlogActive(active) {

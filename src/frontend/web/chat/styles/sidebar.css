@@ -10,6 +10,7 @@
 .side-item .side-label:not(kbd) { flex: 1; }
 .side-item kbd { font: 11px var(--sans); color: var(--faint); opacity: 0; }
 .side-item:hover kbd { opacity: 1; }
+.side-soon .side-icon { color: var(--brand); }
 .side-icon, .new-badge { width: 24px; height: 24px; display: grid; place-items: center; flex: none; }
 .new-badge { border-radius: 50%; background: var(--brand); color: #fff; }
 .new-badge .icon { width: 16px; height: 16px; stroke-width: 2; }

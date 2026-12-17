@@ -9,12 +9,12 @@ import pytest
 from src.frontend.website.__main__ import is_public, make_server
 
 
-@pytest.mark.parametrize("path", ["/", "/index.html", "/src/frontend/website/blog.html", "/src/frontend/website/css/site.css?v=1", "/image/la_morte_di_socrate.jpeg"])
+@pytest.mark.parametrize("path", ["/", "/index.html", "/src/frontend/website/blog.html", "/src/frontend/website/css/site.css?v=1", "/image/la_morte_di_socrate.jpeg", "/blog/index.json", "/blog/posts/1b7a84ef/en.md"])
 def test_site_files_are_public(path):
     assert is_public(path)
 
 
-@pytest.mark.parametrize("path", ["/.env", "/pyproject.toml", "/src/harness/paths.py", "/src/frontend/website/templates/index.html", "/src/frontend/website/../../../.env", "/local_database/x.json"])
+@pytest.mark.parametrize("path", ["/.env", "/pyproject.toml", "/src/harness/paths.py", "/src/frontend/website/templates/index.html", "/src/frontend/website/../../../.env", "/local_database/x.json", "/blog/build_index.py", "/blog/posts/../build_index.py"])
 def test_everything_else_is_refused(path):
     assert not is_public(path)
 
