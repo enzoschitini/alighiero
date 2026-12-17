@@ -18,7 +18,7 @@ const TEXTS = {
   "Language": ["Lingua", "Idioma"], "Main": ["Principale", "Principal"],
   "Alighiero: an ecosystem of AI agents on your computer": ["Alighiero: un ecosistema di agenti di IA sul tuo computer", "Alighiero: um ecossistema de agentes de IA no seu computador"],
   // demo online
-  "Try it online": ["Provalo online", "Experimente online"], "Live demo": ["Demo online", "Demo online"], "Open the live demo": ["Apri la demo online", "Abrir a demo online"],
+  "Or try it online": ["Oppure provalo online", "Ou experimente online"], "Live demo": ["Demo online", "Demo online"], "Open the live demo": ["Apri la demo online", "Abrir a demo online"],
   "A test copy of the web chat runs on Render, so you can see Alighiero working without installing anything.": ["Una copia di prova della chat web gira su Render, così vedi Alighiero in funzione senza installare nulla.", "Uma cópia de teste do chat web roda no Render, para você ver o Alighiero funcionando sem instalar nada."],
   "Free plan": ["Piano gratuito", "Plano gratuito"], "Slow first visit": ["Prima visita lenta", "Primeiro acesso lento"], "Heavy work can crash it": ["I lavori pesanti possono farlo cadere", "Trabalho pesado pode derrubá-lo"],
   "It runs on Render's free plan, as a test. Some things may not work.": ["Gira sul piano gratuito di Render, come prova. Alcune cose potrebbero non funzionare.", "Roda no plano gratuito do Render, como teste. Algumas coisas podem não funcionar."],
