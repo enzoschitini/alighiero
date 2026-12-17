@@ -1,7 +1,7 @@
 """Catálogo de agentes da API web: traduz as definições (`AgentSpec`) no JSON de `GET /api/agents[/<id>]`.
 
 Só leitura e sem custo: nada aqui chama o modelo nem sobe um agente.
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_agents_api.py`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/http/web/test_agents_api.py`.
 """
 
 from __future__ import annotations

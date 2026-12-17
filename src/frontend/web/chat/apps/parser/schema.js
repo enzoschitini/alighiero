@@ -1,3 +1,4 @@
+import { tr } from "../../js/core/i18n.js";
 import { logger } from "../../js/core/log.js";
 
 const log = logger("parser:schema");
@@ -9,13 +10,13 @@ const GAP_Y = 28;
 
 /** Tipos de nodo do esquema: `glyph` aparece no selo, `container` aceita filhos. */
 export const TYPES = {
-  object: { label: "Object", glyph: "{ }", color: "#d97757", container: true, hint: "Groups other fields" },
-  string: { label: "Text", glyph: "Aa", color: "#6a9bcc", hint: "A word or a sentence" },
-  integer: { label: "Integer", glyph: "#", color: "#7c8f6a", hint: "A number with no decimals" },
-  number: { label: "Decimal", glyph: "1.5", color: "#c9a14a", hint: "A number with decimals" },
-  boolean: { label: "Yes / No", glyph: "✓", color: "#a3689b", hint: "True or false" },
-  enum: { label: "Choice", glyph: "◉", color: "#b0705f", hint: "One of the listed values" },
-  array: { label: "List", glyph: "[ ]", color: "#5f9ea0", container: true, single: true, hint: "Several items of the same type" },
+  object: { label: tr("Object"), glyph: "{ }", color: "#d97757", container: true, hint: tr("Groups other fields") },
+  string: { label: tr("Text"), glyph: "Aa", color: "#6a9bcc", hint: tr("A word or a sentence") },
+  integer: { label: tr("Integer"), glyph: "#", color: "#7c8f6a", hint: tr("A number with no decimals") },
+  number: { label: tr("Decimal"), glyph: "1.5", color: "#c9a14a", hint: tr("A number with decimals") },
+  boolean: { label: tr("Yes / No"), glyph: "✓", color: "#a3689b", hint: tr("True or false") },
+  enum: { label: tr("Choice"), glyph: "◉", color: "#b0705f", hint: tr("One of the listed values") },
+  array: { label: tr("List"), glyph: "[ ]", color: "#5f9ea0", container: true, single: true, hint: tr("Several items of the same type") },
 };
 
 export const isContainer = (type) => Boolean(TYPES[type]?.container);
@@ -198,9 +199,9 @@ export class SchemaModel {
   problem() {
     for (const node of this.nodes.values()) {
       const kids = this.children(node.id).length;
-      if (node.type === "object" && !kids) return `The object “${node.name}” has no fields: add one or delete it.`;
-      if (node.type === "array" && !kids) return `The list “${node.name}” has no item type: add a field inside it.`;
-      if (node.type === "enum" && !(node.options ?? []).length) return `The choice “${node.name}” has no allowed values.`;
+      if (node.type === "object" && !kids) return tr("The object “{name}” has no fields: add one or delete it.", { name: node.name });
+      if (node.type === "array" && !kids) return tr("The list “{name}” has no item type: add a field inside it.", { name: node.name });
+      if (node.type === "enum" && !(node.options ?? []).length) return tr("The choice “{name}” has no allowed values.", { name: node.name });
     }
     return null;
   }

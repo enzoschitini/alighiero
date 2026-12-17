@@ -1,4 +1,5 @@
 import { el, icon } from "../../js/ui/dom.js";
+import { tr } from "../../js/core/i18n.js";
 import { artUrl } from "./art.js";
 import { artOptions } from "./simulate.js";
 import { modelById, styleById } from "./state.js";
@@ -14,11 +15,11 @@ export class Lightbox {
     this.caption = el("p", { class: "il-prompt" });
     this.meta = el("p", { class: "il-meta" });
     this.counter = el("span", { class: "il-counter" });
-    this.prev = this.arrow("Previous image", "il-prev", -1);
-    this.next = this.arrow("Next image", "il-next", 1);
-    this.close = el("button", { type: "button", class: "icon-btn il-close", "aria-label": "Close", title: "Close (Esc)", onclick: () => this.hide() }, icon("x"));
+    this.prev = this.arrow(tr("Previous image"), "il-prev", -1);
+    this.next = this.arrow(tr("Next image"), "il-next", 1);
+    this.close = el("button", { type: "button", class: "icon-btn il-close", "aria-label": tr("Close"), title: tr("Close (Esc)"), onclick: () => this.hide() }, icon("x"));
     const button = (name, text, run) => el("button", { type: "button", class: "btn il-btn", onclick: () => run(this.current) }, icon(name, "icon-sm"), el("span", { text }));
-    this.node = el("div", { class: "il", role: "dialog", "aria-modal": "true", "aria-label": "Image preview", hidden: true },
+    this.node = el("div", { class: "il", role: "dialog", "aria-modal": "true", "aria-label": tr("Image preview"), hidden: true },
       el("div", { class: "il-backdrop", onclick: () => this.hide() }),
       el("div", { class: "il-stage" }, this.picture),
       this.prev, this.next,
@@ -26,9 +27,9 @@ export class Lightbox {
       el("div", { class: "il-foot" },
         el("div", { class: "il-text" }, this.caption, this.meta),
         el("div", { class: "il-actions" },
-          button("download", "Download", (entry) => actions.download(entry)),
-          button("retry", "Variations", (entry) => { this.hide(); actions.vary(entry); }),
-          button("sliders", "Reuse settings", (entry) => { this.hide(); actions.reuse(entry); }))));
+          button("download", tr("Download"), (entry) => actions.download(entry)),
+          button("retry", tr("Variations"), (entry) => { this.hide(); actions.vary(entry); }),
+          button("sliders", tr("Reuse settings"), (entry) => { this.hide(); actions.reuse(entry); }))));
     this.node.addEventListener("keydown", (event) => this.onKey(event));
   }
 
@@ -72,7 +73,7 @@ export class Lightbox {
     this.picture.style.aspectRatio = `${image.width} / ${image.height}`;
     this.caption.textContent = message.prompt;
     const style = styleById(message.config.style);
-    this.meta.textContent = [`${image.width} × ${image.height}`, modelById(message.config.model).name, style.id === "none" ? null : style.name, `seed ${image.seed}`].filter(Boolean).join(" · ");
+    this.meta.textContent = [`${image.width} × ${image.height}`, modelById(message.config.model).name, style.id === "none" ? null : style.name, tr("seed {seed}", { seed: image.seed })].filter(Boolean).join(" · ");
     this.counter.textContent = `${this.index + 1} / ${this.items.length}`;
     this.prev.hidden = this.next.hidden = this.items.length < 2;
   }

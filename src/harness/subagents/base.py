@@ -1,7 +1,7 @@
 """Contrato dos subagents: um arquivo = um papel = uma subclasse de `SubagentDef`.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_subagents.py`; monta subagents leves e
-completos com modelos falsos e confere modelo, tools, data de hoje e teto de chamadas.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_agents.py -k subagent`;
+os subagents completos estão em `tests/integration/agents/test_research.py`.
 """
 
 from __future__ import annotations

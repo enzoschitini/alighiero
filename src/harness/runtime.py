@@ -1,6 +1,6 @@
 """AgentRuntime: o padrão que toda interface usa para subir e manter um agente.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_agents.py -k "runtime or model"`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_agents.py -k "runtime or model"`.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from src.harness.attachments.store import AttachmentStore
 from src.harness.builder import AgentBuilder
 from src.harness.document_sources import DocumentSourceStore
 from src.harness.memory.build_memory import MemoryBuilder
+from src.harness.model.catalog import pick_default
 from src.harness.model.llm_gateway import LLMGateway
 from src.harness.model.model_config import ModelConfig
 from src.harness.spec import AgentSpec
@@ -73,12 +74,15 @@ class AgentRuntime:
 
     def start_agent(self) -> None:
         """Monta o agente do modelo da spec; se falhar (ex.: chave ausente), mantém só o gateway e anota o motivo."""
+        model = pick_default(self.spec.model)   # padrão da spec sem chave: cai no primeiro modelo com chave
+        if model.spec != self.spec.model.spec:
+            logger.info("agent %s: no key for %s, starting with %s", self.spec.id, self.spec.model.spec, model.spec)
         try:
-            self.agent, self.gateway = self.create_agent(self.spec.model)
+            self.agent, self.gateway = self.create_agent(model)
             self.startup_error = None
         except Exception as error:
             logger.warning("agent %s has no model available: %s: %s", self.spec.id, type(error).__name__, error)
-            self.agent, self.gateway = None, LLMGateway(self.spec.model)
+            self.agent, self.gateway = None, LLMGateway(model)
             self.startup_error = f"{type(error).__name__}: {error}"
 
     def create_agent(self, config: ModelConfig) -> tuple[Any, LLMGateway]:

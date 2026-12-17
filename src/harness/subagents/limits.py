@@ -1,6 +1,6 @@
 """Cortes de custo e tempo nas tarefas delegadas: responder na última chamada, uma rodada só e entrega direta.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_limits.py`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/unit/harness/subagents/test_limits.py`.
 """
 
 from __future__ import annotations

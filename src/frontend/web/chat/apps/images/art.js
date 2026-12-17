@@ -4,6 +4,8 @@
  * O tema vem das palavras do prompt (pôr do sol, oceano, floresta, cidade, espaço…); o estilo muda a pintura final.
  */
 
+import { tr } from "../../js/core/i18n.js";
+
 const LONG_SIDE = 1000;
 
 const hash = (text) => {
@@ -26,19 +28,19 @@ const rngFrom = (seed) => {
 const f = (value) => Number(value.toFixed(1));
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 
-/** Temas: palavras-chave (inglês e português) e uma descrição para a resposta do chat. */
+/** Temas: palavras-chave (inglês, português e italiano) e uma descrição para a resposta do chat. */
 export const THEMES = [
-  { id: "sunset", label: "a sunset sky", words: /sunset|sunrise|dusk|golden hour|dawn|p[ôo]r do sol|nascer do sol|entardecer|amanhecer/, mood: "warm, glowing light" },
-  { id: "ocean", label: "an open sea", words: /ocean|sea\b|beach|wave|boat|ship|island|coast|lighthouse|mar\b|praia|oceano|ilha|barco|onda/, mood: "calm water and soft haze" },
-  { id: "forest", label: "a misty forest", words: /forest|tree|woods|jungle|pine|wood\b|moss|floresta|[áa]rvore|mata|bosque/, mood: "layered depth and fog" },
-  { id: "mountain", label: "mountain peaks", words: /mountain|snow|alps|peak|winter|glacier|montanha|neve|inverno|geleira/, mood: "crisp, cold air" },
-  { id: "desert", label: "rolling dunes", words: /desert|dune|sand|canyon|savanna|deserto|duna|areia/, mood: "dry heat and long shadows" },
-  { id: "city", label: "a neon city", words: /city|street|cyberpunk|neon|skyscraper|town|urban|downtown|cidade|rua|pr[ée]dio/, mood: "electric night glow" },
-  { id: "space", label: "deep space", words: /space|galaxy|planet|star\b|stars|nebula|cosmos|astronaut|universe|alien|espa[çc]o|planeta|gal[áa]xia|estrela|cosmo/, mood: "vast, silent depth" },
-  { id: "flower", label: "a blooming flower", words: /flower|garden|bloom|rose|petal|spring|lotus|flor|jardim|p[ée]tala|primavera/, mood: "soft, delicate color" },
+  { id: "sunset", label: tr("a sunset sky"), words: /sunset|sunrise|dusk|golden hour|dawn|p[ôo]r do sol|nascer do sol|entardecer|amanhecer|tramonto|alba\b|crepuscolo/, mood: tr("warm, glowing light") },
+  { id: "ocean", label: tr("an open sea"), words: /ocean|sea\b|beach|wave|boat|ship|island|coast|lighthouse|mar\b|praia|oceano|ilha|barco|onda|farol|mare\b|spiaggia|barca|nave\b|isola|faro\b/, mood: tr("calm water and soft haze") },
+  { id: "forest", label: tr("a misty forest"), words: /forest|tree|woods|jungle|pine|wood\b|moss|floresta|[áa]rvore|mata|bosque|foresta|alber|bosco|pino\b|pini\b|giungla/, mood: tr("layered depth and fog") },
+  { id: "mountain", label: tr("mountain peaks"), words: /mountain|snow|alps|peak|winter|glacier|montanha|neve|inverno|geleira|montagn|ghiacciaio|vetta/, mood: tr("crisp, cold air") },
+  { id: "desert", label: tr("rolling dunes"), words: /desert|dune|sand|canyon|savanna|deserto|duna|areia|sabbia/, mood: tr("dry heat and long shadows") },
+  { id: "city", label: tr("a neon city"), words: /city|street|cyberpunk|neon|skyscraper|town|urban|downtown|cidade|rua|pr[ée]dio|citt[àa]|strada|grattacielo/, mood: tr("electric night glow") },
+  { id: "space", label: tr("deep space"), words: /space|galaxy|planet|star\b|stars|nebula|cosmos|astronaut|universe|alien|espa[çc]o|planeta|gal[áa]xia|estrela|cosmo|spazio|pianeta|galassia|stell|nebulosa|universo/, mood: tr("vast, silent depth") },
+  { id: "flower", label: tr("a blooming flower"), words: /flower|garden|bloom|rose|petal|spring|lotus|flor|jardim|p[ée]tala|primavera|fiore|fiori|giardino|loto/, mood: tr("soft, delicate color") },
 ];
-const ABSTRACT = { id: "abstract", label: "flowing abstract shapes", mood: "fluid color and light" };
-const NIGHT = /night|moon|dark|midnight|starry|noite|lua|escuro|madrugada/;
+const ABSTRACT = { id: "abstract", label: tr("flowing abstract shapes"), mood: tr("fluid color and light") };
+const NIGHT = /night|moon|dark|midnight|starry|noite|lua|escuro|madrugada|notte|luna\b|buio|mezzanotte/;
 
 export function themeOf(prompt) {
   const text = prompt.toLowerCase();
@@ -362,9 +364,9 @@ export function renderArt({ prompt, seed, width, height, style = "none", detail 
   const lowered = prompt.toLowerCase();
   const night = NIGHT.test(lowered) && !["space", "city"].includes(theme.id);
   const hints = {
-    birds: /bird|fly|gull|p[áa]ssaro|\bave\b/.test(lowered),
-    boat: /boat|ship|sail|barco|veleiro/.test(lowered),
-    cabin: /house|cabin|home|casa|cabana|chal[ée]/.test(lowered),
+    birds: /bird|fly|gull|p[áa]ssaro|\bave\b|uccell|gabbian/.test(lowered),
+    boat: /boat|ship|sail|barco|veleiro|barca|veliero|vela\b/.test(lowered),
+    cabin: /house|cabin|home|casa|cabana|chal[ée]|baita|capanna/.test(lowered),
   };
   const shift = (rng() - 0.5) * (14 + variance * 70);
   const detailLevel = style === "minimal" ? Math.min(detail, 0.5) : detail;

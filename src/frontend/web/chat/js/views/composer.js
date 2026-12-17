@@ -1,3 +1,4 @@
+import { plural, tr } from "../core/i18n.js";
 import { isSendKey } from "../core/keys.js";
 import { logger } from "../core/log.js";
 import { modelName, providerName } from "../core/model_name.js";
@@ -80,11 +81,11 @@ export class Composer {
     this.menu.open(this.plusButton, [
       ...modes,
       ...(modes.length ? [{ separator: true }] : []),
-      { label: "Knowledge bases", hint: () => this.knowledgeSummary(), submenu: () => this.knowledgeItems() },
-      { label: "Skills", hint: () => this.skillSummary(), submenu: () => this.skillItems() },
+      { label: tr("Knowledge bases"), hint: () => this.knowledgeSummary(), submenu: () => this.knowledgeItems() },
+      { label: tr("Skills"), hint: () => this.skillSummary(), submenu: () => this.skillItems() },
       { separator: true },
       {
-        label: "Show details", hint: "Files, model calls and reasoning",
+        label: tr("Show details"), hint: tr("Files, model calls and reasoning"),
         checked: this.prefs.get("details", false), onSelect: () => this.setDetails(!this.prefs.get("details", false)),
       },
     ]);
@@ -92,21 +93,21 @@ export class Composer {
 
   knowledgeSummary() {
     const total = this.knowledge.list().length;
-    if (!total) return "None yet";
+    if (!total) return tr("None yet");
     const on = this.knowledge.selected().length;
-    return on ? `${on} of ${total} on` : "None on · nothing is searched";
+    return on ? tr("{on} of {total} on", { on, total }) : tr("None on · nothing is searched");
   }
 
   /** Painel ao lado do "+": um toggle por base; ligar e desligar mantém tudo aberto. */
   knowledgeItems() {
     const bases = this.knowledge.list();
-    if (!bases.length) return [{ label: "Create a knowledge base", icon: "plus", onSelect: () => this.knowledge.manage() }];
+    if (!bases.length) return [{ label: tr("Create a knowledge base"), icon: "plus", onSelect: () => this.knowledge.manage() }];
     const selected = this.knowledge.selected();
     return bases.map((base) => {
       const ready = base.files.filter((file) => file.status === "processed").length;
       return {
         label: base.name,
-        hint: base.readonly ? "Default" : ready ? `${ready} ${ready === 1 ? "file" : "files"}` : "No processed files yet",
+        hint: base.readonly ? tr("Default") : ready ? plural(ready, "{count} file", "{count} files") : tr("No processed files yet"),
         switched: selected.includes(base.id),
         onSelect: () => this.toggleBase(base.id),
       };
@@ -115,15 +116,15 @@ export class Composer {
 
   skillSummary() {
     const list = this.skills.list();
-    if (!list.length) return "None for this agent";
+    if (!list.length) return tr("None for this agent");
     const on = list.filter((skill) => this.skills.isOn(skill.name)).length;
-    return on ? `${on} of ${list.length} on` : "All off";
+    return on ? tr("{on} of {total} on", { on, total: list.length }) : tr("All off");
   }
 
   /** Painel ao lado do "+": um toggle por skill do agente. */
   skillItems() {
     const list = this.skills.list();
-    if (!list.length) return [{ title: "No skills for this agent" }];
+    if (!list.length) return [{ title: tr("No skills for this agent") }];
     return list.map((skill) => ({
       label: skill.title, hint: skill.summary,
       switched: this.skills.isOn(skill.name), onSelect: () => this.skills.toggle(skill.name),
@@ -144,19 +145,20 @@ export class Composer {
   /** Etiquetas dos modos ligados e das bases marcadas, ao lado do "+"; clicar tira o modo ou a base. */
   renderPicked() {
     const modes = this.modes.chosen().map((mode) => el("button", {
-      type: "button", class: "picked-base picked-mode", title: `Turn off “${mode.label}”`,
-      "aria-label": `Turn off ${mode.label}`, onclick: () => this.toggleMode(mode.id),
+      type: "button", class: "picked-base picked-mode", title: tr("Turn off “{name}”", { name: mode.label }),
+      "aria-label": tr("Turn off {name}", { name: mode.label }), onclick: () => this.toggleMode(mode.id),
     }, el("span", { text: mode.label }), el("span", { class: "picked-x", "aria-hidden": "true", text: "×" })));
     this.picked.replaceChildren(...modes, ...this.knowledge.chosen().map((base) => el("button", {
-      type: "button", class: "picked-base", title: `Remove “${base.name}” from the chat`,
-      "aria-label": `Remove knowledge base ${base.name}`, onclick: () => this.toggleBase(base.id),
+      type: "button", class: "picked-base", title: tr("Remove “{name}” from the chat", { name: base.name }),
+      "aria-label": tr("Remove knowledge base {name}", { name: base.name }), onclick: () => this.toggleBase(base.id),
     }, el("span", { text: base.name }), el("span", { class: "picked-x", "aria-hidden": "true", text: "×" }))));
   }
 
   openModels() {
-    const specs = this.models.length ? this.models : [this.model];
+    const specs = this.models;
     this.menu.open(this.modelButton, [
-      { title: "Model" },
+      { title: tr("Model") },
+      ...(specs.length ? [] : [{ title: tr("No models available. Add an API key to the .env file.") }]),
       ...specs.map((spec) => ({
         label: shortModel(spec), hint: spec.includes(":") ? providerName(spec.split(":")[0]) : "",
         checked: spec === this.model, onSelect: () => this.onModel(spec),
@@ -177,8 +179,9 @@ export class Composer {
   setModels(model, models) {
     this.model = model;
     this.models = models || [];
-    this.modelName.textContent = shortModel(model);
-    this.modelButton.title = model ? `Change model (${modelName(model)})` : "Change model";
+    const noKeys = !this.models.length;
+    this.modelName.textContent = noKeys ? tr("No API key") : shortModel(model);
+    this.modelButton.title = noKeys ? tr("No models available. Add an API key to the .env file.") : model ? tr("Change model ({model})", { model: modelName(model) }) : tr("Change model");
   }
 
   setModelPending(pending) {
@@ -186,13 +189,13 @@ export class Composer {
   }
 
   setView(view) {
-    this.input.placeholder = view === "home" ? "How can I help you today?" : "Reply…";
+    this.input.placeholder = view === "home" ? tr("How can I help you today?") : tr("Reply…");
   }
 
   setBusy(busy) {
     this.busy = busy;
     this.sendButton.classList.toggle("busy", busy);
-    this.sendButton.setAttribute("aria-label", busy ? "Stop the response" : "Send message");
+    this.sendButton.setAttribute("aria-label", busy ? tr("Stop the response") : tr("Send message"));
     this.updateSend();
   }
 

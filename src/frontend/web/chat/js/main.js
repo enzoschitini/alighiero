@@ -12,15 +12,19 @@ import { byId, el } from "./ui/dom.js";
 import { Markdown } from "./ui/markdown.js";
 import { Menu } from "./ui/menu.js";
 import { Toast } from "./ui/toast.js";
+import { language, plural, translateDocument, tr } from "./core/i18n.js";
+import { setLanguage as setBlogLanguage } from "../blog/i18n.js";
 import { AgentPicker } from "./views/agents.js";
 import { Composer } from "./views/composer.js";
 import { ConversationView, greeting } from "./views/conversation.js";
+import { EXAMPLE_ID, ExampleChat } from "./views/example_chat.js";
 import { FilePanel } from "./views/files/panel.js";
 import { ApplicationsView } from "./views/applications.js";
 import { KnowledgeSelection } from "../knowledge/selection.js";
 import { KnowledgeStore } from "../knowledge/store.js";
 import { KnowledgeView } from "../knowledge/view.js";
 import { BlogView } from "../blog/view.js";
+import { SoonView } from "../soon/view.js";
 import { SearchDialog } from "./views/search.js";
 import { SkillSelection } from "./views/skill_selection.js";
 import { TurnModes } from "./views/turn_modes.js";
@@ -29,11 +33,12 @@ import { Sidebar, folderNames, sessionItems } from "./views/sidebar.js";
 import { WelcomeDialog } from "./views/welcome.js";
 
 const log = logger("app");
-const BUSY_MESSAGE = "A response is in progress: wait for it to finish.";
+const BUSY_MESSAGE = tr("A response is in progress: wait for it to finish.");
 const BRAND = "Alighiero";
 const SETTINGS_ROUTE = /^#settings(?:\/([a-z]+))?$/;
 const APPLICATIONS_ROUTE = /^#applications(?:\/([\w-]+)(?:\/(run))?)?$/;
 const KNOWLEDGE_ROUTE = /^#knowledge(?:\/([\w-]+))?$/;
+const SOON_ROUTE = /^#soon$/;
 const BLOG_ROUTE = /^#blog(?:\/([\w\/-]+))?$/;
 const SIDE_BY_SIDE = "(min-width: 1100px)";
 
@@ -59,7 +64,7 @@ class App {
       onNewFolder: (ids) => this.newFolder(ids),
       onRenameFolder: (name, ids) => this.renameFolder(name, ids),
     };
-    const markdown = new Markdown();
+    const markdown = new Markdown({ copyLabel: tr("Copy code") });
     this.files = new FilePanel({ api: this.api, sanitize: (html) => markdown.sanitize(html) });
     this.conversation = new ConversationView({
       markdown,
@@ -68,6 +73,7 @@ class App {
       onResend: (text) => this.turns.send(text, { replaceLast: true }),
       isSendKey: (event) => isSendKey(event, this.prefs.get("enterSends", true)),
     });
+    this.example = new ExampleChat({ conversation: this.conversation });
     this.knowledgeStore = new KnowledgeStore(this.api);
     this.picked = new KnowledgeSelection(this.prefs, this.knowledgeStore);
     this.skills = new SkillSelection(this.prefs, this.api, () => this.store.state.agent);
@@ -108,6 +114,7 @@ class App {
         onApplications: () => this.openApplications(),
         onKnowledge: () => this.openKnowledge(),
         onBlog: () => this.openBlog(),
+        onSoon: () => this.openSoon(),
       },
     });
     this.applications = new ApplicationsView({
@@ -133,6 +140,7 @@ class App {
       onNotice: (message) => this.toast.show(message),
       onMenu: () => byId("app").classList.add("side-open"),
     });
+    this.soon = new SoonView({ onMenu: () => byId("app").classList.add("side-open") });
     this.settings = new SettingsView({
       context: this.settingsContext(),
       onSelect: (section) => this.openSettings(section, { replace: true }),
@@ -206,7 +214,7 @@ class App {
     const catalog = this.loadApplications();
     this.knowledgeStore.refresh().catch((error) => log.error("bases not loaded", error));
     try {
-      const [state] = await Promise.all([this.api.state(), this.agents.load()]);
+      const [state] = await Promise.all([this.api.state(), this.agents.load(), this.example.load()]);
       this.store.replace(state);
       await this.restoreAgent();
       this.applications.setCatalog(await catalog);
@@ -216,7 +224,7 @@ class App {
       this.welcome.showOnEntry();
     } catch (error) {
       log.error("backend unreachable", error);
-      byId("greetingText").textContent = "Backend unreachable";
+      byId("greetingText").textContent = tr("Backend unreachable");
       byId("offline").hidden = false;
       this.composer.setDisabled(true);
     }
@@ -232,7 +240,7 @@ class App {
   }
 
   render(state, busy) {
-    this.sidebar.render(state);
+    this.sidebar.render(this.withExample(state));
     this.agents.setCurrent(state.agent);
     this.composer.setModels(state.model, state.models);
     this.composer.setSuggestions(state.suggestions);
@@ -243,14 +251,15 @@ class App {
 
   renderTitle() {
     const session = this.store.current();
-    const name = sessionName(session);
-    this.titleButton.hidden = !session || byId("main").dataset.view !== "chat";
+    const name = this.example.isOpen ? this.example.session().title : sessionName(session);
+    this.titleButton.hidden = !session || byId("main").dataset.view !== "chat" || this.example.isOpen;
     byId("titleText").textContent = name;
     let page = name.slice(0, 60);
-    if (this.settings.isOpen) page = "Settings";
-    else if (this.applications.isOpen) page = "Applications";
-    else if (this.knowledge.isOpen) page = "Knowledge";
-    else if (this.blog.isOpen) page = "Blog";
+    if (this.settings.isOpen) page = tr("Settings");
+    else if (this.applications.isOpen) page = tr("Applications");
+    else if (this.knowledge.isOpen) page = tr("Knowledge");
+    else if (this.blog.isOpen) page = tr("Blog");
+    else if (this.soon.isOpen) page = tr("Coming soon");
     document.title = page ? `${page} - ${BRAND}` : BRAND;
   }
 
@@ -263,7 +272,26 @@ class App {
     if (files?.length && !this.settings.isOpen && window.matchMedia(SIDE_BY_SIDE).matches) this.files.open(files.at(-1));
   }
 
+  /** O estado com a conversa de exemplo fixada no topo da sidebar (e marcada, quando aberta). */
+  withExample(state) {
+    const example = this.example.session();
+    if (!example) return state;
+    return { ...state, sessions: [example, ...state.sessions], session: this.example.isOpen ? EXAMPLE_ID : state.session };
+  }
+
+  openExample() {
+    this.files.close();
+    this.example.open();
+    this.composer.setView("chat");
+    this.sidebar.render(this.withExample(this.store.state));
+    this.renderTitle();
+  }
+
   showSession() {
+    if (this.example.isOpen) {
+      this.example.close();
+      this.sidebar.render(this.withExample(this.store.state));
+    }
     this.files.close();
     const { messages } = this.store.state;
     if (messages.length) this.conversation.showMessages(messages);
@@ -277,7 +305,8 @@ class App {
     const apps = location.hash.match(APPLICATIONS_ROUTE);
     const knowledge = location.hash.match(KNOWLEDGE_ROUTE);
     const blog = location.hash.match(BLOG_ROUTE);
-    if (match || apps || knowledge || blog) {
+    const soon = location.hash.match(SOON_ROUTE);
+    if (match || apps || knowledge || blog || soon) {
       this.menu.close();
       this.sidebar.closeDrawer();
       this.files.close();
@@ -290,6 +319,9 @@ class App {
     else this.knowledge.close();
     if (blog && !match) this.blog.open(blog[1] ?? "");
     else this.blog.close();
+    if (soon && !match) this.soon.open();
+    else this.soon.close();
+    this.sidebar.setSoonActive(this.soon.isOpen);
     this.sidebar.setApplicationsActive(this.applications.isOpen);
     this.sidebar.setKnowledgeActive(this.knowledge.isOpen);
     this.sidebar.setBlogActive(this.blog.isOpen);
@@ -325,6 +357,17 @@ class App {
 
   leaveBlog() {
     if (!this.blog.isOpen) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    this.route();
+  }
+
+  openSoon() {
+    history.pushState(null, "", "#soon");
+    this.route();
+  }
+
+  leaveSoon() {
+    if (!this.soon.isOpen) return;
     history.replaceState(null, "", location.pathname + location.search);
     this.route();
   }
@@ -373,6 +416,7 @@ class App {
     this.leaveApplications();
     this.leaveKnowledge();
     this.leaveBlog();
+    this.leaveSoon();
     if (!this.guard()) return;
     if (await this.mutate(() => this.api.newSession(), { redraw: true })) this.composer.focus();
   }
@@ -389,13 +433,19 @@ class App {
     this.leaveApplications();
     this.leaveKnowledge();
     this.leaveBlog();
+    this.leaveSoon();
+    if (id === EXAMPLE_ID) {
+      if (this.guard()) this.openExample();
+      return;
+    }
+    if (id === this.store.state.session && this.example.isOpen) return this.showSession();
     if (id === this.store.state.session || !this.guard()) return;
     await this.mutate(() => this.api.resume(id), { redraw: true });
   }
 
   async rename(session) {
     const name = sessionName(session);
-    const title = await this.dialog.prompt({ title: "Rename chat", value: name });
+    const title = await this.dialog.prompt({ title: tr("Rename chat"), value: name });
     if (title === null || title === name) return;
     await this.mutate(() => this.api.rename(session.id, title));
   }
@@ -406,12 +456,12 @@ class App {
   }
 
   async newFolder(ids) {
-    const name = await this.dialog.prompt({ title: "New folder", okLabel: "Create" });
+    const name = await this.dialog.prompt({ title: tr("New folder"), okLabel: tr("Create") });
     if (name) await this.moveToFolder(ids, name);
   }
 
   async renameFolder(name, ids) {
-    const next = await this.dialog.prompt({ title: "Rename folder", value: name });
+    const next = await this.dialog.prompt({ title: tr("Rename folder"), value: name });
     if (next && next !== name) await this.moveToFolder(ids, next);
   }
 
@@ -420,8 +470,8 @@ class App {
     const name = sessionName(session);
     const short = name.length > 60 ? `${name.slice(0, 59)}…` : name;
     const confirmed = await this.dialog.confirm({
-      title: "Delete this chat?", text: `“${short}” will also be deleted from the CLI. This can't be undone.`,
-      okLabel: "Delete", danger: true,
+      title: tr("Delete this chat?"), text: tr("“{name}” will also be deleted from the CLI. This can't be undone.", { name: short }),
+      okLabel: tr("Delete"), danger: true,
     });
     if (!confirmed) return;
     const wasOpen = session.id === this.store.state.session;
@@ -432,11 +482,12 @@ class App {
     if (!this.guard()) return;
     const count = this.store.state.sessions.length;
     const confirmed = await this.dialog.confirm({
-      title: "Delete all chats?",
-      text: `${count === 1 ? "1 conversation will be deleted" : `${count} conversations will be deleted`}, including from the CLI. This can't be undone.`,
-      okLabel: "Delete all", danger: true,
+      title: tr("Delete all chats?"),
+      text: plural(count, "1 conversation will be deleted, including from the CLI. This can't be undone.",
+        "{count} conversations will be deleted, including from the CLI. This can't be undone."),
+      okLabel: tr("Delete all"), danger: true,
     });
-    if (confirmed && await this.mutate(() => this.api.removeAll(), { redraw: true })) this.toast.show("Conversations deleted.");
+    if (confirmed && await this.mutate(() => this.api.removeAll(), { redraw: true })) this.toast.show(tr("Conversations deleted."));
   }
 
   /** Switches the agent: the server opens a new, empty chat with it (each agent keeps its own chats). */
@@ -447,11 +498,12 @@ class App {
     this.leaveApplications();
     this.leaveKnowledge();
     this.leaveBlog();
+    this.leaveSoon();
     if (!await this.mutate(() => this.api.setAgent(id), { redraw: true })) return false;
     this.modes.clear();
     this.composer.renderPicked();
     this.prefs.set("agent", id);
-    this.toast.show(`Now using ${this.agents.entry(id).name}. Started a new chat.`);
+    this.toast.show(tr("Now using {name}. Started a new chat.", { name: this.agents.entry(id).name }));
     this.composer.focus();
     return true;
   }
@@ -470,16 +522,16 @@ class App {
       return;
     }
     this.composer.setModelPending(true);
-    if (await this.mutate(() => this.api.setModel(spec))) this.toast.show(`Model set: ${modelName(this.store.state.model)}`);
+    if (await this.mutate(() => this.api.setModel(spec))) this.toast.show(tr("Model set: {model}", { model: modelName(this.store.state.model) }));
     else this.settings.update(this.store.state, this.store.busy);
     this.composer.setModelPending(false);
   }
 
   openAccount() {
     this.menu.open(byId("accountBtn"), [
-      { label: "Settings", hint: "Ctrl + ,", icon: "gear", onSelect: () => this.openSettings("general") },
-      { label: "Appearance", icon: "palette", onSelect: () => this.openSettings("appearance") },
-      { label: "Usage", icon: "chart", onSelect: () => this.openSettings("usage") },
+      { label: tr("Settings"), hint: "Ctrl + ,", icon: "gear", onSelect: () => this.openSettings("general") },
+      { label: tr("Appearance"), icon: "palette", onSelect: () => this.openSettings("appearance") },
+      { label: tr("Usage"), icon: "chart", onSelect: () => this.openSettings("usage") },
     ]);
   }
 
@@ -490,9 +542,9 @@ class App {
 
   async resetPreferences() {
     const confirmed = await this.dialog.confirm({
-      title: "Reset preferences?",
-      text: "Name, photo, instructions and appearance in this browser go back to their defaults. Your chats are kept.",
-      okLabel: "Reset", danger: true,
+      title: tr("Reset preferences?"),
+      text: tr("Name, photo, instructions, appearance and language in this browser go back to their defaults. Your chats are kept."),
+      okLabel: tr("Reset"), danger: true,
     });
     if (!confirmed) return;
     this.prefs.clear();
@@ -524,7 +576,7 @@ class App {
   showProfile() {
     const name = this.prefs.get("name", "");
     const photo = this.photo.get();
-    byId("accountName").textContent = name || "Your profile";
+    byId("accountName").textContent = name || tr("Your profile");
     byId("accountBadge").replaceChildren(photo ? el("img", { src: photo, alt: "" }) : (name || BRAND).slice(0, 1).toUpperCase());
     if (byId("main").dataset.view === "home") byId("greetingText").textContent = greeting(this.greetingName());
     this.settings.profileChanged();
@@ -532,6 +584,8 @@ class App {
 }
 
 try {
+  translateDocument();
+  setBlogLanguage(language());
   new App().start().catch((error) => log.error("startup failed", error));
 } catch (error) {
   log.error("interface not created", error);

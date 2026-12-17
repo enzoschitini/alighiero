@@ -1,3 +1,4 @@
+import { tr } from "../../core/i18n.js";
 import { logger } from "../../core/log.js";
 import { group, row, toggle } from "../../ui/controls.js";
 import { developerCard } from "../../ui/developer.js";
@@ -9,8 +10,8 @@ const log = logger("settings-general");
 export const MAX_INSTRUCTIONS = 4000;
 
 const SHORTCUTS = [
-  ["New chat", "Ctrl + Shift + O"], ["Search chats", "Ctrl + K"], ["Settings", "Ctrl + ,"],
-  ["New line", "Shift + Enter"], ["Close menus and dialogs", "Esc"],
+  [tr("New chat"), "Ctrl + Shift + O"], [tr("Search chats"), "Ctrl + K"], [tr("Settings"), "Ctrl + ,"],
+  [tr("New line"), "Shift + Enter"], [tr("Close menus and dialogs"), "Esc"],
 ];
 
 /** Profilo, istruzioni per l'agente, comportamento della chat e scorciatoie. */
@@ -22,7 +23,7 @@ export class GeneralSection {
   render(container) {
     try {
       this.avatar = el("span", { class: "set-avatar" });
-      this.removeButton = el("button", { type: "button", class: "btn", text: "Remove", onclick: () => this.actions.removePhoto() });
+      this.removeButton = el("button", { type: "button", class: "btn", text: tr("Remove"), onclick: () => this.actions.removePhoto() });
       this.pickButton = el("button", { type: "button", class: "btn", onclick: () => this.actions.pickPhoto() });
       this.model = el("select", { id: "setModel", class: "set-select", onchange: () => this.actions.changeModel(this.model.value) });
       container.append(this.profileGroup(), this.instructionsGroup(), this.chatGroup(), this.shortcutsGroup(), this.aboutGroup());
@@ -44,18 +45,18 @@ export class GeneralSection {
   }
 
   profileGroup() {
-    return group("Profile",
-      row("Photo", "Cropped to the center, stays in this browser.",
+    return group(tr("Profile"),
+      row(tr("Photo"), tr("Cropped to the center, stays in this browser."),
         el("div", { class: "set-photo" }, this.avatar, this.pickButton, this.removeButton)),
-      row("Name", "Shown at the bottom of the sidebar.", this.textInput("setName", "name", "Your name"), { labelFor: "setName" }),
-      row("What should I call you?", "Used in the greeting. Leave empty to use your name.",
-        this.textInput("setNickname", "nickname", "For example, a nickname"), { labelFor: "setNickname" }));
+      row(tr("Name"), tr("Shown at the bottom of the sidebar."), this.textInput("setName", "name", tr("Your name")), { labelFor: "setName" }),
+      row(tr("What should I call you?"), tr("Used in the greeting. Leave empty to use your name."),
+        this.textInput("setNickname", "nickname", tr("For example, a nickname")), { labelFor: "setNickname" }));
   }
 
   instructionsGroup() {
     const area = el("textarea", {
       id: "setInstructions", class: "set-textarea", rows: 6, maxlength: MAX_INSTRUCTIONS,
-      placeholder: "For example: answer directly, with Python examples.",
+      placeholder: tr("For example: answer directly, with Python examples."),
     });
     area.value = this.prefs.get("instructions", "");
     const counter = el("p", { class: "set-counter" });
@@ -65,9 +66,9 @@ export class GeneralSection {
       refresh();
     });
     refresh();
-    return group("Instructions for the agent",
-      row("What it should always know or do",
-        "Sent to the model with every message from this page. The CLI does not use them.",
+    return group(tr("Instructions for the agent"),
+      row(tr("What it should always know or do"),
+        tr("Sent to the model with every message from this page. The CLI does not use them."),
         [area, counter].reduce((box, node) => (box.append(node), box), el("div", { class: "set-block" })),
         { stacked: true, labelFor: "setInstructions" }));
   }
@@ -75,33 +76,38 @@ export class GeneralSection {
   chatGroup() {
     const preference = (key, initial, label, hint) => row(label, hint,
       toggle(label, this.prefs.get(key, initial), (on) => this.actions.setPreference(key, on)));
-    return group("Chat",
-      row("Model", "Same as the picker under the chat: applies while the server is running.", this.model, { labelFor: "setModel" }),
-      preference("enterSends", true, "Send with the Enter key", "When off, send with Ctrl + Enter."),
-      preference("details", false, "Show details", "Files, model calls and reasoning between steps."),
-      preference("suggestions", true, "Suggestions on the home screen", "The quick buttons under the message box."));
+    return group(tr("Chat"),
+      row(tr("Model"), tr("Same as the picker under the chat: applies while the server is running."), this.model, { labelFor: "setModel" }),
+      preference("enterSends", true, tr("Send with the Enter key"), tr("When off, send with Ctrl + Enter.")),
+      preference("details", false, tr("Show details"), tr("Files, model calls and reasoning between steps.")),
+      preference("suggestions", true, tr("Suggestions on the home screen"), tr("The quick buttons under the message box.")));
   }
 
   shortcutsGroup() {
-    return group("Keyboard shortcuts",
+    return group(tr("Keyboard shortcuts"),
       ...SHORTCUTS.map(([label, keys]) => row(label, null, el("kbd", { class: "set-kbd", text: keys }))));
   }
 
   aboutGroup() {
-    return group("About",
-      row("Developed by", "Design and development of this project.", developerCard()));
+    return group(tr("About"),
+      row(tr("Developed by"), tr("Design and development of this project."), developerCard()));
   }
 
   profileChanged() {
     const photo = this.photo.get();
     const name = this.prefs.get("name", "");
-    this.avatar.replaceChildren(photo ? el("img", { src: photo, alt: "Your photo" }) : (name || "D").slice(0, 1).toUpperCase());
-    this.pickButton.textContent = photo ? "Change photo" : "Upload photo";
+    this.avatar.replaceChildren(photo ? el("img", { src: photo, alt: tr("Your photo") }) : (name || "D").slice(0, 1).toUpperCase());
+    this.pickButton.textContent = photo ? tr("Change photo") : tr("Upload photo");
     this.removeButton.hidden = !photo;
   }
 
   update(state, busy) {
-    const specs = state.models?.length ? state.models : [state.model];
+    const specs = state.models || [];
+    if (!specs.length) {
+      this.model.replaceChildren(el("option", { value: "", text: tr("No models available. Add an API key to the .env file.") }));
+      this.model.disabled = true;
+      return;
+    }
     this.model.replaceChildren(...specs.map((spec) => el("option", {
       value: spec, text: spec.includes(":") ? `${shortModel(spec)} (${providerName(spec.split(":")[0])})` : spec,
     })));

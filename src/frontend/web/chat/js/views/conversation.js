@@ -1,3 +1,4 @@
+import { tr } from "../core/i18n.js";
 import { logger } from "../core/log.js";
 import { copyButton } from "../ui/clipboard.js";
 import { byId, el, iconButton } from "../ui/dom.js";
@@ -10,8 +11,9 @@ const REVEAL_GAP = 12;
 
 export function greeting(name, date = new Date()) {
   const hour = date.getHours();
-  const part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-  return name ? `Good ${part}, ${name}` : `Good ${part}`;
+  if (hour < 12) return name ? tr("Good morning, {name}", { name }) : tr("Good morning");
+  if (hour < 18) return name ? tr("Good afternoon, {name}", { name }) : tr("Good afternoon");
+  return name ? tr("Good evening, {name}", { name }) : tr("Good evening");
 }
 
 /** Home o cronologia. `onResend(testo)` rifà l'ultimo scambio; lo scorrimento segue solo chi è già in fondo. */
@@ -60,7 +62,7 @@ export class ConversationView {
   userNode(text, saved = true) {
     const node = el("div", { class: "message user", "data-saved": saved },
       el("div", { class: "bubble", text }),
-      el("div", { class: "actions" }, copyButton("Copy", () => text)));
+      el("div", { class: "actions" }, copyButton(tr("Copy"), () => text)));
     node.dataset.text = text;
     return node;
   }
@@ -110,14 +112,14 @@ export class ConversationView {
     if (!pair) return;
     const text = question.dataset.text;
     this.turns.get(answer)?.setRetry(() => this.onResend(text));
-    question.querySelector(".actions").prepend(iconButton("pencil", "Edit", "action edit", () => this.edit(question)));
+    question.querySelector(".actions").prepend(iconButton("pencil", tr("Edit"), "action edit", () => this.edit(question)));
   }
 
   edit(node) {
     if (node.querySelector(".editor")) return;
     const bubble = node.querySelector(".bubble");
     const actions = node.querySelector(".actions");
-    const area = el("textarea", { "aria-label": "Edit message" });
+    const area = el("textarea", { "aria-label": tr("Edit message") });
     area.value = node.dataset.text;
     const close = () => {
       editor.remove();
@@ -130,9 +132,9 @@ export class ConversationView {
     };
     const editor = el("div", { class: "editor" }, area,
       el("div", { class: "editor-actions" },
-        el("span", { class: "editor-note", text: "The current response will be replaced." }),
-        el("button", { type: "button", class: "btn", text: "Cancel", onclick: close }),
-        el("button", { type: "button", class: "btn btn-primary", text: "Save", onclick: save })));
+        el("span", { class: "editor-note", text: tr("The current response will be replaced.") }),
+        el("button", { type: "button", class: "btn", text: tr("Cancel"), onclick: close }),
+        el("button", { type: "button", class: "btn btn-primary", text: tr("Save"), onclick: save })));
     area.addEventListener("keydown", (event) => {
       if (event.key === "Escape") close();
       else if (this.isSendKey(event)) {

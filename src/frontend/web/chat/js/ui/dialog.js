@@ -1,3 +1,4 @@
+import { tr } from "../core/i18n.js";
 import { logger } from "../core/log.js";
 import { byId } from "./dom.js";
 
@@ -15,11 +16,11 @@ export class Dialog {
     this.cancel = node.querySelector('[type="button"]');
   }
 
-  confirm({ title, text = "", okLabel = "OK", danger = false }) {
+  confirm({ title, text = "", okLabel = tr("OK"), danger = false }) {
     return this.show({ title, text, okLabel, danger, value: null }).then((result) => result !== null);
   }
 
-  prompt({ title, text = "", okLabel = "Save", value = "" }) {
+  prompt({ title, text = "", okLabel = tr("Save"), value = "" }) {
     return this.show({ title, text, okLabel, danger: false, value });
   }
 

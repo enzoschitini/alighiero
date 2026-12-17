@@ -5,7 +5,7 @@ paralelo e escreve o relatório. As skills já vêm no prompt (sem chamada para 
 por código depois da resposta.
 
 Como testar, na raiz do repositório (sem custo, sem rede):
-    uv run --with pytest python -m pytest tests/test_research.py -k coordinator
+    uv run --with pytest python -m pytest tests/integration/agents/test_research.py -k coordinator
 """
 
 import logging

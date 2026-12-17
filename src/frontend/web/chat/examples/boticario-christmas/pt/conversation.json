@@ -1,0 +1,179 @@
+{
+  "id": "boticario-christmas",
+  "lang": "pt",
+  "title": "Exemplo · Campanha de Natal com O Boticário",
+  "agent": "laura-deep",
+  "agent_name": "Laura Deep",
+  "knowledge_base": "O Boticário",
+  "notice": "Esta é uma conversa de exemplo com a Laura Deep, usando a base de conhecimento O Boticário e buscas na web. Ela é só para leitura: comece um novo chat para testar.",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Oi, Laura! Vou montar a campanha de presentes de fim de ano da minha equipe de revendedoras e quero usar a base do Boticário. Antes de tudo: o que exatamente tem nessa base?"
+    },
+    {
+      "role": "assistant",
+      "content": "A base **O Boticário** reúne **8 catálogos digitais em PDF**, divididos em **784 trechos** indexados para busca: sete catálogos de vendas do Boticário, de ciclos de 2025 e 2026, e um da linha de perfumaria O.U.i. Cada ciclo é um período de vendas, com seus próprios lançamentos, ofertas e preços.\n\n### Arquivos da base\n\n| Arquivo | Ciclo | Trechos |\n|---|---|---:|\n| Catálogo Digital O Boticário Ciclo 05-2025.pdf | 05-2025 | 104 |\n| Catálogo Digital O Boticário Ciclo 07-2025.pdf | 07-2025 | 105 |\n| Catálogo Digital O Boticário Ciclo 14-2025.pdf | 14-2025 | 108 |\n| Catálogo Digital O Boticário Ciclo 16-2025.pdf | 16-2025 | 124 |\n| Boticário Ciclo 01-2026.pdf | 01-2026 | 108 |\n| Catálogo Digital O Boticário Ciclo 02-2026.pdf | 02-2026 | 114 |\n| Catálogo Digital O Boticário Ciclo 03-2026.pdf | 03-2026 | 109 |\n| Catálogo Digital O.U.i Ciclo 01-2026.pdf | O.U.i 01-2026 | 12 |\n| **Total** | | **784** |\n\n### O que dá para encontrar\n\n- **Perfumaria** feminina e masculina: família olfativa, notas, tamanho e preço de cada fragrância.\n- **Maquiagem**: batons, bases, máscaras e outros itens, com cores, acabamentos e códigos.\n- **Cuidados** com pele, sol, cabelo e corpo (Nativa SPA, Cuide-se Bem, Boti.Sun e outras linhas).\n- **Kits de presente**, com o que vem em cada um e as medidas da caixa.\n- **Preços e ofertas**: preço de tabela, descontos do ciclo, combos e promopacks.\n\n### O que interessa para a sua campanha\n\nO **ciclo 16-2025** é o catálogo de fim de ano: é o maior da base (124 trechos), tem a maior seleção de kits de presente, as caixas de Natal para montar presentes e as ofertas da campanha *Beauty November*. E como cada ciclo tem os seus preços, dá para ver como os valores mudaram ao longo de 2025 e 2026, o que ajuda a escolher o que oferecer e quando.\n\nUma sugestão de caminho:\n\n1. Levantar os produtos de um público (perfumes masculinos, por exemplo).\n2. Ver a evolução dos preços entre os ciclos.\n3. Cruzar com dados de mercado da web.\n4. Montar os kits e o material de divulgação para a equipe.\n\nPor onde quer começar?",
+      "steps": [
+        "Leu as estatísticas da base O Boticário"
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Ótimo, vamos começar pelo público masculino. Quais perfumes amadeirados aparecem no catálogo de Natal (ciclo 16-2025)? Quero uma tabela com código, tamanho, preço e família olfativa."
+    },
+    {
+      "role": "assistant",
+      "content": "Encontrei **17 fragrâncias masculinas amadeiradas** no catálogo de Natal (ciclo 16-2025), de **R$ 164,90 a R$ 349,90**. A linha **Malbec** domina a seleção, e a oferta de destaque é o **Malbec Icon por R$ 169,90** (R$ 40 de desconto).\n\n### Perfumes masculinos amadeirados · ciclo 16-2025\n\n| Produto | Código | Tamanho | Preço | Família olfativa |\n|---|---|---|---:|---|\n| **Malbec Icon** (oferta *Beauty November*) | 54150 | 100 ml | ~~R$ 209,90~~ **R$ 169,90** | Amadeirada chipre |\n| Malbec | 84387 | 100 ml | R$ 209,90 | Amadeirada |\n| Malbec Bleu | 84400 | 100 ml | R$ 219,90 | Fougère amadeirada |\n| Malbec Ultra Bleu | 54231 | 100 ml | R$ 219,90 | Fougère amadeirada |\n| Malbec Gold | 84391 | 100 ml | R$ 239,90 | Amadeirada ambarada |\n| Malbec Pure Gold (edição limitada) | 58506 | 100 ml | R$ 239,90 | Amadeirada ambarada |\n| Malbec X | 54101 | 100 ml | R$ 239,90 | Amadeirada oriental |\n| Malbec Noir | 84388 | 100 ml | R$ 249,90 | Amadeirada especiada |\n| Malbec Signature (eau de parfum, com oud) | 84385 | 90 ml | R$ 349,90 | Amadeirada ambarada |\n| Boticollection Horizonte | — | 100 ml | R$ 164,90 | Fougère amadeirada |\n| Boticollection Portinari Memórias | — | 100 ml | R$ 164,90 | Fougère amadeirada |\n| Zaad Mondo, Venture e Expedition (eau de parfum) | — | 95 ml | R$ 319,90 cada | Amadeirada aromática |\n| Zaad Arctic (eau de parfum) | — | 95 ml | R$ 319,90 | Amadeirada cítrica |\n| The Blend (eau de parfum) | 47949 | 100 ml | R$ 349,90 | Amadeirada especiada |\n| The Blend Cardamom (eau de parfum) | 83529 | 100 ml | R$ 349,90 | Amadeirada especiada |\n\nO catálogo também traz outras versões de Malbec (Magnetic, Black, Flame) nas miniaturas e em body sprays; a tabela fica com as amadeiradas cujo preço e família apareceram claros. Nos itens com \"—\", o catálogo mostra um preço único para a linha e o código de cada versão não ficou claro no trecho: prefiro não arriscar.\n\n### Para presentear\n\n| Kit | Código | Preço | O que vem |\n|---|---|---:|---|\n| Kit Malbec, 7 miniaturas | 54121 | R$ 45,90 | Malbec, Vert, Gold, Magnetic, Black, Bleu e Flame, 4 ml cada |\n| Kit Malbec | 49291 | R$ 184,90 | Malbec 50 ml, antitranspirante 31 g, shower gel 75 ml e caixa |\n| Kit Zaad | 86431 | R$ 249,90 | Zaad eau de parfum 50 ml, antitranspirante 31 g, balm pós-barba 40 g e caixa |\n| Kit Malbec Jumbo | 86169 | R$ 299,90 | Malbec 100 ml, shower gel 200 g, loção hidratante 200 ml e caixa |\n\n### O que chama a atenção\n\n- **Porta de entrada barata:** o Kit Malbec com 7 miniaturas custa R$ 45,90 e resolve o cliente que não sabe qual versão o presenteado prefere.\n- **Duas famílias para dois perfis:** as *fougères* (Bleu, Ultra Bleu, Horizonte) são mais frescas, para o dia a dia; as *ambaradas* e *especiadas* (Gold, Pure Gold, Noir, The Blend) são mais intensas, boas para a noite e para quem gosta de perfume marcante.\n- **Escada de preço clara:** Boticollection (R$ 164,90) → Malbec (R$ 209,90 a R$ 249,90) → Zaad, The Blend e Malbec Signature (R$ 319,90 a R$ 349,90). Dá para oferecer uma opção em cada faixa.\n\nQuer que eu veja como esses preços se comportaram nos outros ciclos?",
+      "steps": [
+        "Buscou na base: perfumes masculinos amadeirados do ciclo 16-2025",
+        "Buscou na base: kits de presente Malbec e Zaad"
+      ],
+      "documents": [
+        {
+          "file_id": "1779707944744311000EP1T",
+          "file_name": "Catálogo Digital O Boticário Ciclo 16-2025.pdf",
+          "score": 0.79
+        },
+        {
+          "file_id": "17797079084735748001td0",
+          "file_name": "Catálogo Digital O Boticário Ciclo 03-2026.pdf",
+          "score": 0.62
+        },
+        {
+          "file_id": "1779707883061382800YyaB",
+          "file_name": "Boticário Ciclo 01-2026.pdf",
+          "score": 0.6
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Esses preços mudaram ao longo do ano? Compara os principais entre todos os catálogos da base."
+    },
+    {
+      "role": "assistant",
+      "content": "Mudaram, sim, mas não de forma igual. Os perfumes **subiram em dois degraus** (no ciclo 14-2025 e na virada para 2026), enquanto os **kits masculinos seguraram o preço** nos sete ciclos. Resultado: hoje o kit é proporcionalmente mais vantajoso do que era no começo de 2025, e isso é um bom argumento de venda.\n\n### Preço de tabela por ciclo (R$)\n\nEntre parênteses, o preço promocional quando o produto estava em oferta naquele ciclo.\n\n| Produto | 05-2025 | 07-2025 | 14-2025 | 16-2025 | 01-2026 | 02-2026 | 03-2026 | Variação |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| Malbec 100 ml | 199,90 | 199,90 | 209,90 | 209,90 | 209,90 | 209,90 | 209,90 (184,90) | **+5,0%** |\n| Malbec Icon 100 ml | 209,90 | 209,90 (179,90) | 209,90 | 209,90 (169,90) | 209,90 | 209,90 | 209,90 | 0% |\n| Malbec Bleu 100 ml | 219,90 (199,90) | 219,90 | 219,90 | 219,90 | 219,90 | 229,90 | — | +4,5% |\n| Malbec Gold 100 ml | 239,90 (209,90) | 239,90 | 239,90 | 239,90 | 239,90 | 249,90 | 249,90 | +4,2% |\n| Malbec X 100 ml | 239,90 | 239,90 | 239,90 (214,90) | 239,90 | 239,90 (189,90) | 249,90 | 249,90 | +4,2% |\n| Malbec Noir 100 ml | 249,90 | 249,90 | 249,90 | 249,90 | 249,90 | 259,90 | 259,90 | +4,0% |\n| Kit Malbec | 184,90 | 184,90 (165,90) | 184,90 | 184,90 | 184,90 | 184,90 | 184,90 | **0%** |\n| Kit Malbec, 7 miniaturas | 45,90 | 45,90 | 45,90 | 45,90 | 45,90 | 45,90 | 45,90 | **0%** |\n| Kit Zaad | — | — | 249,90 | 249,90 | 249,90 | 249,90 (219,90) | 249,90 | 0% |\n| Kit Egeo Blue | 159,90 | 159,90 (135,90) | 159,90 | 159,90 | 164,90 | 164,90 | 164,90 | +3,1% |\n| Kit Lily | 159,90 (143,90) | 159,90 | 162,90 | 162,90 | 169,90 | 169,90 (143,90) | 169,90 | +6,3% |\n\nA variação compara o preço de tabela do primeiro ao último ciclo em que o produto aparece. \"—\" quer dizer que não encontrei o produto nos trechos daquele catálogo.\n\n### O que os números mostram\n\n1. **Dois reajustes nos perfumes.** O primeiro no ciclo 14-2025 (Malbec de R$ 199,90 para R$ 209,90) e o segundo na virada para 2026, quando as versões premium de Malbec ganharam R$ 10 (Gold, X, Noir, Bleu).\n2. **Os kits masculinos não subiram.** O Kit Malbec ficou em R$ 184,90 e o de miniaturas em R$ 45,90 em todos os ciclos. Como o Malbec 100 ml ficou 5% mais caro, o kit (que leva um Malbec 50 ml, antitranspirante e shower gel) ganhou competitividade.\n3. **As promoções giram entre as versões.** Cada ciclo destaca uma: Icon em 07 e 16-2025, X em 14-2025 e 01-2026, o Malbec clássico em 03-2026. O maior desconto foi o do **Malbec X em 01-2026: R$ 50** (de R$ 239,90 por R$ 189,90).\n4. **Os kits femininos subiram mais.** O Kit Lily acumulou +6,3% (R$ 159,90 → R$ 169,90), o maior aumento da lista.\n\n### Como usar isso na campanha\n\n- **Puxe a venda pelos kits:** \"o preço do kit é o mesmo desde o começo de 2025\" é um argumento concreto e verificável.\n- **Avise os clientes fiéis no ciclo da promoção** da versão que eles usam: a economia chega a R$ 40 ou R$ 50.\n- Antes de divulgar, confirme o preço no catálogo vigente da sua região: os valores mudam entre ciclos e regiões.\n\nQuer que eu cruze isso com o que está acontecendo no mercado de perfumaria e de presentes de Natal?",
+      "steps": [
+        "Buscou na base: preços de Malbec, Zaad, Lily e Egeo em cada ciclo (7 catálogos)"
+      ],
+      "documents": [
+        {
+          "file_id": "1779707944744311000EP1T",
+          "file_name": "Catálogo Digital O Boticário Ciclo 16-2025.pdf",
+          "score": 0.77
+        },
+        {
+          "file_id": "1779707896489741500kabS",
+          "file_name": "Catálogo Digital O Boticário Ciclo 02-2026.pdf",
+          "score": 0.75
+        },
+        {
+          "file_id": "1779707883061382800YyaB",
+          "file_name": "Boticário Ciclo 01-2026.pdf",
+          "score": 0.74
+        },
+        {
+          "file_id": "17797079084735748001td0",
+          "file_name": "Catálogo Digital O Boticário Ciclo 03-2026.pdf",
+          "score": 0.73
+        },
+        {
+          "file_id": "1779707935237662200Nobq",
+          "file_name": "Catálogo Digital O Boticário Ciclo 14-2025.pdf",
+          "score": 0.72
+        },
+        {
+          "file_id": "1779707926075627100sjCI",
+          "file_name": "Catálogo Digital O Boticário Ciclo 07-2025.pdf",
+          "score": 0.71
+        },
+        {
+          "file_id": "1779707917554448200L93u",
+          "file_name": "Catálogo Digital O Boticário Ciclo 05-2025.pdf",
+          "score": 0.7
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Agora cruza isso com o mercado: pesquisa na web o que está acontecendo com perfumaria no Brasil e com presentes de Natal, e me diz o que isso muda na campanha."
+    },
+    {
+      "role": "assistant",
+      "content": "O cenário é favorável: o brasileiro está **comprando mais perfume**, e **perfumes e cosméticos são a segunda categoria mais desejada no Natal**, atrás só de roupas. Ao mesmo tempo, o consumidor **pesquisa muito o preço** antes de comprar. Para a campanha, isso pede kits com preço claro e estável, opções de entrada e fragrâncias alinhadas às tendências (ambaradas e amadeiradas, inclusive para mulheres).\n\n### O mercado de perfumes está em alta\n\n- Nos 12 meses encerrados em julho de 2025, o mercado de perfumes faturou **cerca de R$ 18 bilhões (+15%)**, com **17% mais unidades vendidas**, segundo a Kantar.\n- A perfumaria feminina está em **57% dos lares** (+16%) e a masculina em **34%** (+14%): o masculino tem menos penetração e, portanto, mais espaço para crescer.\n- O Brasil é apontado como o **segundo maior mercado de perfumaria do mundo**, atrás dos Estados Unidos.\n\n### Natal: perfume é presente certo, mas o cliente compara preço\n\n- Na pesquisa de intenção de compra da CNDL e do SPC Brasil para o Natal de 2025, **roupas lideram (52%)** e **perfumes e cosméticos vêm em segundo (36%)**, à frente de calçados e brinquedos (30% cada).\n- A mesma pesquisa projetou **R$ 84,9 bilhões** em vendas no período e mostrou que **82% de quem vai às compras pretende pesquisar preços** antes de comprar.\n\n### Tendências de fragrância\n\n- **A perfumaria masculina ficou mais quente:** a família *fougère* passou a incorporar baunilha, fava tonka, âmbar e especiarias, e notas doces e ambaradas entraram no universo masculino.\n- **Amadeirados conquistaram as mulheres:** a Forbes aponta os perfumes amadeirados como tendência entre o público feminino, já orientando a estratégia da indústria no Brasil.\n- **Perfumaria árabe em expansão:** segundo a consultoria Circana, esse mercado cresceu **380% em 2024** no país, num movimento liderado pelo Grupo Boticário. É um sinal de apetite por fragrâncias intensas e marcantes.\n\n### O que isso muda na campanha\n\n| Sinal do mercado | O que fazer com o catálogo do ciclo 16-2025 |\n|---|---|\n| 82% pesquisam preço | Destacar os kits de preço estável (Kit Malbec R$ 184,90) e a oferta do Malbec Icon (R$ 169,90) |\n| Perfume é o 2º presente mais desejado | Ter uma opção por faixa: miniaturas (R$ 45,90), kits (R$ 184,90 a R$ 299,90) e perfumes premium |\n| Masculino com menos penetração | Investir no público masculino e em quem compra *para* ele (parceiras, mães, amigos secretos) |\n| Notas quentes e ambaradas em alta | Malbec Gold, Pure Gold e Signature (ambarados) e Malbec Noir e The Blend (especiados) |\n| Amadeirados entre mulheres | Floratta Gold (floriental amadeirada, R$ 159,90) e a linha Liz (amadeirada floral, R$ 169,90) |\n\nUma ressalva: os números de mercado variam bastante entre fontes e metodologias (Kantar mede o varejo em período móvel; outras consultorias usam bases diferentes). Para um material oficial, vale citar a fonte junto de cada número, como fiz acima.\n\n### Fontes\n\n- [Brasileiros estão usando mais perfume · Kantar](https://www.kantar.com/brazil/inspiration/consumo/2025/mercado-perfumes-brasil-crescimento-autocuidado)\n- [Economia brasileira deve movimentar R$ 84,9 bilhões neste Natal · Viva](https://viva.com.br/dinheiro/economia-brasileira-deve-movimentar-r-849-bilhoes-neste-natal.html)\n- [Vendas no Natal devem movimentar R$ 85 bi na economia brasileira · Mercado & Consumo](https://mercadoeconsumo.com.br/27/11/2025/noticias-varejo/vendas-no-natal-devem-movimentar-r-85-bi-na-economia-brasileira-mostra-pesquisa/)\n- [Brasil vira potência da perfumaria e atrai gigantes do setor · Forbes Brasil](https://forbes.com.br/forbes-life/2026/06/brasil-vira-potencia-da-perfumaria-e-atrai-gigantes-do-setor/)\n- [Por que os perfumes amadeirados se tornaram tendência entre as mulheres · Forbes Brasil](https://forbes.com.br/forbes-life/2026/07/por-que-os-perfumes-amadeirados-se-tornaram-tendencia-entre-as-mulheres/)\n- [Perfumaria masculina ganha espaço na rotina e na construção da identidade · Catraca Livre](https://catracalivre.com.br/saude-bem-estar/perfumaria-masculina-ganha-espaco-na-rotina-e-na-construcao-da-identidade/)\n- [Grupo Boticário lidera no mercado de perfumaria árabe no Brasil, que avança 380% em 2024 · Times Brasil](https://timesbrasil.com.br/empresas-e-negocios/servicos-e-varejo/boticario-fragrancia-perfumaria-arabe-crescimento-mercado-oleo/)",
+      "steps": [
+        "Delegou a pesquisa ao time de pesquisa",
+        "Pesquisou na web: mercado de perfumes no Brasil",
+        "Pesquisou na web: intenção de compra no Natal",
+        "Pesquisou na web: tendências de fragrância",
+        "Buscou na base: amadeirados femininos do ciclo 16-2025"
+      ],
+      "documents": [
+        {
+          "file_id": "1779707944744311000EP1T",
+          "file_name": "Catálogo Digital O Boticário Ciclo 16-2025.pdf",
+          "score": 0.68
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Perfeito. Monta 3 kits de Natal para perfis diferentes, só com produtos do ciclo 16-2025: um até R$ 100, um até R$ 200 e um premium. Com preço total e argumento de venda."
+    },
+    {
+      "role": "assistant",
+      "content": "Montei três kits com produtos do ciclo 16-2025, cada um para um perfil e uma faixa de preço. Todos usam o que vimos até aqui: preço estável, opção de entrada e as fragrâncias em alta.\n\n### 1. Kit Descobridor · até R$ 100\n\n**Para quem:** o amigo secreto, o colega de trabalho ou aquele homem que \"não sabe qual perfume usa\".\n\n| Item | Código | Preço |\n|---|---|---:|\n| Kit Malbec, 7 miniaturas de 4 ml | 54121 | R$ 45,90 |\n| Malbec Pure Gold sabonete em barra, 2 × 80 g (edição limitada) | 84677 | R$ 29,90 |\n| Caixa Laço M Natal (20 × 20 × 8,5 cm) | 94776 | R$ 15,75 |\n| **Total** | | **R$ 91,55** |\n\n**Argumento de venda:** \"Sete versões do perfume masculino mais famoso do Boticário para ele descobrir o favorito, numa caixa de Natal pronta para entregar.\" O kit de miniaturas custa o mesmo R$ 45,90 desde o começo de 2025.\n\n> Plano B pronto: o **Presente Malbec** (86201), com body spray de 100 ml e dois sabonetes em caixa, sai por **R$ 59,90** no ciclo (de R$ 77,80).\n\n### 2. Kit Clássica com Batom · até R$ 200\n\n**Para quem:** mãe, sogra, amiga, quem gosta de um perfume floral e de um toque de make.\n\n| Item | Código | Preço |\n|---|---|---:|\n| Kit Floratta Blue: colônia 10 ml, creme hidratante 75 g, shower gel 75 g e caixa de presente | 36486 | ~~R$ 129,90~~ R$ 109,90 |\n| Batom Cremoso Cereja Rouge Red Cherry, 5 g (edição limitada) | 58234 | R$ 62,90 |\n| **Total** | | **R$ 172,80** |\n\n**Argumento de venda:** \"Perfume, hidratação e o batom vermelho da edição de Natal num presente só, com R$ 20 de desconto no kit.\" Perfumes e cosméticos são o segundo presente mais desejado do Natal, e este kit junta as duas coisas.\n\n### 3. Kit Malbec Premium · acima de R$ 300\n\n**Para quem:** o presente principal, para parceiro, pai ou quem já é fã de Malbec.\n\n| Item | Código | Preço |\n|---|---|---:|\n| Kit Malbec Jumbo: Malbec 100 ml, shower gel 200 g, loção hidratante 200 ml e caixa de presente | 86169 | R$ 299,90 |\n| Nécessaire Malbec (9 × 17 × 23,5 cm) | 53901 | R$ 75,90 |\n| **Total** | | **R$ 375,80** |\n\n**Argumento de venda:** \"O ritual completo do Malbec em tamanho grande, com nécessaire para levar na viagem de fim de ano.\" Só o Malbec 100 ml custa R$ 209,90: o kit entrega perfume, banho e hidratação por mais R$ 90.\n\n> Versão feminina do premium: o **Kit Her Code** (86206), com eau de parfum 50 ml e loção corporal 200 ml, sai por **R$ 260,90** (de R$ 299,90).\n\n### Resumo\n\n| Kit | Perfil | Total |\n|---|---|---:|\n| Descobridor | Entrada, amigo secreto | R$ 91,55 |\n| Clássica com Batom | Floral, make | R$ 172,80 |\n| Malbec Premium | Presente principal | R$ 375,80 |\n\nOs preços são os do catálogo do ciclo 16-2025 e podem variar por região e por ciclo: confirme no catálogo vigente antes de divulgar. Quer que eu escreva o material de divulgação de algum deles?",
+      "steps": [
+        "Buscou na base: kits, caixas de Natal e batons do ciclo 16-2025"
+      ],
+      "documents": [
+        {
+          "file_id": "1779707944744311000EP1T",
+          "file_name": "Catálogo Digital O Boticário Ciclo 16-2025.pdf",
+          "score": 0.81
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Escreve a mensagem de WhatsApp que as revendedoras vão mandar para os clientes divulgando o Kit Descobridor, e uma legenda curta para o Instagram."
+    },
+    {
+      "role": "assistant",
+      "content": "Aqui estão os dois textos. Deixei entre colchetes o que cada revendedora precisa preencher.\n\n### Mensagem de WhatsApp\n\n> Oi, [nome do cliente]! Tudo bem? 🎄\n>\n> Já pensou no presente daquele amigo secreto ou daquele homem que nunca sabe qual perfume usar? Montei um kit perfeito pra isso:\n>\n> 🎁 **Kit Descobridor**\n> • 7 miniaturas de Malbec (4 ml cada): Malbec, Vert, Gold, Magnetic, Black, Bleu e Flame\n> • 2 sabonetes Malbec Pure Gold, edição limitada\n> • Caixa de Natal com laço, pronta pra entregar\n>\n> Tudo por **R$ 91,55**. Ele experimenta as sete versões e descobre o favorito. 😉\n>\n> As caixas de Natal e a edição limitada são por tempo limitado. Quer que eu separe o seu? É só responder aqui!\n>\n> [seu nome] · Revendedora O Boticário · [seu telefone]\n\n### Legenda para o Instagram\n\n> Ele não sabe qual perfume usa? Agora vai descobrir. 🎁\n>\n> Kit Descobridor: 7 miniaturas de Malbec + sabonetes Pure Gold + caixa de Natal, por R$ 91,55.\n>\n> Peça o seu pelo direct ou pelo link da bio. ✨\n>\n> #presentedenatal #malbec #amigosecreto #oboticario\n\n### Dicas de uso\n\n- **Envie a mensagem para a lista de clientes que já compraram perfume masculino** ou que compram presentes todo fim de ano: é o público mais propenso.\n- **Mande junto uma foto do kit montado** na caixa de Natal: a mensagem fica bem mais forte com a imagem.\n- **Revise o preço antes de enviar**, porque ele vale para o ciclo 16-2025 e pode mudar na sua região.",
+      "steps": [
+        "Leu a skill de posts para redes sociais"
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Agora transforma tudo numa apresentação HTML para eu mostrar ao time na reunião de segunda. E me manda também a planilha dos kits."
+    },
+    {
+      "role": "assistant",
+      "content": "Pronto! Os dois arquivos estão anexados logo abaixo.\n\n- **Apresentação** (`campanha-natal-boticario.html`): oito telas em tons de vinho e âmbar, inspirados no Malbec e na caixa de Natal com laço. Ela percorre o porquê da campanha (os números de mercado), a escada de preços do catálogo, o gráfico \"o perfume subiu, o kit não\", os três kits, os argumentos de venda, a mensagem pronta do WhatsApp e os próximos passos. Role para passar as telas; aberta no navegador, ela também aceita as setas do teclado e pode ser impressa em PDF.\n- **Planilha** (`kits-natal-ciclo-16-2025.csv`): um item por linha, com kit, perfil, código, preço de tabela, preço do ciclo e economia, mais o total de cada kit. Abre direto no Excel ou no Google Sheets.\n\nDeixei entre colchetes o que só você sabe: a data da reunião e o prazo para disparar as mensagens. Quer que eu ajuste algo, como trocar um kit, incluir a versão feminina do premium (Kit Her Code) ou mudar as cores?",
+      "steps": [
+        "Leu a skill de design de HTML",
+        "Criou campanha-natal-boticario.html",
+        "Criou kits-natal-ciclo-16-2025.csv"
+      ],
+      "attachments": [
+        {
+          "id": "example-campanha-natal-boticario",
+          "name": "campanha-natal-boticario.html",
+          "kind": "html",
+          "size": 18600,
+          "file": "campanha-natal-boticario.html"
+        },
+        {
+          "id": "example-kits-natal-ciclo-16-2025",
+          "name": "kits-natal-ciclo-16-2025.csv",
+          "kind": "csv",
+          "size": 1034,
+          "file": "kits-natal-ciclo-16-2025.csv"
+        }
+      ]
+    }
+  ]
+}

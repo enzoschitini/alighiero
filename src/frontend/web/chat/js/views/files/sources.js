@@ -1,3 +1,4 @@
+import { plural } from "../../core/i18n.js";
 import { el, icon } from "../../ui/dom.js";
 import { extension } from "./card.js";
 
@@ -13,7 +14,7 @@ function sheet(file) {
 
 /** I file consultati per una risposta, dal più pertinente: chiusi in una pila, aperti su uno scaffale. */
 export function sourceShelf(documents) {
-  const count = documents.length === 1 ? "1 source" : `${documents.length} sources`;
+  const count = plural(documents.length, "{count} source", "{count} sources");
   return el("details", { class: "documents" },
     el("summary", {},
       el("span", { class: "sheet-stack" }, ...documents.slice(0, STACKED).map(sheet)),

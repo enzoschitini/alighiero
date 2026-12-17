@@ -1,6 +1,6 @@
 """Definição da Laura Deep (pesquisa aprofundada): tudo o que este agente escolhe.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_research.py`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_research.py`.
 Conversar (chama o modelo, com custo): `uv run python -m src.frontend.cli --agent laura-deep`.
 """
 

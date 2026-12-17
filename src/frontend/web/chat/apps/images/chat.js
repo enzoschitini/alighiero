@@ -1,13 +1,13 @@
 import { el, icon } from "../../js/ui/dom.js";
 import { brandAvatar, logoMark } from "../../js/views/brand_avatar.js";
 import { logger } from "../../js/core/log.js";
+import { plural, tr } from "../../js/core/i18n.js";
 import { artUrl } from "./art.js";
 import { artOptions } from "./simulate.js";
 import { SUGGESTIONS, modelById, money, styleById } from "./state.js";
 
 const log = logger("images:chat");
 
-const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const iconButton = (name, label, onclick) => el("button", { type: "button", class: "ic-tool", "aria-label": label, title: label, onclick }, icon(name, "icon-sm"));
 
 /** Pontinhos de brilho (posições espalhadas e atrasos diferentes) para o carregamento e a revelação. */
@@ -34,7 +34,7 @@ function burst() {
 export class Thread {
   constructor({ draft, actions, onPick }) {
     Object.assign(this, { draft, actions, onPick });
-    this.column = el("div", { class: "ic-col", role: "log", "aria-live": "polite", "aria-label": "Conversation" });
+    this.column = el("div", { class: "ic-col", role: "log", "aria-live": "polite", "aria-label": tr("Conversation") });
     this.node = el("div", { class: "ic" }, this.column);
     this.pending = null;
   }
@@ -57,10 +57,10 @@ export class Thread {
   empty() {
     return el("section", { class: "ic-empty" },
       el("div", { class: "ic-orb", "aria-hidden": "true" }, el("span", { class: "ic-orb-core" }, logoMark("orb-logo")), ...twinkles(6)),
-      el("h2", { class: "ic-empty-title", text: "What shall we create?" }),
-      el("p", { class: "ic-empty-text", text: "Describe an image and watch it appear. Tune the size, style and model on the right." }),
-      el("div", { class: "ic-suggest" }, ...SUGGESTIONS.map((text, index) => el("button", { type: "button", class: "ic-suggestion", onclick: () => this.onPick(text) },
-        el("img", { class: "ic-suggestion-art", alt: "", loading: "lazy", src: artUrl(`suggest-${index}`, { prompt: text, seed: 100 + index, width: 480, height: 320, detail: 0.6 }) }),
+      el("h2", { class: "ic-empty-title", text: tr("What shall we create?") }),
+      el("p", { class: "ic-empty-text", text: tr("Describe an image and watch it appear. Tune the size, style and model on the right.") }),
+      el("div", { class: "ic-suggest" }, ...SUGGESTIONS.map(([prompt, text], index) => el("button", { type: "button", class: "ic-suggestion", onclick: () => this.onPick(text) },
+        el("img", { class: "ic-suggestion-art", alt: "", loading: "lazy", src: artUrl(`suggest-${index}`, { prompt, seed: 100 + index, width: 480, height: 320, detail: 0.6 }) }),
         el("span", { class: "ic-suggestion-text", text }),
         icon("sparkle", "icon-sm ic-suggestion-icon")))));
   }
@@ -77,21 +77,21 @@ export class Thread {
     const grid = el("div", { class: "ic-grid", "data-count": String(message.images.length) }, ...entries.map((entry, index) => this.card(entry, index, message.fresh)));
     grid.style.setProperty("--ar", String(first.width / first.height));
     const { config } = message;
-    const meta = [plural(message.images.length, "image"), `${first.width} × ${first.height}`, modelById(config.model).name, `${message.seconds.toFixed(1)} s`, money(message.cost)].join(" · ");
+    const meta = [plural(message.images.length, "{count} image", "{count} images"), `${first.width} × ${first.height}`, modelById(config.model).name, `${message.seconds.toFixed(1)} s`, money(message.cost)].join(" · ");
     const node = el("article", { class: "ic-msg ic-ai", "data-id": message.id },
       brandAvatar(),
       el("div", { class: "ic-ai-body" },
         el("p", { class: "ic-reply", text: message.reply }),
         grid,
         message.revised && message.revised !== message.prompt && el("details", { class: "ic-revised" },
-          el("summary", {}, icon("wand", "icon-sm"), el("span", { text: "Prompt the model used" })),
+          el("summary", {}, icon("wand", "icon-sm"), el("span", { text: tr("Prompt the model used") })),
           el("p", { text: message.revised })),
         el("div", { class: "ic-foot" },
           el("span", { class: "ic-meta", text: meta }),
           el("span", { class: "ic-foot-actions" },
-            iconButton("retry", "Generate again", () => this.actions.regenerate(message)),
-            iconButton("copy", "Copy prompt", () => this.actions.copyPrompt(message)),
-            iconButton("trash", "Delete this result", () => this.actions.removeMessage(message))))));
+            iconButton("retry", tr("Generate again"), () => this.actions.regenerate(message)),
+            iconButton("copy", tr("Copy prompt"), () => this.actions.copyPrompt(message)),
+            iconButton("trash", tr("Delete this result"), () => this.actions.removeMessage(message))))));
     if (message.fresh) {
       delete message.fresh;
       grid.append(burst());
@@ -108,12 +108,12 @@ export class Thread {
       src: artUrl(image.id, artOptions(message, image)),
     });
     const card = el("figure", { class: fresh ? "ic-card is-fresh" : "ic-card" },
-      el("button", { type: "button", class: "ic-open", "aria-label": "Open image full size", onclick: () => this.actions.open(entry) }, picture),
+      el("button", { type: "button", class: "ic-open", "aria-label": tr("Open image full size"), onclick: () => this.actions.open(entry) }, picture),
       el("figcaption", { class: "ic-tools" },
-        iconButton("fit", "Full size", () => this.actions.open(entry)),
-        iconButton("download", "Download", () => this.actions.download(entry)),
-        iconButton("sparkle", "Variations", () => this.actions.vary(entry)),
-        iconButton("trash", "Remove image", () => this.actions.removeImage(entry))));
+        iconButton("fit", tr("Full size"), () => this.actions.open(entry)),
+        iconButton("download", tr("Download"), () => this.actions.download(entry)),
+        iconButton("sparkle", tr("Variations"), () => this.actions.vary(entry)),
+        iconButton("trash", tr("Remove image"), () => this.actions.removeImage(entry))));
     card.style.aspectRatio = `${image.width} / ${image.height}`;
     card.style.setProperty("--i", String(index));
     return card;

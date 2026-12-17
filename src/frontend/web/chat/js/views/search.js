@@ -1,3 +1,4 @@
+import { locale, tr } from "../core/i18n.js";
 import { logger } from "../core/log.js";
 import { sessionName } from "../core/store.js";
 import { byId, el } from "../ui/dom.js";
@@ -8,7 +9,7 @@ const fold = (text) => String(text).normalize("NFD").replace(/\p{Diacritic}/gu, 
 
 function shortDate(value) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", { day: "numeric", month: "short" });
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(locale(), { day: "numeric", month: "short" });
 }
 
 const DELAY_MS = 200;
@@ -85,7 +86,7 @@ export class SearchDialog {
 
   render() {
     if (!this.matches.length) {
-      this.results.replaceChildren(el("p", { class: "search-empty", text: "No conversations match your search." }));
+      this.results.replaceChildren(el("p", { class: "search-empty", text: tr("No conversations match your search.") }));
       return;
     }
     this.results.replaceChildren(...this.matches.map((session, position) => el("button", {

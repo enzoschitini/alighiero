@@ -1,6 +1,6 @@
 """Ferramentas da Laura Quick: os grupos compartilhados reduzidos à busca direta, sem abrir páginas nem arquivos.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_two_agents.py`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_two_agents.py`.
 """
 
 from collections.abc import Callable

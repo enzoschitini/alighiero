@@ -1,3 +1,4 @@
+import { tr } from "../../js/core/i18n.js";
 import { el } from "../../js/ui/dom.js";
 import { TYPES } from "./schema.js";
 import { TEMPLATES } from "./templates.js";
@@ -48,7 +49,7 @@ function schemaArt() {
     field(20, 140, 170, "object", "invoice"),
     ...rows.map(([type, name], index) => field(240, 28 + index * 56, 190, type, name)),
     field(470, 252, 180, "object", "line_item"),
-    t(20, 336, "Each field has a type, a description and a required switch.", "ps-m"));
+    t(20, 336, tr("Each field has a type, a description and a required switch."), "ps-m"));
 }
 
 function textToJsonArt() {
@@ -56,7 +57,7 @@ function textToJsonArt() {
   const json = [["{", 0], ['"vendor": "Harbor & Pine",', 1], ['"due_date": "2026-12-03",', 1], ['"status": "unpaid",', 1], ['"total": 766.68,', 1], ['"items": [ … 4 ]', 1], ["}", 0]];
   return canvas(
     card(20, 24, 290, 312), card(370, 24, 290, 312),
-    t(38, 54, "Text", "ps-h"), t(388, 54, "JSON", "ps-h"),
+    t(38, 54, tr("Text"), "ps-h"), t(388, 54, "JSON", "ps-h"),
     s("rect", { x: 30, y: 120, width: 270, height: 22, rx: 6, class: "ps-mark" }),
     s("rect", { x: 30, y: 198, width: 270, height: 22, rx: 6, class: "ps-mark" }),
     ...source.map((line, index) => t(40, 84 + index * 26, line, "ps-mono")),
@@ -64,8 +65,8 @@ function textToJsonArt() {
     link("M310 180 H322"), link("M358 180 H370"),
     s("circle", { cx: 340, cy: 180, r: 18, class: "ps-chip" }),
     t(340, 185, "{ }", "ps-mid ps-chip-text"),
-    t(340, 216, "schema", "ps-mid ps-m"),
-    pill(386, 296, 258, "✓ Valid against the schema", "ps-ok-pill"));
+    t(340, 216, tr("schema"), "ps-mid ps-m"),
+    pill(386, 296, 258, tr("✓ Valid against the schema"), "ps-ok-pill"));
 }
 
 function retryArt() {
@@ -78,10 +79,10 @@ function retryArt() {
     t(330, y + 68, note, `ps-mono ${noteCls}`),
   ];
   return canvas(
-    ...attempt(24, "Attempt 1", "Rejected", "ps-err-pill", 10, true, "Input should be ≤ 5", "ps-err"),
-    ...attempt(206, "Attempt 2", "Accepted", "ps-ok-pill", 5, false, "✓ Valid against the schema", "ps-ok"),
+    ...attempt(24, tr("Attempt {number}", { number: 1 }), tr("Rejected"), "ps-err-pill", 10, true, "Input should be ≤ 5", "ps-err"),
+    ...attempt(206, tr("Attempt {number}", { number: 2 }), tr("Accepted"), "ps-ok-pill", 5, false, tr("✓ Valid against the schema"), "ps-ok"),
     link("M340 154 V206"), s("path", { d: "M334 198 L340 206 L346 198", class: "ps-line" }),
-    t(356, 186, "the error goes back to the model", "ps-m"));
+    t(356, 186, tr("the error goes back to the model"), "ps-m"));
 }
 
 function templatesArt() {
@@ -96,59 +97,59 @@ function templatesArt() {
         t(x + 30 + position * 34, 79, TYPES[type].glyph, "ps-glyph"))),
       t(x + 16, 126, template.name, "ps-h"),
       ...wrap(template.hint, 26).map((line, row) => t(x + 16, 152 + row * 20, line, "ps-m")),
-      pill(x + 16, 284, 96, "Load template", "ps-chip-pill"),
+      pill(x + 16, 284, 96, tr("Load template"), "ps-chip-pill"),
     ];
   }));
 }
 
 export const slides = [
-  { title: "Design the shape of your data", art: schemaArt,
-    text: "Build the schema on a visual board: text, numbers, choices, lists and nested objects. Describe each field so the model knows what to look for, and mark it required or optional." },
-  { title: "Paste any text, get clean JSON", art: textToJsonArt,
-    text: "Emails, invoices, reviews, transcripts. A system prompt tells the model how to read the text; the schema decides exactly what comes out." },
-  { title: "Validated, and corrected when it isn’t", art: retryArt,
-    text: "Every result is checked against your schema. If a value is wrong, the model is shown the error and tries again, up to the number of retries you choose." },
-  { title: "Start from a ready-made template", art: templatesArt,
-    text: "Load a complete scenario (a simple example, customer comments or invoice extraction) with text, prompt and schema, then change whatever you like." },
+  { title: tr("Design the shape of your data"), art: schemaArt,
+    text: tr("Build the schema on a visual board: text, numbers, choices, lists and nested objects. Describe each field so the model knows what to look for, and mark it required or optional.") },
+  { title: tr("Paste any text, get clean JSON"), art: textToJsonArt,
+    text: tr("Emails, invoices, reviews, transcripts. A system prompt tells the model how to read the text; the schema decides exactly what comes out.") },
+  { title: tr("Validated, and corrected when it isn’t"), art: retryArt,
+    text: tr("Every result is checked against your schema. If a value is wrong, the model is shown the error and tries again, up to the number of retries you choose.") },
+  { title: tr("Start from a ready-made template"), art: templatesArt,
+    text: tr("Load a complete scenario (a simple example, customer comments or invoice extraction) with text, prompt and schema, then change whatever you like.") },
 ];
 
 const STEPS = [
-  ["Define the schema", "Add fields on the board and set their type, description and whether they are required."],
-  ["Give it a text", "Write or paste the text, or upload a text file, and adjust the system prompt if you want."],
-  ["Run", "The model reads the text and answers in the shape you described."],
-  ["Get valid JSON", "The result is checked against the schema, retried if needed, and shown with its tokens, time and cost."],
+  [tr("Define the schema"), tr("Add fields on the board and set their type, description and whether they are required.")],
+  [tr("Give it a text"), tr("Write or paste the text, or upload a text file, and adjust the system prompt if you want.")],
+  [tr("Run"), tr("The model reads the text and answers in the shape you described.")],
+  [tr("Get valid JSON"), tr("The result is checked against the schema, retried if needed, and shown with its tokens, time and cost.")],
 ];
 
 const USES = [
-  ["Invoices and receipts", "Vendor, dates, line items and totals, copied as printed."],
-  ["Customer feedback", "Sentiment, topics and follow-ups for a whole batch of reviews."],
-  ["Emails and tickets", "Who asked what, how urgent it is and what to do next."],
-  ["Forms and documents", "Turn free-form paperwork into fields your systems accept."],
+  [tr("Invoices and receipts"), tr("Vendor, dates, line items and totals, copied as printed.")],
+  [tr("Customer feedback"), tr("Sentiment, topics and follow-ups for a whole batch of reviews.")],
+  [tr("Emails and tickets"), tr("Who asked what, how urgent it is and what to do next.")],
+  [tr("Forms and documents"), tr("Turn free-form paperwork into fields your systems accept.")],
 ];
 
 const FACTS = [
-  ["Validation", "Output that does not match the schema is never accepted."],
-  ["Retries", "Choose none or up to 3: each retry shows the model what was wrong."],
-  ["Model", "Runs with the model you pick. Each result shows tokens, time and cost."],
-  ["Input", "Paste a text or upload a TXT, MD, CSV, JSON, LOG, HTML or XML file, up to 1 MB."],
-  ["Your draft", "Schema and settings are saved in this browser, so you can pick up where you left off."],
-  ["Schema", "See the JSON Schema generated from your board, and copy the result as JSON."],
+  [tr("Validation"), tr("Output that does not match the schema is never accepted.")],
+  [tr("Retries"), tr("Choose none or up to 3: each retry shows the model what was wrong.")],
+  [tr("Model"), tr("Runs with the model you pick. Each result shows tokens, time and cost.")],
+  [tr("Input"), tr("Paste a text or upload a TXT, MD, CSV, JSON, LOG, HTML or XML file, up to 1 MB.")],
+  [tr("Your draft"), tr("Schema and settings are saved in this browser, so you can pick up where you left off.")],
+  [tr("Schema"), tr("See the JSON Schema generated from your board, and copy the result as JSON.")],
 ];
 
 const grid = (className, items) => el("div", { class: className }, ...items);
 
 export const sections = [
-  { title: "How it works", build: () => el("ol", { class: "ps-steps" }, ...STEPS.map(([title, text], index) => el("li", { class: "ps-step" },
+  { title: tr("How it works"), build: () => el("ol", { class: "ps-steps" }, ...STEPS.map(([title, text], index) => el("li", { class: "ps-step" },
     el("span", { class: "ps-step-num", text: String(index + 1) }),
     el("span", {}, el("strong", { text: title }), el("span", { text }))))) },
-  { title: "Everything you can define", build: () => grid("ps-types", Object.values(TYPES).map((info) => {
+  { title: tr("Everything you can define"), build: () => grid("ps-types", Object.values(TYPES).map((info) => {
     const glyph = el("span", { class: "ps-type-glyph", text: info.glyph });
     glyph.style.setProperty("--c", info.color);
     return el("div", { class: "ps-type" }, glyph, el("span", { class: "ps-type-text" },
       el("strong", { text: info.label }), el("span", { text: info.hint })));
   })) },
-  { title: "Where it fits", build: () => grid("ps-uses", USES.map(([title, text]) => el("div", { class: "ps-use" },
+  { title: tr("Where it fits"), build: () => grid("ps-uses", USES.map(([title, text]) => el("div", { class: "ps-use" },
     el("strong", { text: title }), el("span", { text })))) },
-  { title: "Good to know", build: () => el("dl", { class: "app-card-box" }, ...FACTS.map(([label, text]) =>
+  { title: tr("Good to know"), build: () => el("dl", { class: "app-card-box" }, ...FACTS.map(([label, text]) =>
     el("div", { class: "app-fact" }, el("dt", { text: label }), el("dd", { text })))) },
 ];

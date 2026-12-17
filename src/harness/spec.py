@@ -1,6 +1,6 @@
 """Contrato entre a montagem de agentes e o harness: o que torna um agente diferente de outro.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_agents.py`; confere definições válidas e inválidas.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_agents.py`; confere definições válidas e inválidas.
 """
 
 from __future__ import annotations

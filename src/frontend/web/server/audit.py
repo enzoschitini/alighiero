@@ -1,7 +1,7 @@
 """Auditoria de um turno: cada ação do agente vira uma linha de log (o que ele fez, quanto levou, se falhou).
 
 Como testar, na raiz do repositório (sem custo, sem rede):
-    uv run --with pytest python -m pytest tests/test_web_logging.py
+    uv run --with pytest python -m pytest tests/integration/http/web/test_web_logging.py
 
 Níveis: INFO para o que o agente faz (tools, subagents, chamadas ao modelo, arquivos, resumo de contexto);
 WARNING para ação que falhou e para avisos; DEBUG para eventos de depuração do streaming. O texto da resposta

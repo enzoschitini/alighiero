@@ -14,7 +14,8 @@ const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "
 
 /** Trasforma il Markdown del modello in nodi sicuri: niente script, stili, immagini remote o link non web. */
 export class Markdown {
-  constructor() {
+  constructor({ copyLabel = "Copy code" } = {}) {
+    this.copyLabel = copyLabel;
     this.parser = new Marked({
       gfm: true,
       breaks: true,
@@ -74,7 +75,7 @@ export class Markdown {
       const block = el("div", { class: "code-block" });
       pre.replaceWith(block);
       const head = el("div", { class: "code-head" }, el("span", { text: language }),
-        copyButton("Copy code", () => pre.textContent.replace(/\n$/, "")));
+        copyButton(this.copyLabel, () => pre.textContent.replace(/\n$/, "")));
       block.append(head, pre);
     }
   }

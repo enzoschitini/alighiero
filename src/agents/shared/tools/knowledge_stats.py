@@ -1,7 +1,7 @@
 """Estatísticas das bases de conhecimento em tabelas Markdown, calculadas do registro (sem busca e sem custo).
 
 Como testar, na raiz do repositório (sem custo, sem rede):
-    uv run --with pytest python -m pytest tests/test_knowledge_stats.py
+    uv run --with pytest python -m pytest tests/unit/agents/tools/test_knowledge_stats.py
 """
 
 import logging

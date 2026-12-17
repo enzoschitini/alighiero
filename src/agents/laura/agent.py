@@ -1,6 +1,6 @@
 """Definição da Laura Quick (pesquisa simples e direta): tudo o que este agente escolhe.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_agents.py -k laura`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_agents.py -k laura`.
 Conversar (chama o modelo, com custo): `uv run python -m src.frontend.cli --agent laura`.
 """
 

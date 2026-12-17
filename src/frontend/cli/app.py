@@ -20,7 +20,7 @@ from src.frontend.cli.live_turn import VERBOSITY_LEVELS
 from src.frontend.cli.renderer import Renderer
 from src.frontend.cli.theme import APP_NAME, APP_VERSION
 from src.harness.streaming import AgentStreamer, StreamOptions
-from src.harness.model.catalog import AVAILABLE_MODELS, resolve_choice
+from src.harness.model.catalog import enabled_models, resolve_choice
 from src.harness.results import manage_result_json
 
 
@@ -61,7 +61,7 @@ class ChatCLI:
         self.gateway = gateway
         self.agent_factory = agent_factory
         self.memory = memory
-        self.models = models if models is not None else AVAILABLE_MODELS
+        self.models = models if models is not None else enabled_models()   # só provedores com chave no .env
         self.agent_name = agent_name or getattr(gateway.config, "model_id", "agent")
         self.console = console or Console()
         self.banner = Banner(name, version, self.agent_name)

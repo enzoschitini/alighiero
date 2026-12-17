@@ -1,6 +1,6 @@
 """Textos que valem só para um turno (preferências do usuário, contexto e modos escolhidos por ele) no system prompt.
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_turn_modes.py`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_turn_modes.py`.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """O que o launcher sabe iniciar. Item novo: acrescentar um `Target` em `TARGETS`.
 
-Teste (sem custo): `uv run python -m pytest tests/test_launcher.py`.
+Teste (sem custo): `uv run python -m pytest tests/unit/frontend/launcher/test_launcher.py`.
 """
 
 from dataclasses import dataclass

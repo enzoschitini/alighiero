@@ -7,7 +7,7 @@ Esconde do builder onde ficam os arquivos e como são ligados ao Deep Agents:
   - backend        → monta a pasta de prompts em /prompts/ e o workspace em /workspace/ (WorkspaceAccess)
   - permissions    → /prompts/ só leitura, /workspace/ leitura+escrita, o resto negado (ver workspace.py)
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_prompts.py tests/test_agents.py`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/unit/harness/prompts/test_prompts.py tests/integration/agents/test_agents.py`.
 """
 
 from __future__ import annotations

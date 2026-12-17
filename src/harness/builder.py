@@ -1,6 +1,6 @@
 """AgentBuilder: monta um agente a partir de uma definição (`AgentSpec`).
 
-Teste (sem custo): `uv run --with pytest python -m pytest tests/test_agents.py tests/test_streaming_e2e.py`.
+Teste (sem custo): `uv run --with pytest python -m pytest tests/integration/agents/test_agents.py tests/integration/streaming/test_streaming_e2e.py`.
 """
 
 from __future__ import annotations

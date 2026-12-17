@@ -13,8 +13,9 @@ const PIECES = [
   [".files span", "pop", 60], [".said", "right", 0, 60], [".answer", "left", 0, 130], [".c-term pre", "up", 0, 60],
 
   [".price > p", "up"], [".chrome", "zoom"], [".price li", "up", 60], [".price .actions", "up"],
-  [".eco-side h2, .eco-side > p", "left", 50], [".slab", "flip"],
+    [".eco-side h2, .eco-side > p", "left", 50], [".slab", "flip"],
   [".run .center > *", "up", 50],
+  [".demo-grid > div:first-child > *", "left", 50], [".demo-notes > div", "right", 60],
   [".faq-grid > div:first-child > *", "left", 50], [".faq details", "right", 30],
   [".notes-head", "up"], [".post-card", "up", 70],
   [".maker-photo", "pop"], [".maker-card > div > *", "right", 40],

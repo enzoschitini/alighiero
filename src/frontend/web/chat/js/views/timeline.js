@@ -1,3 +1,4 @@
+import { plural, tr } from "../core/i18n.js";
 import { DEBUG, logger } from "../core/log.js";
 import { el, icon } from "../ui/dom.js";
 
@@ -6,8 +7,6 @@ const log = logger("timeline");
 const KIND_ICON = { skill: "sparkle", todos: "list", async_task: "bot", file: "wrench", code_eval: "wrench", model_call: "bot", summarization: "list" };
 const AGENT_KINDS = new Set(["subagent", "subagent_dynamic"]);
 const TOOL_KINDS = new Set(["tool", "code_eval", "async_task"]);
-
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 /** Blocco "Passaggi" di una risposta: albero delle attività per `parent_id`, pensieri e ragionamento. */
 export class ActivityTimeline {
@@ -19,7 +18,7 @@ export class ActivityTimeline {
     this.hasPrimary = false;
     this.startedAt = performance.now();
     this.reasoningBlock = null;
-    this.title = el("span", { class: "timeline-title", text: "Thinking…" });
+    this.title = el("span", { class: "timeline-title", text: tr("Thinking…") });
     this.head = el("button", { type: "button", class: "timeline-head", "aria-expanded": "true", onclick: () => this.toggle() },
       this.title, icon("chevron", "icon-sm"));
     this.body = el("div", { class: "timeline-body" });
@@ -60,7 +59,7 @@ export class ActivityTimeline {
       }
       this.reveal(event.visibility || "primary");
       if (event.phase === "start" && (event.visibility || "primary") === "primary" && event.label) this.title.textContent = event.label;
-      if (event.phase === "error") this.finish(item, event, event.error || "error");
+      if (event.phase === "error") this.finish(item, event, event.error || tr("error"));
       else if (event.phase === "end" || event.phase === "info") this.finish(item, event, null);
     } catch (error) {
       log.error("step not rendered", event, error);
@@ -70,7 +69,7 @@ export class ActivityTimeline {
   create(event) {
     const isAgent = AGENT_KINDS.has(event.kind);
     const iconName = isAgent ? "bot" : KIND_ICON[event.kind] || (/search/.test(event.name || "") ? "globe" : "wrench");
-    const label = el("span", { class: "step-label", text: event.label || (isAgent ? "working" : "in use") });
+    const label = el("span", { class: "step-label", text: event.label || (isAgent ? tr("working") : tr("in use")) });
     const time = el("span", { class: "step-time" });
     const state = el("span", { class: "step-state" }, el("span", { class: "spinner" }));
     const row = el("div", { class: "step" },
@@ -101,7 +100,7 @@ export class ActivityTimeline {
   thought(text) {
     try {
       if (!text.trim()) return;
-      this.fold("Interim note", "sparkle", "primary").append(this.markdown.render(text));
+      this.fold(tr("Interim note"), "sparkle", "primary").append(this.markdown.render(text));
       this.counts.notes += 1;
     } catch (error) {
       log.error("interim note not rendered", error);
@@ -111,7 +110,7 @@ export class ActivityTimeline {
   reasoning(id, delta) {
     try {
       if (this.reasoningBlock?.id !== id) {
-        const body = this.fold("Reasoning", "clock", "secondary");
+        const body = this.fold(tr("Reasoning"), "clock", "secondary");
         body.classList.add("plain");
         this.reasoningBlock = { id, body };
       }
@@ -124,9 +123,9 @@ export class ActivityTimeline {
   summary() {
     const seconds = ((performance.now() - this.startedAt) / 1000).toFixed(1);
     const parts = [];
-    if (this.counts.agents) parts.push(plural(this.counts.agents, "subagent", "subagents"));
-    if (this.counts.tools) parts.push(plural(this.counts.tools, "tool", "tools"));
-    if (!parts.length) parts.push("Steps");
+    if (this.counts.agents) parts.push(plural(this.counts.agents, "{count} subagent", "{count} subagents"));
+    if (this.counts.tools) parts.push(plural(this.counts.tools, "{count} tool", "{count} tools"));
+    if (!parts.length) parts.push(tr("Steps"));
     return [...parts, `${seconds} s`].join(" · ");
   }
 

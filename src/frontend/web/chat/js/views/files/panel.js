@@ -1,4 +1,5 @@
 import { parseCsv } from "../../core/csv.js";
+import { tr } from "../../core/i18n.js";
 import { logger } from "../../core/log.js";
 import { copyButton } from "../../ui/clipboard.js";
 import { segmented } from "../../ui/controls.js";
@@ -9,7 +10,14 @@ const log = logger("file-panel");
 const MAX_ROWS = 500;
 const TEXTUAL = new Set(["html", "text", "csv"]);
 const WITH_SOURCE = new Set(["html", "csv"]);
-const VIEWS = [["preview", "Preview"], ["source", "Code"]];
+const VIEWS = [["preview", tr("Preview")], ["source", tr("Code")]];
+
+/** O texto de um anexo estático (servido junto com a página, fora de `/api/files/`). */
+async function staticText(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.text();
+}
 
 /** Pannello laterale che mostra un allegato. `api` legge il contenuto; `sanitize` ripulisce l'HTML del Word. */
 export class FilePanel {
@@ -55,15 +63,15 @@ export class FilePanel {
   header(file) {
     const tools = el("div", { class: "file-tools" });
     if (WITH_SOURCE.has(file.kind)) {
-      tools.append(segmented("File view", VIEWS, this.view, (view) => {
+      tools.append(segmented(tr("File view"), VIEWS, this.view, (view) => {
         this.view = view;
         this.draw();
       }));
     }
-    if (TEXTUAL.has(file.kind)) tools.append(copyButton("Copy contents", () => this.text ?? "", "icon-btn"));
+    if (TEXTUAL.has(file.kind)) tools.append(copyButton(tr("Copy contents"), () => this.text ?? "", "icon-btn"));
     tools.append(
-      el("a", { class: "icon-btn", href: downloadUrl(file), download: file.name, "aria-label": "Download", title: "Download" }, icon("download")),
-      iconButton("x", "Close file", "icon-btn file-close", () => this.close()));
+      el("a", { class: "icon-btn", href: downloadUrl(file), download: file.name, "aria-label": tr("Download"), title: tr("Download") }, icon("download")),
+      iconButton("x", tr("Close file"), "icon-btn file-close", () => this.close()));
     return el("header", { class: "file-header" },
       el("div", { class: "file-title" },
         el("h2", { text: file.name, title: file.path || file.name }), el("span", { text: extension(file) })),
@@ -73,7 +81,7 @@ export class FilePanel {
   async draw() {
     const current = ++this.request;
     const file = this.file;
-    this.message("Loading…");
+    this.message(tr("Loading…"));
     try {
       const content = await this.content(file);
       if (current !== this.request) return;
@@ -81,17 +89,17 @@ export class FilePanel {
     } catch (error) {
       if (current !== this.request) return;
       log.error("content unavailable", file, error);
-      this.message(`Can't show the file: ${error.message}`, file);
+      this.message(tr("Can't show the file: {error}", { error: error.message }), file);
     }
   }
 
   message(text, file) {
     this.body.replaceChildren(el("div", { class: "file-message" }, el("p", { text }),
-      file && el("a", { class: "btn", href: downloadUrl(file), download: file.name, text: "Download file" })));
+      file && el("a", { class: "btn", href: downloadUrl(file), download: file.name, text: tr("Download file") })));
   }
 
   async content(file) {
-    if (TEXTUAL.has(file.kind)) this.text = this.text ?? await this.api.fileText(file.id);
+    if (TEXTUAL.has(file.kind)) this.text = this.text ?? await (file.url ? staticText(file.url) : this.api.fileText(file.id));
     if (this.view === "source") return [this.source()];
     if (file.kind === "html") return [this.frame(file, "allow-scripts")];
     if (file.kind === "text") return [this.source()];
@@ -105,20 +113,22 @@ export class FilePanel {
   }
 
   frame(file, sandbox) {
+    // Um anexo estático (`file.url`) entra por `srcdoc`: a página do chat não pode ser posta num iframe por URL.
     return el("iframe", {
-      class: `file-frame ${file.kind}`, src: `/api/files/${encodeURIComponent(file.id)}`, title: file.name,
+      class: `file-frame ${file.kind}`, title: file.name,
+      src: file.url ? undefined : `/api/files/${encodeURIComponent(file.id)}`, srcdoc: file.url ? this.text : undefined,
       sandbox, referrerpolicy: "no-referrer",
     });
   }
 
   table() {
     const { rows, truncated } = parseCsv(this.text, MAX_ROWS + 1);
-    if (!rows.length) return [el("div", { class: "file-message" }, el("p", { text: "The file is empty." }))];
+    if (!rows.length) return [el("div", { class: "file-message" }, el("p", { text: tr("The file is empty.") }))];
     const [head, ...body] = rows;
     const table = el("div", { class: "file-table" }, el("table", {},
       el("thead", {}, el("tr", {}, ...head.map((text) => el("th", { text, scope: "col" })))),
       el("tbody", {}, ...body.map((cells) => el("tr", {}, ...cells.map((text) => el("td", { text })))))));
-    return truncated ? [table, el("p", { class: "file-note", text: `Showing the first ${MAX_ROWS} rows. Download the file to see them all.` })] : [table];
+    return truncated ? [table, el("p", { class: "file-note", text: tr("Showing the first {count} rows. Download the file to see them all.", { count: MAX_ROWS }) })] : [table];
   }
 
   async pdf(file) {
@@ -126,13 +136,13 @@ export class FilePanel {
     return [
       this.frame(file),
       el("p", { class: "file-note" }, el("a", {
-        href: `/api/files/${encodeURIComponent(file.id)}`, target: "_blank", rel: "noopener", text: "Open the PDF in a new tab",
+        href: `/api/files/${encodeURIComponent(file.id)}`, target: "_blank", rel: "noopener", text: tr("Open the PDF in a new tab"),
       })),
     ];
   }
 
   async word(file) {
-    if (!/\.docx$/i.test(file.name)) throw new Error("preview only works with .docx files");
+    if (!/\.docx$/i.test(file.name)) throw new Error(tr("preview only works with .docx files"));
     const { html } = await this.api.filePreview(file.id);
     return [el("div", { class: "file-document answer" }, this.sanitize(html))];
   }
