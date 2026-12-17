@@ -1,0 +1,568 @@
+{
+  "runs": [
+    {
+      "run_id": "2026-12-17-1201-15b4f69",
+      "date": "2026-12-17T12:01:46",
+      "commit": "15b4f69",
+      "commit_full": "15b4f691857153587295995650ca606f08782bf2",
+      "score": 85,
+      "dimensions": {
+        "tests": 96,
+        "architecture": 92,
+        "security": 64,
+        "maintain": 76,
+        "deps": 94,
+        "frontend": 100,
+        "docs": 74
+      },
+      "tests": {
+        "passed": 432,
+        "failed": 0,
+        "skipped": 2,
+        "duration_s": 182.0
+      },
+      "findings": {
+        "advisory:orjson": {
+          "title": "orjson 3.12.0 tem 4 alertas e ainda não há versão corrigida",
+          "severity": "critical",
+          "dimension": "security",
+          "penalty": 14,
+          "location": "uv.lock",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "advisory:pyasn1": {
+          "title": "pyasn1 0.6.4 tem 4 alertas de negação de serviço; a 0.6.5 corrige",
+          "severity": "critical",
+          "dimension": "security",
+          "penalty": 14,
+          "location": "uv.lock",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "advisory:wcmatch": {
+          "title": "wcmatch 11.0.1 tem um alerta de lentidão em padrões com vários *; a 11.2 corrige",
+          "severity": "critical",
+          "dimension": "security",
+          "penalty": 8,
+          "location": "uv.lock",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "hotspot:src/frontend/web/server/app.py": {
+          "title": "app.py: do_POST roteia 15 endpoints numa cadeia de if (complexidade 46)",
+          "severity": "warning",
+          "dimension": "maintain",
+          "penalty": 6.0,
+          "location": "src/frontend/web/server/app.py:373",
+          "effort": "M",
+          "origin": "medição"
+        },
+        "hotspot:src/frontend/web/server/chat_service.py": {
+          "title": "chat_service.py: ChatService._run concentra o turno inteiro (complexidade 22)",
+          "severity": "warning",
+          "dimension": "maintain",
+          "penalty": 6.0,
+          "location": "src/frontend/web/server/chat_service.py:363",
+          "effort": "M",
+          "origin": "medição"
+        },
+        "review:laura-missing-injection-guard": {
+          "title": "A laura lê páginas da web sem a regra contra prompt injection",
+          "severity": "warning",
+          "dimension": "security",
+          "penalty": 0.0,
+          "location": "src/agents/laura/prompts/rules/03_fontes.md:6",
+          "effort": "S",
+          "origin": "revisão"
+        },
+        "review:parser-cases-outside-suite": {
+          "title": "99 casos de contrato do parser rodam só à mão, fora da suíte",
+          "severity": "warning",
+          "dimension": "tests",
+          "penalty": 0.0,
+          "location": "src/applications/parser/test/json_to_model_cases.py:1",
+          "effort": "M",
+          "origin": "revisão"
+        },
+        "coverage:below-target": {
+          "title": "Cobertura de 61%, puxada para baixo pelo parser e pelos pacotes fora das camadas",
+          "severity": "warning",
+          "dimension": "tests",
+          "penalty": 4.5,
+          "location": "src",
+          "effort": "L",
+          "origin": "medição"
+        },
+        "dep-major:pinecone": {
+          "title": "pinecone travado em <8; a versão atual é a 11",
+          "severity": "warning",
+          "dimension": "deps",
+          "penalty": 4,
+          "location": "pyproject.toml",
+          "effort": "M",
+          "origin": "medição"
+        },
+        "pricing:gpt-transcribe": {
+          "title": "gpt-transcribe não tem preço, mas a transcrição também não registra custo",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 4,
+          "location": "src/frontend/web/server/transcription.py:15",
+          "effort": "M",
+          "origin": "medição"
+        },
+        "entry-point:src/applications/parser/json_to_model.py": {
+          "title": "json_to_model.py não roda pelo botão Play",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 2,
+          "location": "src/applications/parser/json_to_model.py:25",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "entry-point:src/applications/parser/logging_setup.py": {
+          "title": "logging_setup.py não roda pelo botão Play",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 2,
+          "location": "src/applications/parser/logging_setup.py:13",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "entry-point:src/applications/parser/parser.py": {
+          "title": "parser.py não roda pelo botão Play",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 2,
+          "location": "src/applications/parser/parser.py:20",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "entry-point:src/storage/migrate_src_data.py": {
+          "title": "migrate_src_data.py não roda pelo botão Play",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 2,
+          "location": "src/storage/migrate_src_data.py:18",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "prompt-diff:rules/02_fluxo_de_trabalho.md": {
+          "title": "Prompt diferente entre os agentes: rules/02_fluxo_de_trabalho.md",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 2,
+          "location": "src/agents/laura/prompts/rules/02_fluxo_de_trabalho.md · src/agents/laura_deep/prompts/rules/02_fluxo_de_trabalho.md",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "prompt-diff:rules/03_fontes.md": {
+          "title": "03_fontes.md: a laura não tem o aviso contra instruções vindas da web",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 2,
+          "location": "src/agents/laura/prompts/rules/03_fontes.md · src/agents/laura_deep/prompts/rules/03_fontes.md",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "prompt-diff:rules/08_subagentes.md": {
+          "title": "Prompt diferente entre os agentes: rules/08_subagentes.md",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 2,
+          "location": "src/agents/laura/prompts/rules/08_subagentes.md · src/agents/laura_deep/prompts/rules/08_subagentes.md",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "prompt-diff:rules/09_workflow.md": {
+          "title": "Prompt diferente entre os agentes: rules/09_workflow.md",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 2,
+          "location": "src/agents/laura/prompts/rules/09_workflow.md · src/agents/laura_deep/prompts/rules/09_workflow.md",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "prompt-diff:rules/10_base_de_conhecimento.md": {
+          "title": "Prompt diferente entre os agentes: rules/10_base_de_conhecimento.md",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 2,
+          "location": "src/agents/laura/prompts/rules/10_base_de_conhecimento.md · src/agents/laura_deep/prompts/rules/10_base_de_conhecimento.md",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "prompt-diff:skills/simple-research/SKILL.md": {
+          "title": "Prompt diferente entre os agentes: skills/simple-research/SKILL.md",
+          "severity": "warning",
+          "dimension": "docs",
+          "penalty": 2,
+          "location": "src/agents/laura/prompts/skills/simple-research/SKILL.md · src/agents/laura_deep/prompts/skills/simple-research/SKILL.md",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "layer-debt": {
+          "title": "25 imports proibidos conhecidos (dívida listada)",
+          "severity": "improvement",
+          "dimension": "architecture",
+          "penalty": 7.5,
+          "location": "tests/architecture/test_layers.py",
+          "effort": "L",
+          "origin": "medição"
+        },
+        "dep-minor": {
+          "title": "5 dependências com versão minor ou patch nova",
+          "severity": "improvement",
+          "dimension": "deps",
+          "penalty": 2.5,
+          "location": "uv.lock",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "stale-docs:README.md": {
+          "title": "README.md cita 1 caminhos que não existem mais",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1.5,
+          "location": "README.md:159",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "stale-docs:src/CLAUDE.md": {
+          "title": "src/CLAUDE.md cita 7 caminhos que não existem mais",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1.5,
+          "location": "src/CLAUDE.md:8",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "stale-docs:src/frontend/tracing/README.md": {
+          "title": "src/frontend/tracing/README.md cita 3 caminhos que não existem mais",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1.5,
+          "location": "src/frontend/tracing/README.md:3",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "stale-docs:src/harness/tracing/README.md": {
+          "title": "src/harness/tracing/README.md cita 2 caminhos que não existem mais",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1.5,
+          "location": "src/harness/tracing/README.md:3",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "large-file:src/harness/tracing/repository.py": {
+          "title": "repository.py tem 1032 linhas de código",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.5,
+          "location": "src/harness/tracing/repository.py",
+          "effort": "M",
+          "origin": "medição"
+        },
+        "english-ui:src/agents/laura_deep/eval/run.py": {
+          "title": "Texto para o usuário em português em run.py",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1,
+          "location": "src/agents/laura_deep/eval/run.py:142",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "english-ui:src/applications/parser/json_to_model.py": {
+          "title": "Texto para o usuário em português em json_to_model.py",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1,
+          "location": "src/applications/parser/json_to_model.py:416",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "english-ui:src/applications/parser/logging_setup.py": {
+          "title": "Texto para o usuário em português em logging_setup.py",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1,
+          "location": "src/applications/parser/logging_setup.py:24",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "english-ui:src/applications/parser/parser.py": {
+          "title": "Texto para o usuário em português em parser.py",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1,
+          "location": "src/applications/parser/parser.py:109",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "english-ui:src/harness/memory/storage/storage_memory.py": {
+          "title": "Texto para o usuário em português em storage_memory.py",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1,
+          "location": "src/harness/memory/storage/storage_memory.py:178",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "english-ui:src/harness/model/model_config.py": {
+          "title": "Texto para o usuário em português em model_config.py",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1,
+          "location": "src/harness/model/model_config.py:25",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "english-ui:src/harness/toolkit/build_toolkit.py": {
+          "title": "Texto para o usuário em português em build_toolkit.py",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1,
+          "location": "src/harness/toolkit/build_toolkit.py:36",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "english-ui:src/harness/tracing/backfill_costs.py": {
+          "title": "Texto para o usuário em português em backfill_costs.py",
+          "severity": "improvement",
+          "dimension": "docs",
+          "penalty": 1,
+          "location": "src/harness/tracing/backfill_costs.py:256",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/agents/shared/tools/tavily.py": {
+          "title": "1 função acima da complexidade 15 em tavily.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/agents/shared/tools/tavily.py:102",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/applications/parser/json_to_model.py": {
+          "title": "2 funçãoões acima da complexidade 15 em json_to_model.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/applications/parser/json_to_model.py:265",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/extract/converters/docx_converter.py": {
+          "title": "1 função acima da complexidade 15 em docx_converter.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/extract/converters/docx_converter.py:128",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/extract/converters/html_converter.py": {
+          "title": "2 funçãoões acima da complexidade 15 em html_converter.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/extract/converters/html_converter.py:100",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/extract/converters/pptx_converter.py": {
+          "title": "1 função acima da complexidade 15 em pptx_converter.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/extract/converters/pptx_converter.py:51",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/extract/converters/text_converter.py": {
+          "title": "2 funçãoões acima da complexidade 15 em text_converter.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/extract/converters/text_converter.py:138",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/frontend/cli/live_turn.py": {
+          "title": "1 função acima da complexidade 15 em live_turn.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/frontend/cli/live_turn.py:177",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/frontend/cli/renderer.py": {
+          "title": "1 função acima da complexidade 15 em renderer.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/frontend/cli/renderer.py:49",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/frontend/tracing/dev_seed.py": {
+          "title": "3 funçãoões acima da complexidade 15 em dev_seed.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/frontend/tracing/dev_seed.py:172",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/frontend/tracing/smoke/runner.py": {
+          "title": "3 funçãoões acima da complexidade 15 em runner.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/frontend/tracing/smoke/runner.py:191",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/model/metrics_callback.py": {
+          "title": "2 funçãoões acima da complexidade 15 em metrics_callback.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/model/metrics_callback.py:22",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/streaming/actions/callbacks.py": {
+          "title": "1 função acima da complexidade 15 em callbacks.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/streaming/actions/callbacks.py:158",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/streaming/actions/classifier.py": {
+          "title": "1 função acima da complexidade 15 em classifier.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/streaming/actions/classifier.py:35",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/streaming/actions/labels.py": {
+          "title": "1 função acima da complexidade 15 em labels.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/streaming/actions/labels.py:47",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/streaming/actions/stream_parser.py": {
+          "title": "1 função acima da complexidade 15 em stream_parser.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/streaming/actions/stream_parser.py:42",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/streaming/actions/summarize.py": {
+          "title": "1 função acima da complexidade 15 em summarize.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/streaming/actions/summarize.py:69",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/streaming/response/streamer.py": {
+          "title": "1 função acima da complexidade 15 em streamer.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/streaming/response/streamer.py:55",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/streaming/streamer.py": {
+          "title": "1 função acima da complexidade 15 em streamer.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/streaming/streamer.py:242",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/tracing/collector.py": {
+          "title": "1 função acima da complexidade 15 em collector.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/tracing/collector.py:111",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/tracing/documents.py": {
+          "title": "5 funçãoões acima da complexidade 15 em documents.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/tracing/documents.py:77",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/tracing/repository.py": {
+          "title": "15 funçãoões acima da complexidade 15 em repository.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/tracing/repository.py:249",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/tracing/serialize.py": {
+          "title": "1 função acima da complexidade 15 em serialize.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/tracing/serialize.py:50",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/tracing/store.py": {
+          "title": "1 função acima da complexidade 15 em store.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/tracing/store.py:77",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/harness/tracing/tracer.py": {
+          "title": "1 função acima da complexidade 15 em tracer.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/harness/tracing/tracer.py:56",
+          "effort": "S",
+          "origin": "medição"
+        },
+        "complex:src/logging/console_handler.py": {
+          "title": "1 função acima da complexidade 15 em console_handler.py",
+          "severity": "improvement",
+          "dimension": "maintain",
+          "penalty": 1.0,
+          "location": "src/logging/console_handler.py:90",
+          "effort": "S",
+          "origin": "medição"
+        }
+      }
+    }
+  ]
+}

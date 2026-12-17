@@ -1,0 +1,63 @@
+{
+  "repo_name": "alighiero",
+  "threshold": 70,
+  "dimensions": [
+    {"id": "tests", "name": "Testes", "weight": 0.20},
+    {"id": "architecture", "name": "Arquitetura", "weight": 0.20},
+    {"id": "security", "name": "Segurança", "weight": 0.15},
+    {"id": "maintain", "name": "Manutenibilidade", "weight": 0.15},
+    {"id": "deps", "name": "Dependências", "weight": 0.10},
+    {"id": "frontend", "name": "Frontend", "weight": 0.10},
+    {"id": "docs", "name": "Docs e convenções", "weight": 0.10}
+  ],
+  "tests": {
+    "command": ["uv", "run", "python", "-m", "pytest", "-q", "-p", "no:cacheprovider"],
+    "coverage_source": "src",
+    "coverage_target": 70,
+    "timeout_s": 1200
+  },
+  "code": {
+    "root": "src",
+    "exclude": ["src/docs", "src/data", "vendor", "__pycache__", "/test/"],
+    "packages_layers_rule": "tests/architecture/test_layers.py"
+  },
+  "hotspots": {
+    "days": 90,
+    "zone": {"churn": 8, "complexity": 20},
+    "function_complexity_limit": 15,
+    "file_lines_limit": 800,
+    "top": 25
+  },
+  "dependencies": {
+    "outdated": true,
+    "audit": true,
+    "vendored": ["src/frontend/web/chat/vendor"]
+  },
+  "penalty_caps": {
+    "complex": 10, "large-file": 5, "english-ui": 4, "stale-docs": 4, "prompt-diff": 8,
+    "entry-point": 6, "dep-major": 12, "hotspot": 18, "csp": 12, "tests-failing": 40, "advisory": 40, "pricing": 12
+  },
+  "checks": [
+    "layers", "harness-names", "loose-packages", "entry-points", "prompt-parity", "pricing",
+    "app-registry", "i18n", "csp", "no-cdn", "english-ui", "tracing-check", "lock", "stale-docs"
+  ],
+  "project": {
+    "prompt_pairs": [["src/agents/laura/prompts", "src/agents/laura_deep/prompts"]],
+    "pricing_file": "src/harness/model/pricing.py",
+    "pricing_table": "DEFAULT_PRICES",
+    "model_catalog": "src/harness/model/catalog.py",
+    "model_scan_exclude": ["src/docs", "/test/", "dev_seed.py"],
+    "model_scan_ignore": ["falso", "fake", "test", "free", "paid"],
+    "app_catalog": "src/applications/catalog.py",
+    "app_runners": "src/frontend/web/server/applications.py",
+    "app_registry_js": "src/frontend/web/chat/apps/registry.js",
+    "i18n_module": "src.frontend.web.i18n",
+    "i18n_languages": ["pt", "it"],
+    "chat_dir": "src/frontend/web/chat",
+    "frontend_dirs": ["src/frontend/web/chat", "src/frontend/tracing/src", "src/frontend/website"],
+    "english_ui_dirs": ["src/frontend", "src/harness", "src/agents", "src/applications"],
+    "tracing_check": ["uv", "run", "python", "-m", "src.frontend.tracing", "--check"],
+    "font": "src/frontend/web/chat/fonts/inter-latin.woff2",
+    "stale_doc_files": ["src/CLAUDE.md", "README.md", "src/*/README.md", "src/*/*/README.md"]
+  }
+}

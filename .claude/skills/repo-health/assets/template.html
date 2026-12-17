@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saúde do repositório · alighiero</title>
+<!--
+  Mockup do relatório de saúde do repositório.
+  Contrato: tudo o que varia entre execuções está no bloco JSON #report-data.
+  O resto do arquivo (CSS + renderizador) é fixo: o plugin só gera o JSON.
+
+  Design: a moldura segue a landing page (frontend/website/css/site.css) e a parte
+  estatística segue o dashboard do tracing (frontend/tracing/src/css: tokens, .kpi,
+  .badge, .ch-*, table.t, .seg, .tip). Tokens copiados de 00_tokens.css.
+-->
+<style>
+  /* Fonte do app. No relatório gerado, o plugin deve embutir a fonte (base64) para o arquivo ficar autocontido. */
+  @font-face { font-family: "Inter"; src: url(__FONT__) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+  :root {
+    color-scheme: light dark;
+    /* ---- tokens da web/tracing (00_tokens.css) ---- */
+    --bg: light-dark(#ffffff, #191919);
+    --side: light-dark(#f9f9f9, #1f1f1f);
+    --raised: light-dark(#ffffff, #303030);
+    --overlay: light-dark(#ffffff, #2a2a2a);
+    --code: light-dark(#f7f7f7, #141414);
+    --text: light-dark(#131313, #ffffffed);
+    --text-2: light-dark(#383838, #c2c2c2);
+    --muted: light-dark(#0000008c, #ffffff91);
+    --faint: light-dark(#00000066, #ffffff66);
+    --hover: light-dark(#0000000d, #ffffff13);
+    --active: light-dark(#00000014, #ffffff21);
+    --line: light-dark(#0000001a, #ffffff14);
+    --line-strong: light-dark(#00000029, #ffffff29);
+    --shadow: light-dark(#00000013, #00000033);
+    --accent: #d97757;
+    --brand: #c6613f;
+    --chart: light-dark(#2a78d6, #3987e5);
+    --link: light-dark(#1757ac, #6aabf1);
+    --err: light-dark(#b42318, #ff8a80);
+    --err-bg: light-dark(#b4231814, #ff8a801a);
+    --ok: light-dark(#17795a, #5fd3a4);
+    --warn: light-dark(#9a5b00, #f0b95a);
+    --info: light-dark(#1757ac, #6aabf1);
+    --ok-soft: color-mix(in srgb, var(--ok) 15%, transparent);
+    --err-soft: var(--err-bg);
+    --warn-soft: color-mix(in srgb, var(--warn) 16%, transparent);
+    --info-soft: color-mix(in srgb, var(--info) 14%, transparent);
+    --c1: var(--chart);
+    --c2: light-dark(#d97757, #e8916f);
+
+    /* ---- landing page (site.css) ---- */
+    --page: light-dark(#f4f4f4, #1a1a1a);
+    --card: light-dark(#ffffff, #212121);
+    --inset: light-dark(#f7f7f7, #1b1b1b);
+    --soft: light-dark(#383838, #dcdcdc);
+    --ink: #141414;
+    --lilac: #d8aef5; --green: #62c885; --amber: #e4b866; --blue: #73b6ff; --pink: #f3a4bd;
+
+    --sans: "Inter Variable", "Inter", system-ui, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 400 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  h1, h2, h3, h4, p { margin: 0; text-wrap: pretty; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .wrap { width: min(100%, 1232px); margin-inline: auto; padding-inline: clamp(18px, 4vw, 32px); }
+
+  /* ---- menu fixo (landing .nav) ---- */
+  .nav { position: fixed; z-index: 40; inset: 0 0 auto; width: min(100%, 1232px); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(18px, 4vw, 32px); }
+  .nav::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; top: 0; height: 76px; background: linear-gradient(color-mix(in srgb, var(--page) 96%, transparent) 55%, transparent); }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 1.05rem; letter-spacing: -.03em; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .brand i { width: 22px; height: 22px; border-radius: 7px; background: var(--lilac); display: grid; place-items: center; font: 700 .7rem var(--sans); color: var(--ink); font-style: normal; }
+  .nav > nav { display: flex; padding: 3px; background: color-mix(in srgb, var(--card) 90%, transparent); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(12px); overflow-x: auto; scrollbar-width: none; }
+  .nav > nav a { padding: 6px 11px; border-radius: 999px; font-size: .8rem; color: var(--soft); text-decoration: none; white-space: nowrap; }
+  .nav > nav a:hover { background: var(--hover); color: var(--text); }
+  .tools { display: flex; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+  .pill:hover { background: var(--hover); }
+  .nav > nav a.on { background: var(--text); color: var(--bg); }
+  .nav > nav a .n { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 6px; padding: 0 5px; border-radius: 99px; background: var(--err-soft); color: var(--err); font-size: .68rem; font-weight: 700; }
+  .nav > nav a.on .n { background: var(--err); color: var(--bg); }
+  @media (max-width: 1440px) { .brand span { display: none; } }
+  /* Telas estreitas: o menu desce para uma segunda linha e rola na horizontal */
+  @media (max-width: 1180px) {
+    .nav { flex-wrap: wrap; }
+    .nav > nav { order: 3; width: 100%; }
+    .nav::before { height: 124px; }
+  }
+
+  /* ---- páginas: uma seção por vez, escolhida pelo hash da URL ---- */
+  .page { display: none; padding-top: 104px; min-height: calc(100vh - 120px); animation: page-in .18s ease both; }
+  .page.active { display: block; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(4px); } }
+  @media (max-width: 1180px) { .page { padding-top: 148px; } }
+  .pager { display: flex; justify-content: space-between; gap: 14px; margin-top: 48px; }
+  .pager a { flex: 1; max-width: 340px; display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); text-decoration: none; }
+  .pager a:hover { border-color: var(--line-strong); background: var(--hover); }
+  .pager a small { color: var(--muted); font-size: 12px; }
+  .pager a b { font-weight: 600; letter-spacing: -.02em; font-size: 1.05rem; }
+  .pager a.next { margin-left: auto; text-align: right; }
+
+  /* prioridades na visão geral */
+  .prio { list-style: none; margin: 0; padding: 0; }
+  .prio li a { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 11px 18px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .prio li:last-child a { border-bottom: 0; }
+  .prio li a:hover { background: var(--hover); }
+  .prio .title { display: block; color: var(--text); font-weight: 600; }
+  .prio .loc { display: block; color: var(--muted); font: 12px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-foot { display: flex; justify-content: flex-end; padding: 10px 18px 14px; border-top: 1px solid var(--line); }
+  .card-foot a { font-size: 12.5px; font-weight: 500; color: var(--link); text-decoration: none; }
+  @media (max-width: 760px) { .prio li a { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---- abertura (landing .hero) ---- */
+  .hero { padding: 16px 0 36px; text-align: center; }
+  .run-badge { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; padding: 5px 16px 5px 5px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); font-size: .74rem; font-weight: 500; color: var(--soft); }
+  .run-badge b { background: var(--text); color: var(--bg); border-radius: 999px; padding: 2px 10px; }
+  .run-badge.sim b { background: var(--amber); color: var(--ink); }
+  .hero h1 { margin-top: 22px; font-size: clamp(2.6rem, 6.4vw, 5.2rem); font-weight: 500; letter-spacing: -.06em; line-height: 1; }
+  .hero .sub { max-width: 44rem; margin: 18px auto 0; font-size: clamp(1rem, 1.3vw, 1.1rem); color: var(--soft); }
+  .hero .meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 16px; font-size: .8rem; color: var(--muted); }
+
+  /* ---- seções (landing h2, menor) ---- */
+  .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+  .sec-head h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 500; letter-spacing: -.05em; line-height: 1.05; }
+  .sec-head p { margin-top: 10px; max-width: 40rem; color: var(--soft); font-size: .92rem; }
+  .eyebrow { font: 600 .68rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+  /* ---- cartões (tracing .card + raio da landing) ---- */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; min-width: 0; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 16px 18px 0; }
+  .card-head h3 { font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; }
+  .card-head .hint { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .card-body { padding: 12px 18px 18px; }
+  .grid { display: grid; gap: 14px; }
+  .g-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .db-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 14px; }
+  @media (max-width: 1000px) { .g-hero, .g-2 { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---- placa do score (landing .slab) ---- */
+  .slab { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 330px; padding: 26px 28px; border-radius: 26px; color: var(--ink);
+    background: linear-gradient(#0000000f 1px, #0000 1px) 0 0/32px 32px, linear-gradient(90deg, #0000000f 1px, #0000 1px) 0 0/32px 32px, var(--c, var(--lilac)); }
+  .slab header { display: flex; justify-content: space-between; font: 600 .68rem var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+  .slab header span:first-child { padding: 5px 11px; border-radius: 999px; background: #00000017; }
+  .slab .big { font-size: clamp(5rem, 9vw, 7.5rem); font-weight: 600; letter-spacing: -.07em; line-height: .9; margin-top: 18px; }
+  .slab .big small { font-size: .28em; letter-spacing: -.02em; font-weight: 500; opacity: .6; margin-left: 6px; }
+  .slab .slab-delta { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 11px; border-radius: 999px; background: #00000017; font-size: .8rem; font-weight: 600; width: fit-content; }
+  .slab .gauge { position: relative; height: 8px; border-radius: 4px; background: #0000001f; margin-top: 22px; }
+  .slab .gauge span { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--ink); }
+  .slab .gauge i { position: absolute; top: -5px; bottom: -5px; border-left: 1.5px dashed var(--ink); opacity: .6; }
+  .slab .scale { display: flex; justify-content: space-between; font: 500 .68rem var(--mono); margin-top: 6px; opacity: .7; }
+  .slab p { margin-top: 16px; font-size: .9rem; line-height: 1.55; color: #000000c4; }
+
+  /* ---- KPI (tracing .kpi) ---- */
+  .kpi { padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; border-radius: 14px; }
+  .kpi .label { color: var(--muted); font-size: 13px; }
+  .kpi .value { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 26px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .kpi .sub { color: var(--muted); font-size: 12.5px; }
+  .kpi.err .value > span:first-child { color: var(--err); }
+  .db-delta { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .db-delta.good { color: var(--ok); }
+  .db-delta.bad { color: var(--err); }
+  .db-delta.neutral { color: var(--muted); }
+
+  /* ---- badges (tracing .badge) ---- */
+  .badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 10px 0 7px; border-radius: 99px; font-size: 12px; font-weight: 500; background: var(--active); color: var(--text-2); white-space: nowrap; }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.err { background: var(--err-soft); color: var(--err); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.info { background: var(--info-soft); color: var(--info); }
+  .badge .ico { width: 13px; height: 13px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 7px; background: var(--hover); font-size: 12px; color: var(--text-2); white-space: nowrap; }
+  .chip.strong { background: var(--text); color: var(--bg); font-weight: 600; }
+  .ico { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---- controles (tracing .btn, .seg, .select, .input.search) ---- */
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font-size: 12.5px; font-weight: 500; }
+  .btn:hover { background: var(--hover); }
+  .seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--hover); }
+  .seg button { border: 0; background: transparent; min-height: 28px; padding: 0 12px; border-radius: 7px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .seg button:hover { color: var(--text); }
+  .seg button.on { background: var(--raised); color: var(--text); box-shadow: 0 1px 3px var(--shadow), inset 0 0 0 1px var(--line); }
+  .select { height: 32px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--text); border-radius: 8px; padding: 0 8px; font: inherit; }
+  .input.search { height: 32px; padding: 0 12px; width: 240px; border: 1px solid transparent; background: var(--hover); color: var(--text); border-radius: 10px; font: inherit; outline: 0; }
+  .input.search:focus { background: var(--active); }
+
+  /* ---- mudanças ---- */
+  .delta-list { list-style: none; margin: 0; padding: 0; }
+  .delta-list li { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .delta-list li:last-child { border-bottom: 0; }
+  .delta-list .ico { margin-top: 2px; }
+  .delta-list .t { color: var(--text); font-weight: 600; }
+  .delta-list .d { color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+  .delta-list a { font-weight: 500; font-size: 12px; }
+  .tone-err { color: var(--err); } .tone-ok { color: var(--ok); } .tone-warn { color: var(--warn); } .tone-muted { color: var(--muted); }
+
+  /* ---- barras horizontais (tracing .ch-hb) ---- */
+  .ch-hb { display: flex; flex-direction: column; gap: 12px; }
+  .ch-hb-row { display: block; padding: 2px 6px; margin: 0 -6px; border-radius: 8px; }
+  .ch-hb-row:hover { background: var(--hover); }
+  .ch-hb-head { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; min-width: 0; }
+  .ch-hb-label { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .ch-hb-sub { color: var(--muted); font-size: 11.5px; white-space: nowrap; margin-left: auto; }
+  .ch-hb-val { font-weight: 650; white-space: nowrap; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .ch-hb-label + .ch-hb-val { margin-left: auto; }
+  .ch-hb-track { position: relative; height: 6px; border-radius: 3px; background: var(--active); margin-top: 5px; }
+  .ch-hb-fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--c1); }
+  .ch-hb-prev { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--text); box-shadow: 0 0 0 1.5px var(--card); }
+  .ch-hb-thr { position: absolute; top: -5px; bottom: -5px; border-left: 1px dashed var(--faint); }
+  .ch-hb-stack { display: flex; gap: 2px; height: 6px; margin-top: 5px; }
+  .ch-hb-stack span { border-radius: 2px; }
+  .ch-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 14px; color: var(--text-2); font-size: 12px; }
+  .ch-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .ch-sw { width: 9px; height: 9px; border-radius: 2px; flex: none; display: inline-block; }
+
+  /* ---- SVG (tracing .ch-*) ---- */
+  .ch-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ch-svg text { font-family: inherit; font-size: 11px; fill: var(--muted); }
+  .ch-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; shape-rendering: crispEdges; }
+  .ch-axis-line { stroke: var(--line-strong); stroke-width: 1; shape-rendering: crispEdges; }
+  .ch-line { fill: none; stroke: var(--c1); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .ch-area { fill: var(--c1); fill-opacity: .14; stroke: none; }
+  .ch-dot { fill: var(--c1); stroke: var(--card); stroke-width: 2; }
+  .ch-cross { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+  .ch-marker { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 4 3; }
+  .ch-svg text.ch-marker-t { fill: var(--text-2); font-weight: 600; }
+  .ch-svg text.ch-strong { fill: var(--text); font-weight: 600; }
+  .ch-zone { fill: var(--err-soft); }
+  .ch-svg text.ch-clip { fill: var(--muted); font-size: 10.5px; }
+  .empty { color: var(--muted); padding: 10px 0; list-style: none; }
+  .cov-target { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px dashed var(--muted); }
+  .ch-svg text.ch-zone-t { fill: var(--err); font-weight: 600; }
+
+  /* ---- tooltip (tracing .tip) ---- */
+  .tip { position: fixed; z-index: 1000; pointer-events: none; background: var(--overlay); color: var(--text); border: 1px solid var(--line); padding: 7px 10px; border-radius: 8px; font-size: 12.5px; max-width: 320px; box-shadow: 0 4px 14px var(--shadow); line-height: 1.45; opacity: 0; transition: opacity .08s; }
+  .tip b { display: block; font-weight: 650; margin-bottom: 2px; }
+  .tip div { color: var(--text-2); }
+
+  /* ---- tabelas (tracing table.t) ---- */
+  .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .card .table-wrap { border: 0; border-radius: 0; background: none; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.t th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.t td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  table.t tr:last-child td { border-bottom: 0; }
+  table.t td.r, table.t th.r { text-align: right; }
+  .table-view { display: none; }
+  .show-table .table-view { display: block; }
+  .show-table .chart-view { display: none; }
+
+  /* ---- achados (landing details + tracing badges) ---- */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .filters .count { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+  .findings { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  details.finding { border-bottom: 1px solid var(--line); }
+  details.finding:last-child { border-bottom: 0; }
+  details.finding summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 118px minmax(0, 1fr) auto 14px; gap: 14px; align-items: center; padding: 14px 18px; }
+  details.finding summary:hover { background: var(--hover); }
+  details.finding summary::-webkit-details-marker { display: none; }
+  details.finding summary::after { content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; rotate: 45deg; justify-self: center; margin-top: -4px; }
+  details.finding[open] summary::after { rotate: 225deg; margin-top: 4px; }
+  details.finding .title { display: block; color: var(--text); font-weight: 600; letter-spacing: -.01em; }
+  details.finding .loc { display: block; color: var(--muted); font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.finding .right { display: flex; gap: 6px; align-items: center; }
+  details.finding .body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 2px 18px 18px 150px; }
+  details.finding .body h4 { font: 600 .66rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  details.finding .body p { font-size: 13px; color: var(--text-2); }
+  details.finding .body pre { margin: 0; padding: 10px 12px; background: var(--code); border: 1px solid var(--line); border-radius: 10px; font: 12px/1.6 var(--mono); white-space: pre-wrap; word-break: break-word; color: var(--text-2); }
+  @media (max-width: 900px) {
+    details.finding summary { grid-template-columns: minmax(0, 1fr) 14px; }
+    details.finding summary > .badge { grid-column: 1; width: fit-content; }
+    details.finding summary .right { grid-column: 1; flex-wrap: wrap; }
+    details.finding .body { grid-template-columns: 1fr; padding-left: 18px; }
+  }
+
+  /* ---- checks ---- */
+  .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; padding: 6px 18px 10px; }
+  @media (max-width: 900px) { .checks { grid-template-columns: 1fr; } }
+  .check { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: start; }
+  .check .t { font-weight: 600; color: var(--text); }
+  .check .d { color: var(--muted); font-size: 12.5px; }
+  .check .src { color: var(--faint); font: 11.5px var(--mono); margin-top: 2px; }
+
+  /* ---- arquitetura (landing .flow/.step + cores dos slabs) ---- */
+  .layers { display: flex; align-items: center; gap: 0; overflow-x: auto; padding: 22px 18px 8px; }
+  .layer { flex: 1 1 0; min-width: 150px; padding: 14px 14px 12px; border-radius: 16px; color: var(--ink);
+    background: linear-gradient(#0000000f 1px, #0000 1px) 0 0/24px 24px, linear-gradient(90deg, #0000000f 1px, #0000 1px) 0 0/24px 24px, var(--c); }
+  .layer h4 { font-size: 1.05rem; letter-spacing: -.03em; }
+  .layer .m { font: 500 .7rem var(--mono); opacity: .7; margin-top: 2px; }
+  .layer .v { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; padding: 3px 9px; border-radius: 999px; background: #00000017; font-size: .72rem; font-weight: 600; }
+  .layer .v.bad { background: var(--ink); color: #ff8a80; }
+  .layer-col { flex: 1 1 0; min-width: 150px; display: grid; gap: 10px; }
+  .wire { flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font: 500 .62rem var(--mono); }
+  .wire i { width: 100%; height: 6px; background: radial-gradient(circle, var(--faint) 1.6px, #0000 2.2px) 0 0/10px 6px repeat-x; position: relative; }
+  .wire i::before { content: ""; position: absolute; left: -2px; top: -2px; border: 5px solid transparent; border-right-color: var(--faint); border-left: 0; }
+  .outside { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 18px 18px; border-top: 1px solid var(--line); margin-top: 14px; }
+  .outside .lbl { color: var(--muted); font-size: 12.5px; margin-right: 4px; }
+  .outside .chip { border: 1px dashed var(--line-strong); background: none; }
+
+  footer { margin-top: 64px; padding: 22px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+  @media print {
+    .nav, .filters, .btn, .pager { display: none !important; }
+    /* na impressão saem todas as páginas, uma após a outra */
+    .page { display: block !important; padding-top: 24px; min-height: 0; break-before: page; animation: none; }
+    .page:first-of-type { break-before: auto; }
+    details.finding .body { display: grid; }
+    .card, details.finding, .slab { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== DADOS (gerados pelo plugin) ===================== -->
+<script id="report-data" type="application/json">
+{
+  "schema_version": "0.1",
+  "simulated": true,
+  "meta": {
+    "repo": "alighiero",
+    "branch": "release/1312261006",
+    "commit": "02f242d",
+    "commit_subject": "feat: aggiungere la sezione \"Coming Soon\" con anteprime delle prossime funzionalità",
+    "generated_at": "2026-12-17T10:42:00",
+    "duration_s": 96,
+    "dirty_files": 14,
+    "previous": {
+      "commit": "c3d03b0",
+      "generated_at": "2026-12-10T09:15:00",
+      "commits_between": 5
+    },
+    "tools": [
+      {
+        "name": "pytest",
+        "version": "8.4"
+      },
+      {
+        "name": "ruff",
+        "version": "0.9"
+      },
+      {
+        "name": "radon",
+        "version": "6.0"
+      },
+      {
+        "name": "vulture",
+        "version": "2.14"
+      },
+      {
+        "name": "pip-audit",
+        "version": "2.9"
+      },
+      {
+        "name": "git log (90 dias)",
+        "version": ""
+      },
+      {
+        "name": "checks do projeto",
+        "version": "0.1"
+      },
+      {
+        "name": "revisão do Claude",
+        "version": ""
+      }
+    ]
+  },
+  "score": {
+    "overall": 74,
+    "previous": 77,
+    "threshold": 70,
+    "verdict": "Saudável, mas em queda. Dois achados críticos novos entraram nos últimos 5 commits: uma violação de camada no servidor web e testes de i18n falhando. Corrija antes do próximo release."
+  },
+  "dimensions": [
+    {
+      "id": "tests",
+      "name": "Testes",
+      "weight": 0.2,
+      "score": 86,
+      "previous": 92,
+      "summary": "3 testes falhando (todos em test_web_i18n.py), 6 testes novos desde a última execução."
+    },
+    {
+      "id": "architecture",
+      "name": "Arquitetura",
+      "weight": 0.2,
+      "score": 71,
+      "previous": 74,
+      "summary": "1 violação de camada nova (frontend → harness). 2 falhas antigas aceitas na baseline."
+    },
+    {
+      "id": "security",
+      "name": "Segurança",
+      "weight": 0.15,
+      "score": 80,
+      "previous": 80,
+      "summary": "1 alerta conhecido numa dependência; nenhum segredo nos arquivos versionados."
+    },
+    {
+      "id": "maintain",
+      "name": "Manutenibilidade",
+      "weight": 0.15,
+      "score": 63,
+      "previous": 66,
+      "summary": "chat_service.py cresceu 120 linhas e passou do limite de complexidade."
+    },
+    {
+      "id": "deps",
+      "name": "Dependências",
+      "weight": 0.1,
+      "score": 70,
+      "previous": 77,
+      "summary": "2 atualizações major disponíveis, 4 minor."
+    },
+    {
+      "id": "frontend",
+      "name": "Frontend",
+      "weight": 0.1,
+      "score": 82,
+      "previous": 79,
+      "summary": "O smoke test do tracing agora cobre as abas de run; 1 risco de CSP no painel do parser."
+    },
+    {
+      "id": "docs",
+      "name": "Docs e convenções",
+      "weight": 0.1,
+      "score": 58,
+      "previous": 60,
+      "summary": "Prompts divergentes entre laura e laura-deep; nomes de módulos desatualizados em src/CLAUDE.md."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-09-24",
+      "commit": "a91e0c4",
+      "score": 68
+    },
+    {
+      "date": "2026-10-01",
+      "commit": "b2f7713",
+      "score": 70
+    },
+    {
+      "date": "2026-10-08",
+      "commit": "4c0d1e9",
+      "score": 71
+    },
+    {
+      "date": "2026-10-15",
+      "commit": "e83aa20",
+      "score": 73
+    },
+    {
+      "date": "2026-10-22",
+      "commit": "71bc5d2",
+      "score": 72
+    },
+    {
+      "date": "2026-10-29",
+      "commit": "0d4e6f1",
+      "score": 75
+    },
+    {
+      "date": "2026-11-05",
+      "commit": "9a2b3c8",
+      "score": 76
+    },
+    {
+      "date": "2026-11-12",
+      "commit": "5f6e7d1",
+      "score": 78
+    },
+    {
+      "date": "2026-11-19",
+      "commit": "3c1d9e0",
+      "score": 77
+    },
+    {
+      "date": "2026-11-26",
+      "commit": "8e2f4a6",
+      "score": 79
+    },
+    {
+      "date": "2026-12-10",
+      "commit": "c3d03b0",
+      "score": 77
+    },
+    {
+      "date": "2026-12-17",
+      "commit": "02f242d",
+      "score": 74
+    }
+  ],
+  "changes": {
+    "resolved_count": 4,
+    "regressions": [
+      {
+        "title": "Nova violação de camada",
+        "detail": "frontend/web/server/chat_service.py importa src.harness.runtime direto, em vez de passar por agents/catalog.py.",
+        "finding": "F-001"
+      },
+      {
+        "title": "3 testes começaram a falhar",
+        "detail": "test_web_i18n.py: 7 textos novos das telas de configurações, do trabalho de i18n ainda não commitado, estão sem tradução em pt.js e it.js.",
+        "finding": "F-002"
+      },
+      {
+        "title": "Prompts divergentes entre os agentes",
+        "detail": "laura/prompts/rules/02_sources.md mudou; a cópia do laura-deep não.",
+        "finding": "F-005"
+      },
+      {
+        "title": "Manutenibilidade −3",
+        "detail": "chat_service.py: +120 linhas, complexidade máxima de função 18 → 27.",
+        "finding": "F-004"
+      }
+    ],
+    "improvements": [
+      {
+        "title": "4 achados resolvidos",
+        "detail": "Entre eles os imports não usados em frontend/web/server/app.py e o preço que faltava para um modelo."
+      },
+      {
+        "title": "Frontend +3",
+        "detail": "O smoke test do tracing agora cobre as abas de run (76_run_tabs.js)."
+      },
+      {
+        "title": "6 testes novos",
+        "detail": "test_session_search.py e test_knowledge_stats.py."
+      }
+    ]
+  },
+  "tests": {
+    "passed": 409,
+    "failed": 3,
+    "skipped": 4,
+    "duration_s": 41.2,
+    "previous": {
+      "passed": 404,
+      "failed": 0,
+      "skipped": 4,
+      "duration_s": 37.9
+    },
+    "failing": [
+      {
+        "name": "tests/test_web_i18n.py::test_all_locales_have_same_keys",
+        "reason": "7 textos sem tradução em pt e it",
+        "known": false
+      },
+      {
+        "name": "tests/test_web_i18n.py::test_settings_views_use_t",
+        "reason": "texto visível fora de tr() em views/settings/chart.js",
+        "known": false
+      },
+      {
+        "name": "tests/test_web_i18n.py::test_no_orphan_keys",
+        "reason": "2 traduções que nenhum tr() usa",
+        "known": false
+      },
+      {
+        "name": "tests/test_layers.py::test_outside_modules_are_layered",
+        "reason": "embedding, extract, logging, vector_store",
+        "known": true
+      },
+      {
+        "name": "tests/test_layers.py::test_no_unknown_top_level_packages",
+        "reason": "mesma causa do anterior",
+        "known": true
+      }
+    ],
+    "slowest": [
+      {
+        "file": "test_streaming_e2e.py",
+        "s": 9.8
+      },
+      {
+        "file": "test_tracing_app_smoke.py",
+        "s": 7.1
+      },
+      {
+        "file": "test_storage.py",
+        "s": 4.6
+      },
+      {
+        "file": "test_cli_live.py",
+        "s": 3.9
+      },
+      {
+        "file": "test_research.py",
+        "s": 2.7
+      },
+      {
+        "file": "test_chat_service_stream.py",
+        "s": 2.2
+      },
+      {
+        "file": "test_extract.py",
+        "s": 1.9
+      },
+      {
+        "file": "test_vector_db_tool.py",
+        "s": 1.4
+      }
+    ]
+  },
+  "architecture": {
+    "layers": [
+      {
+        "id": "storage",
+        "name": "storage",
+        "modules": 6,
+        "loc": 910,
+        "violations": 0
+      },
+      {
+        "id": "harness",
+        "name": "harness",
+        "modules": 41,
+        "loc": 6820,
+        "violations": 0
+      },
+      {
+        "id": "agents",
+        "name": "agents",
+        "modules": 23,
+        "loc": 2140,
+        "violations": 0
+      },
+      {
+        "id": "applications",
+        "name": "applications",
+        "modules": 9,
+        "loc": 2610,
+        "violations": 0
+      },
+      {
+        "id": "frontend",
+        "name": "frontend",
+        "modules": 58,
+        "loc": 5240,
+        "violations": 1
+      }
+    ],
+    "outside": [
+      {
+        "name": "embedding",
+        "loc": 610
+      },
+      {
+        "name": "extract",
+        "loc": 1520
+      },
+      {
+        "name": "logging",
+        "loc": 190
+      },
+      {
+        "name": "vector_store",
+        "loc": 880
+      }
+    ]
+  },
+  "size": [
+    {
+      "module": "frontend",
+      "py": 5240,
+      "js": 14180
+    },
+    {
+      "module": "harness",
+      "py": 6820,
+      "js": 0
+    },
+    {
+      "module": "applications",
+      "py": 2610,
+      "js": 1950
+    },
+    {
+      "module": "agents",
+      "py": 2140,
+      "js": 0
+    },
+    {
+      "module": "extract",
+      "py": 1520,
+      "js": 0
+    },
+    {
+      "module": "storage",
+      "py": 910,
+      "js": 0
+    },
+    {
+      "module": "vector_store",
+      "py": 880,
+      "js": 0
+    },
+    {
+      "module": "embedding",
+      "py": 610,
+      "js": 0
+    }
+  ],
+  "hotspots": [
+    {
+      "file": "src/frontend/web/server/app.py",
+      "churn": 18,
+      "complexity": 24,
+      "loc": 465
+    },
+    {
+      "file": "src/frontend/web/chat/js/main.js",
+      "churn": 18,
+      "complexity": 14,
+      "loc": 310
+    },
+    {
+      "file": "src/frontend/web/server/chat_service.py",
+      "churn": 12,
+      "complexity": 27,
+      "loc": 506
+    },
+    {
+      "file": "src/frontend/web/chat/js/views/composer.js",
+      "churn": 10,
+      "complexity": 9,
+      "loc": 280
+    },
+    {
+      "file": "src/frontend/web/chat/js/views/sidebar.js",
+      "churn": 8,
+      "complexity": 11,
+      "loc": 240
+    },
+    {
+      "file": "src/frontend/web/chat/js/views/applications.js",
+      "churn": 8,
+      "complexity": 8,
+      "loc": 190
+    },
+    {
+      "file": "src/frontend/web/chat/js/core/api.js",
+      "churn": 8,
+      "complexity": 6,
+      "loc": 150
+    },
+    {
+      "file": "src/harness/runtime.py",
+      "churn": 7,
+      "complexity": 19,
+      "loc": 290
+    },
+    {
+      "file": "src/harness/streaming/streamer.py",
+      "churn": 5,
+      "complexity": 22,
+      "loc": 366
+    },
+    {
+      "file": "src/harness/tracing/repository.py",
+      "churn": 4,
+      "complexity": 31,
+      "loc": 1143
+    },
+    {
+      "file": "src/frontend/cli/app.py",
+      "churn": 4,
+      "complexity": 17,
+      "loc": 373
+    },
+    {
+      "file": "src/applications/parser/json_to_model.py",
+      "churn": 3,
+      "complexity": 29,
+      "loc": 778
+    },
+    {
+      "file": "src/storage/factory.py",
+      "churn": 2,
+      "complexity": 5,
+      "loc": 80
+    },
+    {
+      "file": "src/agents/catalog.py",
+      "churn": 3,
+      "complexity": 4,
+      "loc": 60
+    }
+  ],
+  "hotspot_zone": {
+    "churn": 8,
+    "complexity": 20
+  },
+  "dependencies": [
+    {
+      "name": "langchain-anthropic",
+      "current": "1.7.4",
+      "latest": "2.0.1",
+      "kind": "major",
+      "advisory": null,
+      "note": "Conferir provider_rules.py por parâmetros renomeados."
+    },
+    {
+      "name": "pinecone",
+      "current": "7.3.0",
+      "latest": "8.0.2",
+      "kind": "major",
+      "advisory": null,
+      "note": "Fixado em <8 no pyproject.toml; atualizar exige mudanças em vector_store/pinecone."
+    },
+    {
+      "name": "deepagents",
+      "current": "0.7.19",
+      "latest": "0.7.24",
+      "kind": "minor",
+      "advisory": null,
+      "note": ""
+    },
+    {
+      "name": "pymupdf",
+      "current": "2.2.0",
+      "latest": "2.2.3",
+      "kind": "patch",
+      "advisory": "EXEMPLO-0001 (simulado)",
+      "note": "O patch corrige o alerta."
+    },
+    {
+      "name": "langchain-openai",
+      "current": "1.8.3",
+      "latest": "1.9.0",
+      "kind": "minor",
+      "advisory": null,
+      "note": ""
+    },
+    {
+      "name": "rich",
+      "current": "15.0.0",
+      "latest": "15.2.1",
+      "kind": "minor",
+      "advisory": null,
+      "note": ""
+    },
+    {
+      "name": "purify.js (vendorizado)",
+      "current": "3.1.6",
+      "latest": "3.2.4",
+      "kind": "minor",
+      "advisory": null,
+      "note": "Copiado em web/chat/vendor; o uv não acompanha."
+    }
+  ],
+  "checks": [
+    {
+      "id": "layers",
+      "name": "Direção de dependência entre camadas",
+      "status": "fail",
+      "detail": "1 violação nova; 2 falhas aceitas (módulos fora das camadas).",
+      "source": "tests/test_layers.py"
+    },
+    {
+      "id": "harness-names",
+      "name": "O harness não cita agente, subagente nem ferramenta",
+      "status": "pass",
+      "detail": "Nenhum nome de agente ou ferramenta em src/harness.",
+      "source": "tests/test_layers.py"
+    },
+    {
+      "id": "prompt-parity",
+      "name": "Prompts iguais entre laura ↔ laura-deep",
+      "status": "warn",
+      "detail": "rules/02_sources.md difere (14 linhas). As skills estão iguais.",
+      "source": "check do projeto"
+    },
+    {
+      "id": "pricing",
+      "name": "Todo modelo tem preço",
+      "status": "pass",
+      "detail": "6/6 modelos dos specs estão em pricing.py.",
+      "source": "harness/model/pricing.py"
+    },
+    {
+      "id": "app-registry",
+      "name": "Aplicações registradas nos 3 lugares",
+      "status": "pass",
+      "detail": "4 apps consistentes; images e content são só prévia (esperado).",
+      "source": "catalog.py · RUNNERS · registry.js"
+    },
+    {
+      "id": "csp",
+      "name": "Chat sem scripts ou handlers inline",
+      "status": "warn",
+      "detail": "apps/parser/panel.js monta um atributo onclick via innerHTML.",
+      "source": "frontend/web/chat"
+    },
+    {
+      "id": "no-cdn",
+      "name": "Sem CDN nem recursos externos",
+      "status": "pass",
+      "detail": "Todos os scripts e estilos são servidos localmente.",
+      "source": "frontend/web, frontend/tracing"
+    },
+    {
+      "id": "i18n",
+      "name": "Textos do chat traduzidos (pt e it)",
+      "status": "fail",
+      "detail": "7 textos sem tradução em pt.js e it.js; 2 traduções sem uso.",
+      "source": "web/chat/js/i18n"
+    },
+    {
+      "id": "english-ui",
+      "name": "Textos para o usuário em inglês",
+      "status": "pass",
+      "detail": "Nenhum texto em português na CLI, no help do argparse ou na UI web.",
+      "source": "check do projeto"
+    },
+    {
+      "id": "entry-points",
+      "name": "Entry points mantêm o ajuste do sys.path",
+      "status": "pass",
+      "detail": "11/11 entry points.",
+      "source": "check do projeto"
+    },
+    {
+      "id": "tracing-ui",
+      "name": "Tracing UI --check e --smoke",
+      "status": "pass",
+      "detail": "JS/CSS válidos; smoke rodou em 7,1 s.",
+      "source": "python -m src.frontend.tracing"
+    },
+    {
+      "id": "docs-refs",
+      "name": "Docs citam módulos que existem",
+      "status": "warn",
+      "detail": "src/CLAUDE.md cita src.cli, src.server, bootstrap.py.",
+      "source": "check do projeto"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "severity": "critical",
+      "dimension": "architecture",
+      "status": "new",
+      "effort": "S",
+      "title": "Servidor web importa o harness direto",
+      "location": "src/frontend/web/server/chat_service.py:14",
+      "detail": "O frontend só deve chegar aos agentes por agents/catalog.py. Esse import pula o catálogo e acopla o servidor web aos detalhes internos do AgentRuntime.",
+      "evidence": "from src.harness.runtime import AgentRuntime   # chat_service.py:14",
+      "recommendation": "Expor o que o servidor precisa em agents/catalog.py (por exemplo, uma função create_runtime(name)) e importar de lá."
+    },
+    {
+      "id": "F-002",
+      "severity": "critical",
+      "dimension": "tests",
+      "status": "new",
+      "effort": "S",
+      "title": "Testes de i18n falhando: textos novos sem tradução",
+      "location": "src/frontend/web/chat/js/i18n/pt.js · it.js",
+      "detail": "O trabalho de i18n ainda não commitado criou 7 textos novos nas telas de configurações sem a tradução correspondente em pt.js e it.js. Uma tela ainda tem um texto visível fora de tr().",
+      "evidence": "FAILED tests/test_web_i18n.py::test_all_locales_have_same_keys\n  sem tradução em pt: \"Chart palette\", \"Chart colors\", … (+5)",
+      "recommendation": "Rodar uv run python -m src.frontend.web.i18n --missing pt (e it), adicionar as traduções e envolver o texto de views/settings/chart.js em tr(\"...\")."
+    },
+    {
+      "id": "F-003",
+      "severity": "critical",
+      "dimension": "security",
+      "status": "persisting",
+      "effort": "S",
+      "title": "Dependência com alerta de segurança conhecido",
+      "location": "uv.lock · pymupdf 2.2.0",
+      "detail": "Exemplo simulado: um alerta afeta a leitura de PDFs não confiáveis, que é o que o pipeline de extract e os anexos fazem.",
+      "evidence": "EXEMPLO-0001 (simulado) · corrigido na 2.2.3",
+      "recommendation": "uv lock --upgrade-package pymupdf e depois rodar tests/test_extract.py e tests/test_read_document.py."
+    },
+    {
+      "id": "F-004",
+      "severity": "warning",
+      "dimension": "maintain",
+      "status": "new",
+      "effort": "M",
+      "title": "chat_service.py passou do limite de complexidade",
+      "location": "src/frontend/web/server/chat_service.py",
+      "detail": "506 linhas (+120 desde a última execução). A função de streaming chegou a complexidade ciclomática 27 (limite 20). É também o 3º arquivo que mais mudou em 90 dias, o que o coloca na zona de risco.",
+      "evidence": "radon cc: stream_turn · C (27)",
+      "recommendation": "Separar a tradução de eventos (StreamEvent → SSE) do controle de sessão, em funções separadas ou numa classe pequena."
+    },
+    {
+      "id": "F-005",
+      "severity": "warning",
+      "dimension": "docs",
+      "status": "new",
+      "effort": "S",
+      "title": "Regra de prompt mudou no laura e não no laura-deep",
+      "location": "src/agents/laura/prompts/rules/02_sources.md",
+      "detail": "Cada agente tem sua própria cópia de prompts/rules. Uma regra compartilhada foi editada em só uma das cópias.",
+      "evidence": "diff laura/…/02_sources.md laura_deep/…/02_sources.md → 14 linhas diferentes",
+      "recommendation": "Aplicar a mudança no laura_deep ou registrar na baseline que a diferença é intencional."
+    },
+    {
+      "id": "F-006",
+      "severity": "warning",
+      "dimension": "deps",
+      "status": "new",
+      "effort": "M",
+      "title": "Atualização major disponível: langchain-anthropic 2.0",
+      "location": "pyproject.toml",
+      "detail": "Uma versão major pode renomear parâmetros do modelo. As diferenças entre provedores ficam em harness/model/provider_rules.py.",
+      "evidence": "1.7.4 → 2.0.1",
+      "recommendation": "Atualizar numa branch, rodar os testes offline e um turno pago de smoke por provedor."
+    },
+    {
+      "id": "F-007",
+      "severity": "warning",
+      "dimension": "frontend",
+      "status": "persisting",
+      "effort": "S",
+      "title": "Handler inline montado via innerHTML",
+      "location": "src/frontend/web/chat/apps/parser/panel.js:88",
+      "detail": "A CSP do chat é script-src 'self', então o handler é bloqueado em silêncio e o botão não faz nada.",
+      "evidence": "row.innerHTML = `<button onclick=\"copy(${i})\">…`",
+      "recommendation": "Criar o botão com createElement e addEventListener."
+    },
+    {
+      "id": "F-008",
+      "severity": "warning",
+      "dimension": "maintain",
+      "status": "persisting",
+      "effort": "L",
+      "title": "Maior módulo do harness",
+      "location": "src/harness/tracing/repository.py",
+      "detail": "1.143 linhas, complexidade máxima 31. Muda pouco, então está estável, mas qualquer alteração ali é cara de revisar.",
+      "evidence": "radon: 1 função nota E, 3 nota D",
+      "recommendation": "Nada por agora. Separar leitura e escrita na próxima vez que ele precisar de uma funcionalidade nova."
+    },
+    {
+      "id": "F-009",
+      "severity": "warning",
+      "dimension": "architecture",
+      "status": "accepted",
+      "effort": "M",
+      "title": "Quatro pacotes fora das camadas",
+      "location": "src/embedding · src/extract · src/logging · src/vector_store",
+      "detail": "São a causa das 2 falhas conhecidas em test_layers.py. Aceito na baseline; o check só falha se a lista crescer.",
+      "evidence": "baseline: aceito em 2026-11-02",
+      "recommendation": "Encaixar numa camada (provavelmente storage ou harness) quando for conveniente."
+    },
+    {
+      "id": "F-010",
+      "severity": "improvement",
+      "dimension": "docs",
+      "status": "persisting",
+      "effort": "S",
+      "title": "Nomes de módulos desatualizados em src/CLAUDE.md",
+      "location": "src/CLAUDE.md",
+      "detail": "Cita src.cli, src.server, src.tracing_app, bootstrap.py e src/data/, que não existem mais.",
+      "evidence": "5 referências a módulos inexistentes",
+      "recommendation": "Atualizar ou apagar src/CLAUDE.md; o .claude/CLAUDE.md da raiz já cobre o assunto."
+    },
+    {
+      "id": "F-011",
+      "severity": "improvement",
+      "dimension": "maintain",
+      "status": "persisting",
+      "effort": "S",
+      "title": "Possível código morto",
+      "location": "7 funções em 5 arquivos",
+      "detail": "O vulture aponta funções sem nenhuma chamada (confiança ≥ 80%).",
+      "evidence": "src/harness/results.py: format_legacy (90%) · src/extract/runner.py: _old_main (80%) · …",
+      "recommendation": "Revisar e apagar, ou incluir na whitelist do vulture."
+    },
+    {
+      "id": "F-012",
+      "severity": "improvement",
+      "dimension": "tests",
+      "status": "persisting",
+      "effort": "M",
+      "title": "A suíte de testes está ficando mais lenta",
+      "location": "tests/",
+      "detail": "41,2 s, antes 37,9 s. Só o test_streaming_e2e.py leva 9,8 s.",
+      "evidence": "pytest --durations=8",
+      "recommendation": "Procurar sleeps reais nos fakes de streaming (fakes_stream.py)."
+    },
+    {
+      "id": "F-013",
+      "severity": "improvement",
+      "dimension": "deps",
+      "status": "persisting",
+      "effort": "S",
+      "title": "purify.js vendorizado está atrás da versão oficial",
+      "location": "src/frontend/web/chat/vendor/purify.js",
+      "detail": "Arquivos vendorizados não são acompanhados pelo uv, então nunca aparecem nas verificações normais de atualização. O DOMPurify é uma dependência de segurança.",
+      "evidence": "3.1.6 → 3.2.4",
+      "recommendation": "Registrar a versão vendorizada num VENDOR.md e atualizar."
+    },
+    {
+      "id": "F-014",
+      "severity": "improvement",
+      "dimension": "docs",
+      "status": "persisting",
+      "effort": "S",
+      "title": "12 comentários TODO/FIXME, o mais antigo com 140 dias",
+      "location": "9 arquivos",
+      "detail": "A maioria em src/frontend/tracing e src/applications/parser.",
+      "evidence": "mais antigo: src/applications/parser/json_to_model.py:212 (2026-07-30)",
+      "recommendation": "Transformar os que ainda importam em issues no Jira e apagar o resto."
+    }
+  ]
+}
+</script>
+
+<header class="nav">
+  <a class="brand" href="#overview" title="Saúde do repositório"><i>A</i><span>Saúde do repo</span></a>
+  <nav aria-label="Páginas" id="menu">
+    <a href="#overview">Visão geral</a>
+    <a href="#changes">O que mudou</a>
+    <a href="#dimensions">Dimensões</a>
+    <a href="#findings">Achados</a>
+    <a href="#checks">Checks</a>
+    <a href="#architecture">Arquitetura</a>
+    <a href="#hotspots">Hotspots</a>
+    <a href="#tests">Testes</a>
+    <a href="#deps">Dependências</a>
+    <a href="#method">Método</a>
+  </nav>
+  <div class="tools">
+    <button class="pill" id="theme-btn" type="button">Claro</button>
+    <button class="pill" type="button" id="print-btn">Imprimir</button>
+  </div>
+</header>
+
+<main class="wrap">
+<section class="page" id="overview" data-title="Visão geral">
+  <div class="hero">
+    <span class="run-badge" id="run-badge"></span>
+    <h1 id="title">Saúde do repositório</h1>
+    <p class="sub" id="verdict"></p>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <div class="grid g-hero">
+    <div class="slab" id="slab"></div>
+    <div class="card" id="trend-card">
+      <div class="card-head">
+        <div><h3>Score ao longo do tempo</h3><div class="hint">Um ponto por execução · a linha tracejada é o limite de atenção</div></div>
+        <button class="btn table-toggle" type="button">Tabela</button>
+      </div>
+      <div class="card-body">
+        <div class="chart-view" id="trend"></div>
+        <div class="table-view table-wrap" id="trend-table"></div>
+      </div>
+    </div>
+  </div>
+  <div class="db-kpis" id="kpis"></div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><div><h3>O que resolver primeiro</h3><div class="hint">Os achados que mais importam agora, na ordem sugerida</div></div></div>
+    <ul class="prio" id="prio" style="margin-top:8px"></ul>
+    <div class="card-foot"><a href="#findings">Ver todos os achados →</a></div>
+  </div>
+</section>
+
+  <section class="page" id="changes">
+    <div class="sec-head"><div><div class="eyebrow">Desde a última execução</div><h2>O que mudou</h2><p id="changes-lede"></p></div></div>
+    <div class="grid g-2">
+      <div class="card"><div class="card-head"><div><h3>Piorou</h3><div class="hint">Regressões que precisam de atenção</div></div></div>
+        <div class="card-body"><ul class="delta-list" id="regressions"></ul></div></div>
+      <div class="card"><div class="card-head"><div><h3>Melhorou</h3><div class="hint">Resolvido ou melhorado</div></div></div>
+        <div class="card-body"><ul class="delta-list" id="improvements"></ul></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="dimensions">
+    <div class="sec-head"><div><div class="eyebrow">Composição do score</div><h2>Dimensões</h2><p>Cada dimensão recebe uma nota de 0 a 100. O score geral é a média ponderada delas. Passe o mouse numa linha para ver os detalhes.</p></div></div>
+    <div class="card" id="dims-card">
+      <div class="card-head"><div><h3>Score por dimensão</h3><div class="hint">Barra: atual · marcador: execução anterior · tracejado: limite</div></div>
+        <button class="btn table-toggle" type="button">Tabela</button></div>
+      <div class="card-body">
+        <div class="chart-view"><div class="ch-hb" id="dims"></div></div>
+        <div class="table-view table-wrap" id="dims-table"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="findings">
+    <div class="sec-head"><div><div class="eyebrow">Problemas</div><h2>Achados</h2><p>Todo achado tem local, evidência e recomendação. Clique num deles para expandir.</p></div></div>
+    <div class="filters">
+      <div class="seg" id="f-sev">
+        <button type="button" data-sev="all" class="on">Todos</button>
+        <button type="button" data-sev="critical">Crítico</button>
+        <button type="button" data-sev="warning">Atenção</button>
+        <button type="button" data-sev="improvement">Melhoria</button>
+      </div>
+      <select class="select" id="f-dim" aria-label="Dimensão"><option value="all">Todas as dimensões</option></select>
+      <select class="select" id="f-status" aria-label="Status">
+        <option value="all">Qualquer status</option>
+        <option value="new">Novo</option>
+        <option value="persisting">Persistente</option>
+        <option value="accepted">Aceito (baseline)</option>
+      </select>
+      <input class="input search" type="search" id="f-q" placeholder="Buscar título ou arquivo…" aria-label="Buscar achados">
+      <span class="count" id="f-count"></span>
+    </div>
+    <div class="findings" id="finding-list"></div>
+  </section>
+
+  <section class="page" id="checks">
+    <div class="sec-head"><div><div class="eyebrow">Regras do repositório</div><h2>Checks do projeto</h2><p>Regras que só existem neste repositório, tiradas do CLAUDE.md e da suíte de testes.</p></div></div>
+    <div class="card"><div class="checks" id="check-list"></div></div>
+  </section>
+
+  <section class="page" id="architecture">
+    <div class="sec-head"><div><div class="eyebrow">Estrutura</div><h2>Arquitetura</h2><p id="arch-lede">Direção de import permitida entre as camadas.</p></div></div>
+    <div class="card">
+      <div class="card-head"><div><h3>Camadas</h3><div class="hint">Cada camada só pode importar das camadas à sua esquerda</div></div></div>
+      <div class="layers" id="layers"></div>
+      <div class="outside" id="outside"></div>
+    </div>
+    <div class="card" id="size-card" style="margin-top:14px">
+      <div class="card-head"><div><h3>Tamanho do código por pacote</h3><div class="hint">Linhas de código, sem arquivos vendorizados e gerados</div></div>
+        <button class="btn table-toggle" type="button">Tabela</button></div>
+      <div class="card-body">
+        <div class="chart-view"><div class="ch-hb" id="size"></div>
+          <div class="ch-legend"><span><i class="ch-sw" style="background:var(--c1)"></i>Python</span><span><i class="ch-sw" style="background:var(--c2)"></i>JavaScript</span></div></div>
+        <div class="table-view table-wrap" id="size-table"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="hotspots">
+    <div class="sec-head"><div><div class="eyebrow">Risco</div><h2>Hotspots</h2><p>Arquivos que mudam com frequência e também são complexos. A área sombreada é de onde os bugs costumam sair.</p></div></div>
+    <div class="card" id="hot-card">
+      <div class="card-head"><div><h3>Frequência de mudança × complexidade</h3><div class="hint" id="hot-hint">x: commits que mexeram no arquivo · y: maior complexidade de função (arquivos Python)</div></div>
+        <button class="btn table-toggle" type="button">Tabela</button></div>
+      <div class="card-body">
+        <div class="chart-view" id="hot"></div>
+        <div class="table-view table-wrap" id="hot-table"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="tests">
+    <div class="sec-head"><div><div class="eyebrow">Suíte de testes</div><h2>Testes</h2><p id="tests-lede"></p></div></div>
+    <div class="grid g-2">
+      <div class="card">
+        <div class="card-head"><div><h3>Testes falhando</h3><div class="hint">Falhas conhecidas estão na baseline e não baixam o score</div></div></div>
+        <div class="card-body"><div class="table-wrap" id="failing"></div></div>
+      </div>
+      <div class="card" id="cov-card">
+        <div class="card-head"><div><h3>Cobertura por pacote</h3><div class="hint" id="cov-hint">Linhas executadas pela suíte · tracejado: meta</div></div>
+          <button class="btn table-toggle" type="button">Tabela</button></div>
+        <div class="card-body">
+          <div class="chart-view"><div class="ch-hb" id="cov"></div></div>
+          <div class="table-view table-wrap" id="cov-table"></div>
+        </div>
+      </div>
+      <div class="card" id="slow-card">
+        <div class="card-head"><div><h3>Arquivos de teste mais lentos</h3><div class="hint">Segundos por arquivo</div></div>
+          <button class="btn table-toggle" type="button">Tabela</button></div>
+        <div class="card-body">
+          <div class="chart-view"><div class="ch-hb" id="slow"></div></div>
+          <div class="table-view table-wrap" id="slow-table"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="deps">
+    <div class="sec-head"><div><div class="eyebrow">Cadeia de dependências</div><h2>Dependências</h2><p>Pacotes com atualização disponível, do uv.lock e dos arquivos vendorizados.</p></div></div>
+    <div class="card"><div class="table-wrap" id="dep-table"></div></div>
+  </section>
+
+  <section class="page" id="method">
+    <div class="sec-head"><div><div class="eyebrow">Método</div><h2>Como este relatório é feito</h2></div></div>
+    <div class="grid g-2">
+      <div class="card">
+        <div class="card-head"><div><h3>Pontuação</h3><div class="hint">Pesos fixos, para as execuções serem comparáveis. Achados aceitos não contam.</div></div></div>
+        <div class="card-body"><div class="table-wrap" id="weights"></div>
+          <h3 style="font-size:13.5px;margin-top:18px">De onde vêm os pontos perdidos</h3>
+          <p class="hint" id="penalty-note" style="margin:6px 0 10px"></p>
+          <div class="table-wrap" id="costs"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Severidade</h3><div class="hint">O que cada nível significa</div></div></div>
+        <div class="card-body"><div id="sev-legend"></div>
+          <h3 style="font-size:13.5px;margin-top:18px">Fontes</h3>
+          <div class="chips" id="tools" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager" id="pager" aria-label="Página anterior e próxima"></nav>
+  <footer id="footer"></footer>
+</main>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<!-- ===================== RENDERIZADOR (fixo) ===================== -->
+<script>
+(() => {
+  "use strict";
+  const R = JSON.parse(document.getElementById("report-data").textContent);
+  const SVG = "http://www.w3.org/2000/svg";
+
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  function el(tag, attrs = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "style") n.style.cssText = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid);
+    return n;
+  }
+  function sv(tag, attrs = {}, ...kids) {
+    const n = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v);
+    for (const kid of kids.flat()) if (kid != null) n.append(kid);
+    return n;
+  }
+  const fmt = (n) => n.toLocaleString("pt-BR");
+  const fmt1 = (n) => n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const dimName = (id) => (R.dimensions.find((d) => d.id === id) || { name: id }).name;
+  const fmtDate = (iso, opts = { day: "2-digit", month: "short", year: "numeric" }) => new Date(iso).toLocaleDateString("pt-BR", opts);
+
+  // Delta no vocabulário do dashboard do tracing (.db-delta good/bad/neutral)
+  function delta(cur, prev, { invert = false, suffix = "" } = {}) {
+    if (prev == null || cur == null) return null;
+    const d = +(cur - prev).toFixed(1);
+    const cls = d === 0 ? "neutral" : (invert ? d < 0 : d > 0) ? "good" : "bad";
+    const arrow = d === 0 ? "→" : d > 0 ? "▲" : "▼";
+    return el("span", { class: "db-delta " + cls, title: "vs. execução anterior" }, `${arrow} ${d > 0 ? "+" : ""}${fmt(d)}${suffix}`);
+  }
+
+  // Ícones de traço (estilo .ico do tracing). Status = ícone + texto + cor, nunca só cor.
+  const PATHS = {
+    x: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9l-6 6M9 9l6 6",
+    tri: "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01",
+    up: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM16 12l-4-4-4 4M12 16V8",
+    ok: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 12.5l2.5 2.5 4.5-5",
+    down: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l4 4 4-4M12 8v8",
+  };
+  const STATUS = {
+    critical:    { tone: "err",   label: "Crítico",    shape: "x" },
+    warning:     { tone: "warn",  label: "Atenção",     shape: "tri" },
+    improvement: { tone: "info",  label: "Melhoria", shape: "up" },
+    fail:        { tone: "err",   label: "Falha",        shape: "x" },
+    warn:        { tone: "warn",  label: "Atenção",        shape: "tri" },
+    pass:        { tone: "ok",    label: "OK",        shape: "ok" },
+    regression:  { tone: "err",   label: "Regressão",  shape: "down" },
+    better:      { tone: "ok",    label: "Melhorou",    shape: "ok" },
+    skip:        { tone: "",      label: "Não rodou",   shape: "tri" },
+  };
+  function icon(kind, cls = "") {
+    const s = sv("svg", { class: `ico ${cls}`, viewBox: "0 0 24 24", "aria-hidden": "true" });
+    s.append(sv("path", { d: PATHS[STATUS[kind].shape] }));
+    return s;
+  }
+  const toneIcon = (kind) => { const s = icon(kind); const t = STATUS[kind].tone; s.classList.add("tone-" + (t === "info" || !t ? "muted" : t)); return s; };
+  const badge = (kind, text) => el("span", { class: "badge " + STATUS[kind].tone }, icon(kind), text || STATUS[kind].label);
+
+  // ---------- tooltip ----------
+  const tip = $("tip");
+  function showTip(evt, title, lines) {
+    tip.replaceChildren(el("b", {}, title), ...[].concat(lines).filter(Boolean).map((t) => el("div", {}, t)));
+    tip.style.opacity = 1;
+    moveTip(evt);
+  }
+  function moveTip(evt) {
+    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = evt.clientX + pad, y = evt.clientY + pad;
+    if (x + w > innerWidth - 8) x = evt.clientX - w - pad;
+    if (y + h > innerHeight - 8) y = evt.clientY - h - pad;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  const hideTip = () => (tip.style.opacity = 0);
+  function hoverable(node, title, lines) {
+    node.addEventListener("mouseenter", (e) => showTip(e, title, lines));
+    node.addEventListener("mousemove", moveTip);
+    node.addEventListener("mouseleave", hideTip);
+    return node;
+  }
+
+  function table(cols, rows) {
+    return el("table", { class: "t" },
+      el("thead", {}, el("tr", {}, cols.map((c) => el("th", { class: c.r ? "r" : null }, c.label)))),
+      el("tbody", {}, rows.map((row) => el("tr", {}, cols.map((c) => el("td", { class: c.r ? "r" : null }, c.get(row)))))));
+  }
+
+  // ---------- abertura ----------
+  function renderHero() {
+    const m = R.meta, s = R.score;
+    $("run-badge").append(el("b", {}, R.simulated ? "Simulado" : "Execução"),
+      R.simulated ? "Mockup de layout · nenhum número vem de uma execução real" : `${fmtDate(m.generated_at)} · ${fmt(m.duration_s)} s`);
+    if (R.simulated) $("run-badge").classList.add("sim");
+    else if (m.unmeasured && m.unmeasured.length) {
+      $("run-badge").firstChild.textContent = "Parcial";
+      $("run-badge").classList.add("sim");
+      $("run-badge").title = "Não medido nesta execução: " + m.unmeasured.join(", ");
+    }
+    $("title").textContent = `Quão saudável está o ${m.repo}?`;
+    $("verdict").textContent = s.verdict;
+    $("meta").append(
+      el("span", {}, "branch ", el("code", {}, m.branch)),
+      el("span", {}, "commit ", el("code", {}, m.commit)),
+      el("span", {}, `execução em ${fmtDate(m.generated_at)}`),
+      m.previous ? el("span", {}, "comparado com ", el("code", {}, m.previous.commit), m.previous.commits_between != null ? ` · ${m.previous.commits_between} commits antes` : "") : el("span", {}, "primeira execução"),
+      m.dirty_files ? el("span", {}, `${m.dirty_files} arquivos não commitados incluídos`) : null,
+      m.unmeasured && m.unmeasured.length ? el("span", { style: "color:var(--warn)" }, "não medido: " + m.unmeasured.join(", ")) : null);
+
+    const d = s.previous == null ? null : s.overall - s.previous;
+    $("slab").append(
+      el("div", {},
+        el("header", {}, el("span", {}, "Saúde geral"), el("span", {}, `limite ${s.threshold}`)),
+        el("div", { class: "big" }, String(s.overall), el("small", {}, "/ 100")),
+        el("div", { class: "slab-delta" }, d == null ? "primeira execução" : `${d > 0 ? "▲ +" : d < 0 ? "▼ " : "→ "}${d} desde a última execução`)),
+      el("div", {},
+        el("div", { class: "gauge", role: "img", "aria-label": `Score ${s.overall} de 100` },
+          el("span", { style: `width:${s.overall}%` }), el("i", { style: `left:${s.threshold}%` })),
+        el("div", { class: "scale" }, el("span", {}, "0"), el("span", {}, "50"), el("span", {}, "100")),
+        el("p", {}, s.overall >= s.threshold
+          ? (R.meta.previous ? `Acima do limite de atenção. ${R.findings.filter((f) => f.status === "new").length} achados novos desde ${R.meta.previous.commit}.` : "Acima do limite de atenção.")
+          : "Abaixo do limite de atenção: resolva os críticos antes do próximo release.")));
+
+    const t = R.tests, tp = t.previous || {};
+    const open = R.findings.filter((f) => f.status !== "accepted");
+    const crit = open.filter((f) => f.severity === "critical").length;
+    const kpis = [
+      t.ran === false
+        ? { label: "Testes passando", value: "—", sub: "a suíte não rodou nesta execução" }
+        : { label: "Testes passando", value: `${fmt(t.passed)} / ${fmt(t.passed + t.failed)}`, d: delta(t.failed, tp.failed, { invert: true }), sub: `${t.failed} falhando · ${t.skipped} pulados`, err: t.failed > 0 },
+      { label: "Achados críticos", value: crit, sub: `${open.filter((f) => f.severity === "warning").length} de atenção · ${open.filter((f) => f.severity === "improvement").length} melhorias`, err: crit > 0 },
+      { label: "Achados novos", value: R.findings.filter((f) => f.status === "new").length, sub: R.meta.previous ? `${R.changes.resolved_count} resolvidos desde a última execução` : "primeira execução: tudo é novo" },
+      { label: "Checks do projeto", value: `${R.checks.filter((c) => c.status === "pass").length} / ${R.checks.length}`, sub: `${R.checks.filter((c) => c.status === "fail").length} falhando · ${R.checks.filter((c) => c.status === "warn").length} de atenção` },
+      { label: "Tempo dos testes", value: t.ran === false ? "—" : `${fmt1(t.duration_s)} s`, d: t.ran === false ? null : delta(t.duration_s, tp.duration_s, { invert: true, suffix: " s" }),
+        sub: t.coverage ? `cobertura ${fmt1(t.coverage.total)}%` : "suíte offline completa" },
+    ];
+    $("kpis").append(...kpis.map((k) => el("div", { class: "card kpi" + (k.err ? " err" : "") },
+      el("div", { class: "label" }, k.label),
+      el("div", { class: "value" }, el("span", {}, String(k.value)), k.d || null),
+      el("div", { class: "sub" }, k.sub))));
+  }
+
+  // ---------- linha do tempo ----------
+  function renderTrend() {
+    const H = R.history, W = 640, Ht = 236, m = { l: 30, r: 34, t: 12, b: 26 };
+    const y0 = Math.min(50, Math.floor(Math.min(...H.map((p) => p.score), R.score.threshold) / 10) * 10), y1 = 100;
+    const x = (i) => H.length === 1 ? (m.l + W - m.r) / 2 : m.l + (i * (W - m.l - m.r)) / (H.length - 1);
+    const y = (v) => m.t + ((y1 - v) * (Ht - m.t - m.b)) / (y1 - y0);
+    const svg = sv("svg", { class: "ch-svg", viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": "Score geral por execução" });
+    for (let v = y0; v <= y1; v += 10) {
+      svg.append(sv("line", { class: "ch-grid", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
+      svg.append(sv("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, String(v)));
+    }
+    H.forEach((p, i) => {
+      const every = Math.max(1, Math.ceil(H.length / 7));
+      if ((H.length - 1 - i) % every === 0)
+        svg.append(sv("text", { x: x(i), y: Ht - 6, "text-anchor": "middle" }, fmtDate(p.date, { day: "2-digit", month: "short" })));
+    });
+    const thr = R.score.threshold;
+    svg.append(sv("line", { class: "ch-marker", x1: m.l, x2: W - m.r, y1: y(thr), y2: y(thr) }));
+    svg.append(sv("text", { class: "ch-marker-t", x: W - m.r + 6, y: y(thr) + 4 }, String(thr)));
+
+    const pts = H.map((p, i) => [x(i), y(p.score)]);
+    svg.append(sv("path", { class: "ch-area", d: `M${pts[0][0]},${y(y0)}` + pts.map((q) => `L${q[0]},${q[1]}`).join("") + `L${pts.at(-1)[0]},${y(y0)}Z` }));
+    svg.append(sv("path", { class: "ch-line", d: pts.map((q, i) => `${i ? "L" : "M"}${q[0]},${q[1]}`).join("") }));
+    const last = pts.at(-1);
+    svg.append(sv("circle", { class: "ch-dot", cx: last[0], cy: last[1], r: 4.5 }));
+    svg.append(sv("text", { class: "ch-strong", x: last[0] + 9, y: last[1] + 4 }, String(H.at(-1).score)));
+
+    const cross = sv("line", { class: "ch-cross", y1: m.t, y2: Ht - m.b, visibility: "hidden" });
+    const dot = sv("circle", { class: "ch-dot", r: 4.5, visibility: "hidden" });
+    svg.append(cross, dot);
+    const step = H.length === 1 ? W - m.l - m.r : (W - m.l - m.r) / (H.length - 1);
+    H.forEach((p, i) => {
+      const hit = sv("rect", { x: x(i) - step / 2, y: m.t, width: step, height: Ht - m.t - m.b, fill: "transparent" });
+      hit.addEventListener("mouseenter", (e) => {
+        cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+        dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(p.score)); dot.setAttribute("visibility", "visible");
+        const prev = H[i - 1];
+        showTip(e, `${p.score} / 100`, [fmtDate(p.date), `commit ${p.commit}`, prev ? `${p.score - prev.score >= 0 ? "+" : ""}${p.score - prev.score} vs. execução anterior` : "primeira execução"]);
+      });
+      hit.addEventListener("mousemove", moveTip);
+      hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
+      svg.append(hit);
+    });
+    $("trend").append(svg);
+    $("trend-table").append(table(
+      [{ label: "Data", get: (p) => fmtDate(p.date) }, { label: "Commit", get: (p) => el("code", {}, p.commit) }, { label: "Score", r: true, get: (p) => p.score }],
+      [...H].reverse()));
+  }
+
+  // ---------- mudanças ----------
+  function renderChanges() {
+    const pv = R.meta.previous;
+    $("changes-lede").textContent = !pv ? "Primeira execução: ainda não há com o que comparar. A próxima execução mostra aqui o que piorou e o que melhorou."
+      : `${pv.commits_between != null ? pv.commits_between + " commits entre " : "Entre "}${pv.commit} e ${R.meta.commit}. O score foi de ${R.score.previous} para ${R.score.overall}.`;
+    const item = (kind, c) => el("li", {}, toneIcon(kind),
+      el("div", {},
+        el("div", { class: "t" }, c.title, c.finding ? [" ", el("a", { href: "#" + c.finding }, c.finding)] : null),
+        el("div", { class: "d" }, c.detail)));
+    const none = (t) => el("li", { class: "empty" }, t);
+    $("regressions").append(...(R.changes.regressions.length ? R.changes.regressions.map((c) => item("regression", c)) : [none(pv ? "Nada piorou." : "Sem execução anterior.")]));
+    $("improvements").append(...(R.changes.improvements.length ? R.changes.improvements.map((c) => item("better", c)) : [none(pv ? "Nada melhorou." : "Sem execução anterior.")]));
+  }
+
+  // ---------- dimensões ----------
+  function renderDimensions() {
+    const thr = R.score.threshold;
+    $("dims").append(...R.dimensions.map((d) => hoverable(
+      el("div", { class: "ch-hb-row" },
+        el("div", { class: "ch-hb-head" },
+          el("span", { class: "ch-hb-label" }, d.name),
+          el("span", { class: "ch-hb-sub" }, `peso ${Math.round(d.weight * 100)}%`),
+          el("span", { class: "ch-hb-val" }, String(d.score)),
+          delta(d.score, d.previous)),
+        el("div", { class: "ch-hb-track" },
+          el("div", { class: "ch-hb-fill", style: `width:${d.score}%` }),
+          el("div", { class: "ch-hb-thr", style: `left:${thr}%` }),
+          d.previous != null ? el("div", { class: "ch-hb-prev", style: `left:calc(${d.previous}% - 1px)` }) : null)),
+      d.name, [`${d.score} agora` + (d.previous != null ? ` · ${d.previous} na execução anterior` : ""), d.summary,
+        ...(d.costs || []).slice(0, 4).map((c) => `${c.group}: −${fmt1(c.points)}`)])));
+    $("dims-table").append(table([
+      { label: "Dimensão", get: (d) => d.name },
+      { label: "Peso", r: true, get: (d) => Math.round(d.weight * 100) + "%" },
+      { label: "Score", r: true, get: (d) => d.score },
+      { label: "Anterior", r: true, get: (d) => d.previous ?? "—" },
+      { label: "Resumo", get: (d) => d.summary },
+    ], R.dimensions));
+  }
+
+  // ---------- achados ----------
+  const fState = { sev: "all", dim: "all", status: "all", q: "" };
+  const SEV_ORDER = { critical: 0, warning: 1, improvement: 2 };
+  const STATUS_ORDER = { new: 0, persisting: 1, accepted: 2 };
+  const STATUS_LABEL = { new: "Novo", persisting: "Persistente", accepted: "Aceito" };
+  function findingNode(f) {
+    return el("details", { class: "finding", id: f.id },
+      el("summary", {},
+        badge(f.severity),
+        el("div", { style: "min-width:0" }, el("span", { class: "title" }, f.title), el("span", { class: "loc" }, f.location)),
+        el("div", { class: "right" },
+          el("span", { class: "chip" }, dimName(f.dimension)),
+          f.origin === "revisão" ? el("span", { class: "chip", title: "Achado da revisão do Claude: não muda a nota" }, "revisão")
+            : f.penalty ? el("span", { class: "chip", title: "Pontos que tira da dimensão (antes do teto do grupo)" }, `−${fmt1(f.penalty)}`) : null,
+          el("span", { class: "chip", title: "Esforço: S até 1 hora · M até 1 dia · L mais de 1 dia" }, "esforço " + f.effort),
+          el("span", { class: "chip" + (f.status === "new" ? " strong" : "") }, STATUS_LABEL[f.status]),
+          el("span", { class: "chip mono" }, f.id))),
+      el("div", { class: "body" },
+        el("div", {}, el("h4", {}, "O quê"), el("p", {}, f.detail)),
+        el("div", {}, el("h4", {}, "Evidência"), el("pre", {}, f.evidence)),
+        el("div", {}, el("h4", {}, "Recomendação"), el("p", {}, f.recommendation))));
+  }
+  function renderFindings() {
+    const q = fState.q.toLowerCase();
+    const list = R.findings
+      .filter((f) => fState.sev === "all" || f.severity === fState.sev)
+      .filter((f) => fState.dim === "all" || f.dimension === fState.dim)
+      .filter((f) => fState.status === "all" || f.status === fState.status)
+      .filter((f) => !q || `${f.title} ${f.location} ${f.key || ""}`.toLowerCase().includes(q))
+      .sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
+    $("finding-list").replaceChildren(...(list.length ? list.map(findingNode)
+      : [el("p", { style: "padding:28px;text-align:center;color:var(--muted)" }, "Nenhum achado com esses filtros.")]));
+    $("f-count").textContent = `${list.length} de ${R.findings.length}`;
+  }
+  function setupFilters() {
+    $("f-dim").append(...[...new Set(R.findings.map((f) => f.dimension))].map((d) => el("option", { value: d }, dimName(d))));
+    const segs = $("f-sev").querySelectorAll("button");
+    segs.forEach((b) => b.addEventListener("click", () => {
+      fState.sev = b.dataset.sev;
+      segs.forEach((x) => x.classList.toggle("on", x === b));
+      renderFindings();
+    }));
+    $("f-dim").addEventListener("change", (e) => { fState.dim = e.target.value; renderFindings(); });
+    $("f-status").addEventListener("change", (e) => { fState.status = e.target.value; renderFindings(); });
+    $("f-q").addEventListener("input", (e) => { fState.q = e.target.value; renderFindings(); });
+  }
+  function openFinding(id) {
+    Object.assign(fState, { sev: "all", dim: "all", status: "all", q: "" });
+    $("f-sev").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.sev === "all"));
+    $("f-dim").value = "all"; $("f-status").value = "all"; $("f-q").value = "";
+    renderFindings();
+    const d = $(id);
+    if (d) { d.open = true; requestAnimationFrame(() => d.scrollIntoView({ block: "center" })); }
+  }
+
+  // Visão geral: o que resolver primeiro (críticos e novos, fora os aceitos)
+  function renderPriorities() {
+    // A ordem vem do build (escolhida pela análise ou pelo peso); sem ela, críticos e novos por severidade.
+    const byId = Object.fromEntries(R.findings.map((f) => [f.id, f]));
+    const list = R.priorities ? R.priorities.map((id) => byId[id]).filter(Boolean) : R.findings
+      .filter((f) => f.status !== "accepted" && (f.severity === "critical" || f.status === "new"))
+      .sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || STATUS_ORDER[a.status] - STATUS_ORDER[b.status])
+      .slice(0, 6);
+    if (!list.length) $("prio").append(el("li", { class: "empty", style: "padding:14px 18px" }, "Nada em aberto que seja crítico ou novo."));
+    $("prio").append(...list.map((f) => el("li", {}, el("a", { href: "#" + f.id },
+      badge(f.severity),
+      el("div", { style: "min-width:0" }, el("span", { class: "title" }, f.title), el("span", { class: "loc" }, f.location)),
+      el("div", { style: "display:flex;gap:6px" },
+        el("span", { class: "chip" + (f.status === "new" ? " strong" : "") }, STATUS_LABEL[f.status]),
+        el("span", { class: "chip mono" }, f.id))))));
+  }
+
+  // ---------- páginas ----------
+  // Cada <section class="page"> é uma página; o hash da URL escolhe qual aparece.
+  // Um hash de achado (#F-001) abre a página de achados com ele expandido.
+  function setupPages() {
+    const pages = [...document.querySelectorAll(".page")];
+    const links = [...$("menu").querySelectorAll("a")];
+    const titleOf = (p) => p.dataset.title || p.querySelector("h2").textContent;
+
+    // contadores no menu: achados críticos em aberto e checks falhando
+    const counts = {
+      findings: R.findings.filter((f) => f.status !== "accepted" && f.severity === "critical").length,
+      checks: R.checks.filter((c) => c.status === "fail").length,
+      tests: R.tests.failing.filter((f) => !f.known).length,
+    };
+    links.forEach((a) => {
+      const n = counts[a.hash.slice(1)];
+      if (n) a.append(el("span", { class: "n", title: "críticos / falhas" }, String(n)));
+    });
+
+    function show() {
+      const hash = decodeURIComponent(location.hash.slice(1));
+      const finding = R.findings.some((f) => f.id === hash) ? hash : null;
+      const id = finding ? "findings" : pages.some((p) => p.id === hash) ? hash : "overview";
+      const i = pages.findIndex((p) => p.id === id);
+      pages.forEach((p, k) => p.classList.toggle("active", k === i));
+      links.forEach((a) => a.classList.toggle("on", a.hash === "#" + id));
+      links.find((a) => a.hash === "#" + id)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      document.title = `${titleOf(pages[i])} · Saúde do repositório · ${R.meta.repo}`;
+
+      const prev = pages[i - 1], next = pages[i + 1];
+      $("pager").replaceChildren(
+        prev ? el("a", { href: "#" + prev.id }, el("small", {}, "← Anterior"), el("b", {}, titleOf(prev))) : el("span"),
+        next ? el("a", { class: "next", href: "#" + next.id }, el("small", {}, "Próxima →"), el("b", {}, titleOf(next))) : el("span"));
+
+      hideTip();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (finding) openFinding(finding);
+    }
+    addEventListener("hashchange", show);
+    // setas do teclado trocam de página (fora de campos de texto)
+    addEventListener("keydown", (e) => {
+      if (e.target.closest("input, select, textarea") || e.altKey || e.ctrlKey || e.metaKey) return;
+      const i = pages.findIndex((p) => p.classList.contains("active"));
+      const to = e.key === "ArrowRight" ? pages[i + 1] : e.key === "ArrowLeft" ? pages[i - 1] : null;
+      if (to) location.hash = to.id;
+    });
+    show();
+  }
+
+  // ---------- checks ----------
+  function renderChecks() {
+    const order = { fail: 0, warn: 1, pass: 2 };
+    $("check-list").append(...[...R.checks].sort((a, b) => order[a.status] - order[b.status]).map((c) =>
+      el("div", { class: "check" }, toneIcon(c.status),
+        el("div", {}, el("div", { class: "t" }, c.name), el("div", { class: "d" }, c.detail), el("div", { class: "src" }, c.source)),
+        badge(c.status))));
+  }
+
+  // ---------- arquitetura ----------
+  function renderArchitecture() {
+    const A = R.architecture;
+    if (A.rule_source) $("arch-lede").textContent = `Direção de import permitida entre as camadas, garantida por ${A.rule_source}.` + (A.known_debt ? ` ${A.known_debt} imports proibidos estão na lista de dívida conhecida.` : "");
+    const L = Object.fromEntries(A.layers.map((l) => [l.id, l]));
+    const colors = { storage: "var(--blue)", harness: "var(--lilac)", agents: "var(--green)", applications: "var(--amber)", frontend: "var(--pink)" };
+    const box = (l) => el("div", { class: "layer", style: `--c:${colors[l.id]}` },
+      el("h4", {}, l.name),
+      el("div", { class: "m" }, `${l.modules} módulos · ${fmt(l.loc)} linhas`),
+      el("span", { class: "v" + (l.violations ? " bad" : "") }, l.violations ? `✕ ${l.violations} ${l.violations > 1 ? "violações" : "violação"}` : l.debt ? `✓ ok · ${l.debt} na dívida` : "✓ ok"));
+    const wire = () => el("div", { class: "wire", "aria-hidden": "true" }, el("i"), "importa");
+    if (L.storage && L.harness && L.agents && L.applications && L.frontend)
+      $("layers").append(box(L.storage), wire(), box(L.harness), wire(),
+        el("div", { class: "layer-col" }, box(L.agents), box(L.applications)), wire(), box(L.frontend));
+    else $("layers").append(...A.layers.map(box));
+    if (A.outside.length) $("outside").append(el("span", { class: "lbl" }, "Fora das camadas · dívida conhecida"),
+      ...R.architecture.outside.map((o) => el("span", { class: "chip mono" }, `${o.name} · ${fmt(o.loc)}`)));
+
+    const max = Math.max(...R.size.map((s) => s.py + s.js));
+    $("size").append(...R.size.map((s) => hoverable(
+      el("div", { class: "ch-hb-row" },
+        el("div", { class: "ch-hb-head" }, el("span", { class: "ch-hb-label mono" }, s.module), el("span", { class: "ch-hb-val" }, fmt(s.py + s.js))),
+        el("div", { class: "ch-hb-stack", style: `width:${((s.py + s.js) / max) * 100}%` },
+          s.py ? el("span", { style: `flex:${s.py};background:var(--c1)` }) : null,
+          s.js ? el("span", { style: `flex:${s.js};background:var(--c2)` }) : null)),
+      s.module, [`Python ${fmt(s.py)}`, `JavaScript ${fmt(s.js)}`])));
+    $("size-table").append(table([
+      { label: "Pacote", get: (s) => s.module },
+      { label: "Python", r: true, get: (s) => fmt(s.py) },
+      { label: "JavaScript", r: true, get: (s) => fmt(s.js) },
+      { label: "Total", r: true, get: (s) => fmt(s.py + s.js) },
+    ], R.size));
+  }
+
+  // ---------- hotspots ----------
+  function renderHotspots() {
+    const P = R.hotspots, Z = R.hotspot_zone, W = 1100, Ht = 340, m = { l: 44, r: 16, t: 14, b: 40 };
+    const xMax = Math.max(20, Math.ceil((Math.max(0, ...P.map((p) => p.churn)) + 1) / 5) * 5);
+    const yMax = Math.min(60, Math.max(35, Math.ceil((Math.max(0, ...P.map((p) => p.complexity)) + 1) / 5) * 5));
+    if (R.hotspot_days) $("hot-hint").textContent = `x: commits que mexeram no arquivo nos últimos ${R.hotspot_days} dias · y: maior complexidade de função (arquivos Python)`;
+    const ranked = new Set([...P].filter((p) => p.complexity <= yMax).sort((a, b) => b.churn * b.complexity - a.churn * a.complexity).slice(0, 4).map((p) => p.file));
+    const x = (v) => m.l + (v / xMax) * (W - m.l - m.r);
+    const y = (v) => m.t + ((yMax - v) / yMax) * (Ht - m.t - m.b);
+    const svg = sv("svg", { class: "ch-svg", viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": "Hotspots: frequência de mudança versus complexidade" });
+    svg.append(sv("rect", { class: "ch-zone", x: x(Z.churn), y: m.t, width: x(xMax) - x(Z.churn), height: y(Z.complexity) - m.t, rx: 8 }));
+    svg.append(sv("text", { class: "ch-zone-t", x: x(xMax) - 10, y: m.t + 18, "text-anchor": "end" }, "Zona de risco"));
+    for (let v = 0; v <= yMax; v += 5) {
+      svg.append(sv("line", { class: "ch-grid", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
+      svg.append(sv("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, String(v)));
+    }
+    for (let v = 0; v <= xMax; v += 5) svg.append(sv("text", { x: x(v), y: Ht - m.b + 16, "text-anchor": "middle" }, String(v)));
+    svg.append(sv("line", { class: "ch-axis-line", x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }));
+    svg.append(sv("text", { x: (m.l + W - m.r) / 2, y: Ht - 4, "text-anchor": "middle" }, `commits nos últimos ${R.hotspot_days || 90} dias →`));
+    svg.append(sv("text", { x: 12, y: (m.t + Ht - m.b) / 2, transform: `rotate(-90 12 ${(m.t + Ht - m.b) / 2})`, "text-anchor": "middle" }, "complexidade máxima →"));
+
+    const inZone = (p) => p.churn >= Z.churn && p.complexity >= Z.complexity;
+    P.forEach((p) => {
+      const g = sv("g");
+      const clipped = p.complexity > yMax;
+      const cx = x(p.churn), cy = y(Math.min(p.complexity, yMax));
+      g.append(sv("circle", { cx, cy, r: 14, fill: "transparent" }));
+      g.append(sv("circle", { class: "ch-dot", cx, cy, r: 5 }));
+      if (clipped) g.append(sv("text", { class: "ch-clip", x: cx, y: cy - 9, "text-anchor": "middle" }, "▲"));
+      else if (inZone(p) || ranked.has(p.file)) {
+        const right = cx < W - 220;
+        g.append(sv("text", { class: "ch-strong", x: cx + (right ? 10 : -10), y: cy + 4, "text-anchor": right ? "start" : "end" }, p.file.split("/").pop()));
+      }
+      hoverable(g, p.file, [`${p.churn} commits em 90 dias`, `complexidade máxima ${p.complexity}`, `${fmt(p.loc)} linhas`, inZone(p) ? "Na zona de risco" : null]);
+      svg.append(g);
+    });
+    $("hot").append(svg);
+    const over = P.filter((p) => p.complexity > yMax).sort((a, b) => b.complexity - a.complexity);
+    if (over.length) $("hot").append(el("p", { class: "hint", style: "margin:6px 0 0" },
+      `▲ Acima de ${yMax}, fora da escala: ` + over.map((p) => `${p.file.split("/").pop()} (${p.complexity})`).join(" · ")));
+    $("hot-table").append(table([
+      { label: "Arquivo", get: (p) => el("code", {}, p.file) },
+      { label: "Commits (90 dias)", r: true, get: (p) => p.churn },
+      { label: "Complexidade máx.", r: true, get: (p) => p.complexity },
+      { label: "Linhas", r: true, get: (p) => fmt(p.loc) },
+      { label: "Zona de risco", get: (p) => (inZone(p) ? badge("critical", "sim") : "") },
+    ], [...P].sort((a, b) => b.churn * b.complexity - a.churn * a.complexity)));
+  }
+
+  // ---------- testes ----------
+  function renderTests() {
+    const t = R.tests, p = t.previous || {};
+    if (t.ran === false) $("tests-lede").append("A suíte não rodou nesta execução (modo rápido). Os números abaixo ficam vazios.");
+    else $("tests-lede").append(`${fmt(t.passed)} aprovados · ${t.failed} falharam · ${t.skipped} pulados em ${fmt1(t.duration_s)} s `,
+      delta(t.duration_s, p.duration_s, { invert: true, suffix: " s" }) || "");
+    if (!t.failing.length) $("failing").append(el("p", { class: "empty" }, t.ran === false ? "—" : "Nenhum teste falhando."));
+    else $("failing").append(table([
+      { label: "", get: (f) => toneIcon(f.known ? "warn" : "fail") },
+      { label: "Teste", get: (f) => el("code", { style: "word-break:break-all" }, f.name.replace("tests/", "")) },
+      { label: "Motivo", get: (f) => [f.reason, f.known ? el("div", { style: "color:var(--muted);font-size:12px" }, "conhecida · na baseline") : null] },
+    ], t.failing));
+    renderCoverage();
+    if (!t.slowest.length) { $("slow-card").style.display = "none"; return; }
+    const max = Math.max(...t.slowest.map((s) => s.s));
+    $("slow").append(...t.slowest.map((s) => el("div", { class: "ch-hb-row" },
+      el("div", { class: "ch-hb-head" }, el("span", { class: "ch-hb-label mono" }, s.file), el("span", { class: "ch-hb-val" }, fmt1(s.s) + " s")),
+      el("div", { class: "ch-hb-track" }, el("div", { class: "ch-hb-fill", style: `width:${(s.s / max) * 100}%` })))));
+    $("slow-table").append(table([{ label: "Arquivo", get: (s) => s.file }, { label: "Segundos", r: true, get: (s) => fmt1(s.s) }], t.slowest));
+  }
+
+  function renderCoverage() {
+    const c = R.tests.coverage;
+    if (!c || !c.packages || !c.packages.length) { $("cov-card").style.display = "none"; return; }
+    const target = R.method && R.method.coverage_target;
+    $("cov-hint").textContent = `Total ${fmt1(c.total)}% das linhas executadas pela suíte` + (target ? ` · tracejado: meta de ${target}%` : "");
+    const rows = [...c.packages].sort((a, b) => a.percent - b.percent);
+    $("cov").append(...rows.map((r) => hoverable(el("div", { class: "ch-hb-row" },
+      el("div", { class: "ch-hb-head" }, el("span", { class: "ch-hb-label mono" }, r.package), el("span", { class: "ch-hb-val" }, fmt1(r.percent) + "%")),
+      el("div", { class: "ch-hb-track", style: "position:relative" }, el("div", { class: "ch-hb-fill", style: `width:${r.percent}%` }),
+        target ? el("div", { class: "cov-target", style: `left:${target}%` }) : null)),
+      r.package, [`${fmt(r.covered)} de ${fmt(r.statements)} linhas`, `${fmt1(r.percent)}% cobertas`])));
+    $("cov-table").append(table([{ label: "Pacote", get: (r) => r.package }, { label: "Linhas", r: true, get: (r) => fmt(r.statements) },
+      { label: "Cobertas", r: true, get: (r) => fmt(r.covered) }, { label: "%", r: true, get: (r) => fmt1(r.percent) }], rows));
+  }
+
+  // ---------- dependências ----------
+  function renderDeps() {
+    const order = { major: 0, minor: 1, patch: 2, unknown: 3 };
+    const kindBadge = { major: "warn", minor: "info", patch: "", unknown: "" };
+    const kindLabel = { major: "major", minor: "minor", patch: "patch", unknown: "manual" };
+    if (!R.dependencies.length) { $("dep-table").append(el("p", { class: "empty", style: "padding:20px" }, "Nenhuma dependência direta com versão nova, nem alerta.")); return; }
+    $("dep-table").append(table([
+      { label: "Pacote", get: (d) => el("code", {}, d.name) },
+      { label: "Atual", get: (d) => el("code", {}, d.current) },
+      { label: "Mais recente", get: (d) => el("code", {}, d.latest) },
+      { label: "Atualização", get: (d) => el("span", { class: "badge " + (kindBadge[d.kind] ?? ""), style: "padding-left:10px" }, kindLabel[d.kind] || d.kind) },
+      { label: "Alerta", get: (d) => (d.advisory ? badge("critical", d.advisory) : el("span", { style: "color:var(--faint)" }, "—")) },
+      { label: "Observação", get: (d) => el("span", { style: "color:var(--muted)" }, d.note) },
+    ], [...R.dependencies].sort((a, b) => (b.advisory ? 1 : 0) - (a.advisory ? 1 : 0) || (order[a.kind] ?? 9) - (order[b.kind] ?? 9))));
+  }
+
+  // ---------- método ----------
+  function renderMethod() {
+    $("weights").append(table([
+      { label: "Dimensão", get: (d) => d.name },
+      { label: "Peso", r: true, get: (d) => Math.round(d.weight * 100) + "%" },
+      { label: "Score", r: true, get: (d) => d.score },
+      { label: "Contribuição", r: true, get: (d) => fmt1(d.score * d.weight) },
+    ], R.dimensions));
+    const M = R.method || {};
+    if (M.penalties) {
+      $("penalty-note").textContent = `Cada achado medido tira pontos da sua dimensão: crítico −${M.penalties.critical}, atenção −${M.penalties.warning}, melhoria −${M.penalties.improvement}, salvo quando o próprio check define outro valor. Achados do mesmo grupo têm um teto somado, para um tema não dominar a nota. Achados aceitos e achados da revisão do Claude não tiram pontos.`;
+      const rows = R.dimensions.flatMap((d) => (d.costs || []).map((c) => ({ dim: d.name, group: c.group, points: c.points, cap: M.caps ? M.caps[c.group] : null })));
+      $("costs").append(rows.length ? table([
+        { label: "Dimensão", get: (r) => r.dim }, { label: "Grupo", get: (r) => el("code", {}, r.group) },
+        { label: "Pontos", r: true, get: (r) => "−" + fmt1(r.points) }, { label: "Teto", r: true, get: (r) => r.cap ?? "—" }], rows)
+        : el("p", { class: "empty" }, "Nenhum ponto perdido."));
+    }
+    const sev = [
+      ["critical", "Quebrou uma regra ou um teste, ou expõe um risco agora. Corrigir antes do próximo release."],
+      ["warning", "Ainda não quebrou, mas tende a dar problema. Planejar."],
+      ["improvement", "Vale fazer na próxima vez que mexer na área."],
+    ];
+    $("sev-legend").append(...sev.map(([k, t]) => el("div", { class: "check", style: "grid-template-columns:120px 1fr" }, badge(k), el("div", { class: "d", style: "color:var(--text-2);padding-top:2px" }, t))));
+    $("tools").append(...R.meta.tools.map((t) => el("span", { class: "chip" }, t.name + (t.version ? " " + t.version : ""))));
+    $("footer").append(
+      el("span", {}, `Schema do relatório ${R.schema_version} · gerado em ${new Date(R.meta.generated_at).toLocaleString("pt-BR")} · levou ${fmt(R.meta.duration_s)} s`),
+      el("span", {}, R.simulated ? "Mockup com dados simulados" : `Execução ${R.meta.run_id || ""} · achados aceitos vêm de .claude/repo-health/baseline.json e ficam fora do score`));
+  }
+
+  // ---------- moldura ----------
+  function setupChrome() {
+    document.querySelectorAll(".table-toggle").forEach((b) => b.addEventListener("click", () => {
+      const on = b.closest(".card").classList.toggle("show-table");
+      b.textContent = on ? "Gráfico" : "Tabela";
+    }));
+    const root = document.documentElement, btn = $("theme-btn");
+    const sync = () => (btn.textContent = root.dataset.theme === "dark" ? "Claro" : "Escuro");
+    btn.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; sync(); });
+    sync();
+    $("print-btn").addEventListener("click", () => {
+      document.querySelectorAll("details.finding").forEach((d) => (d.open = true));
+      window.print();
+    });
+  }
+
+  renderHero();
+  renderTrend();
+  renderChanges();
+  renderDimensions();
+  setupFilters();
+  renderFindings();
+  renderChecks();
+  renderArchitecture();
+  renderHotspots();
+  renderTests();
+  renderDeps();
+  renderMethod();
+  renderPriorities();
+  setupChrome();
+  setupPages();
+})();
+</script>
+</body>
+</html>
