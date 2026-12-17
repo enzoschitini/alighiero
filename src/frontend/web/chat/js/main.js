@@ -17,6 +17,7 @@ import { setLanguage as setBlogLanguage } from "../blog/i18n.js";
 import { AgentPicker } from "./views/agents.js";
 import { Composer } from "./views/composer.js";
 import { ConversationView, greeting } from "./views/conversation.js";
+import { EXAMPLE_ID, ExampleChat } from "./views/example_chat.js";
 import { FilePanel } from "./views/files/panel.js";
 import { ApplicationsView } from "./views/applications.js";
 import { KnowledgeSelection } from "../knowledge/selection.js";
@@ -72,6 +73,7 @@ class App {
       onResend: (text) => this.turns.send(text, { replaceLast: true }),
       isSendKey: (event) => isSendKey(event, this.prefs.get("enterSends", true)),
     });
+    this.example = new ExampleChat({ conversation: this.conversation });
     this.knowledgeStore = new KnowledgeStore(this.api);
     this.picked = new KnowledgeSelection(this.prefs, this.knowledgeStore);
     this.skills = new SkillSelection(this.prefs, this.api, () => this.store.state.agent);
@@ -212,7 +214,7 @@ class App {
     const catalog = this.loadApplications();
     this.knowledgeStore.refresh().catch((error) => log.error("bases not loaded", error));
     try {
-      const [state] = await Promise.all([this.api.state(), this.agents.load()]);
+      const [state] = await Promise.all([this.api.state(), this.agents.load(), this.example.load()]);
       this.store.replace(state);
       await this.restoreAgent();
       this.applications.setCatalog(await catalog);
@@ -238,7 +240,7 @@ class App {
   }
 
   render(state, busy) {
-    this.sidebar.render(state);
+    this.sidebar.render(this.withExample(state));
     this.agents.setCurrent(state.agent);
     this.composer.setModels(state.model, state.models);
     this.composer.setSuggestions(state.suggestions);
@@ -249,8 +251,8 @@ class App {
 
   renderTitle() {
     const session = this.store.current();
-    const name = sessionName(session);
-    this.titleButton.hidden = !session || byId("main").dataset.view !== "chat";
+    const name = this.example.isOpen ? this.example.session().title : sessionName(session);
+    this.titleButton.hidden = !session || byId("main").dataset.view !== "chat" || this.example.isOpen;
     byId("titleText").textContent = name;
     let page = name.slice(0, 60);
     if (this.settings.isOpen) page = tr("Settings");
@@ -270,7 +272,26 @@ class App {
     if (files?.length && !this.settings.isOpen && window.matchMedia(SIDE_BY_SIDE).matches) this.files.open(files.at(-1));
   }
 
+  /** O estado com a conversa de exemplo fixada no topo da sidebar (e marcada, quando aberta). */
+  withExample(state) {
+    const example = this.example.session();
+    if (!example) return state;
+    return { ...state, sessions: [example, ...state.sessions], session: this.example.isOpen ? EXAMPLE_ID : state.session };
+  }
+
+  openExample() {
+    this.files.close();
+    this.example.open();
+    this.composer.setView("chat");
+    this.sidebar.render(this.withExample(this.store.state));
+    this.renderTitle();
+  }
+
   showSession() {
+    if (this.example.isOpen) {
+      this.example.close();
+      this.sidebar.render(this.withExample(this.store.state));
+    }
     this.files.close();
     const { messages } = this.store.state;
     if (messages.length) this.conversation.showMessages(messages);
@@ -413,6 +434,11 @@ class App {
     this.leaveKnowledge();
     this.leaveBlog();
     this.leaveSoon();
+    if (id === EXAMPLE_ID) {
+      if (this.guard()) this.openExample();
+      return;
+    }
+    if (id === this.store.state.session && this.example.isOpen) return this.showSession();
     if (id === this.store.state.session || !this.guard()) return;
     await this.mutate(() => this.api.resume(id), { redraw: true });
   }

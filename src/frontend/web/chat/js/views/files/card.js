@@ -4,7 +4,8 @@ import { el, icon } from "../../ui/dom.js";
 
 export const extension = (file) => String(file.name || "").split(".").pop().toUpperCase();
 
-export const downloadUrl = (file) => `/api/files/${encodeURIComponent(file.id)}?download=1`;
+// `file.url`: anexo estático, sem servidor (a conversa de exemplo).
+export const downloadUrl = (file) => file.url ?? `/api/files/${encodeURIComponent(file.id)}?download=1`;
 
 export function fileCard(file, onOpen) {
   const open = el("button", {
