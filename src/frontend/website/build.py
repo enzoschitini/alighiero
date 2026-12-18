@@ -119,7 +119,7 @@ def bundle(entry: str) -> str:
 def blog_script() -> str:
     """O blog do app num script comum, lendo os artigos de `blog/` e com as capas apontando para os arquivos do site."""
     names = sorted(path.name for path in (ROOT / "image").iterdir()
-                   if path.suffix in (".png", ".jpg", ".jpeg") and path.stem != "profile")
+                   if path.suffix in (".png", ".jpg", ".jpeg") and not path.stem.startswith("profile"))
     covers = {}
     for name in names:
         light = WEB / "assets" / "img" / "covers" / f"{Path(name).stem}.webp"
