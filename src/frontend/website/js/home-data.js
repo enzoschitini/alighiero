@@ -1,4 +1,4 @@
-/* Imagens da página inicial: o mosaico e as capturas do app. Arquivos em ../assets/img/. */
+/* Imagens do mosaico da página inicial. Arquivos em ../assets/img/. */
 const IMAGES = new URL("../assets/img/", document.currentScript.src).href;
 const MOSAIC = [
   ["04_peonias", 377, 255, "Illustration: peonias"],
@@ -62,11 +62,3 @@ const MOSAIC = [
   ["03_vila_no_penhasco", 302, 336, "Illustration: vila no penhasco"],
   ["06_ruinas_e_pinheiro", 306, 327, "Illustration: ruinas e pinheiro"],
 ].map(([file, w, h, alt]) => ({ src: `${IMAGES}mosaic/${file}.webp`, w, h, alt }));
-const SCREENS = [
-  ["chat", "Web chat", "Each answer keeps its trail: which subagent ran, which tool it used, how long it took and the sources."],
-  ["home", "New chat", "Start from a blank box or a suggestion. Conversations are saved on your computer."],
-  ["trace_run", "Trace of a run", "Every model call and tool call on a timeline, with tokens and cost."],
-  ["trace_dash", "Usage and cost", "Error rate, latency, tokens and spend across your runs."],
-  ["applications", "Applications", "Focused tools for one job each. Parser works today; Image Studio and Content Studio are previews for now."],
-  ["knowledge", "Knowledge", "Group documents into bases and tick the ones an agent may search."],
-].map(([file, tab, text]) => ({ src: `${IMAGES}screens/${file}.webp`, tab, text, alt: `Screenshot: ${tab}` }));

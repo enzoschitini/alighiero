@@ -1,7 +1,7 @@
-/* Página inicial: mosaico, capturas, comandos, ecossistema e a faixa do blog. */
+/* Página inicial: mosaico, telas simuladas, comandos, ecossistema e a faixa do blog. */
 const BLOG_PAGE = new URL("../blog.html", document.currentScript.src).href;
 
-/* ───────── Ampliação (mosaico e capturas) ───────── */
+/* ───────── Ampliação (mosaico) ───────── */
 const zoom = $("#zoom");
 const zoomImg = $("img", zoom);
 let list = [], at = 0;
@@ -9,8 +9,8 @@ function show(index) {
   at = (index + list.length) % list.length;
   zoomImg.src = list[at].src;
   zoomImg.alt = list[at].alt;
-  // as ilustrações são pequenas: amplia até 1,8x; as capturas usam o tamanho natural
-  zoomImg.style.width = list[at].w ? `min(100%, ${Math.round(list[at].w * 1.8)}px)` : "";
+  // as ilustrações são pequenas: amplia até 1,8x
+  zoomImg.style.width = `min(100%, ${Math.round(list[at].w * 1.8)}px)`;
 }
 function enlarge(items, index) {
   list = items;
@@ -53,32 +53,43 @@ window.addEventListener("resize", buildWall);
 $("#wall-toggle").onclick = (event) => {
   const paused = wall.classList.toggle("paused");
   event.target.setAttribute("aria-pressed", String(paused));
-  event.target.textContent = t(paused ? "Play the mosaic" : "Pause the mosaic");
+  event.target.textContent = t(paused ? "Play animations" : "Pause animations");
+  Sim.setPaused(paused);
 };
 
-/* ───────── Capturas do app ───────── */
+/* ───────── Telas simuladas: passam sozinhas até alguém escolher uma aba, que então fica em laço ───────── */
 const tabs = $("#tabs");
-let current = 0;
+const screen = $("#screen");
+let current = 0, touring = true;
+Sim.mount(screen);
 function selectScreen(index) {
   current = index;
-  const item = SCREENS[index];
-  Object.assign($("#screen"), { src: item.src, alt: item.alt });
+  const item = Sim.scenes[index];
+  screen.setAttribute("aria-label", `${t("Simulation")}: ${t(item.tab)}`);
   $("#screen-text").textContent = t(item.text);
   $("#screen-name").textContent = t(item.tab);
   [...tabs.children].forEach((tab, i) => {
+    tab.textContent = t(Sim.scenes[i].tab);
     tab.setAttribute("aria-selected", String(i === index));
     tab.tabIndex = i === index ? 0 : -1;
   });
+  // no celular as abas rolam de lado: mantém a escolhida à vista sem mexer na rolagem da página
+  const chosen = tabs.children[index];
+  tabs.scrollLeft = chosen.offsetLeft - (tabs.clientWidth - chosen.offsetWidth) / 2;
+  Sim.play(index, () => selectScreen(touring ? (index + 1) % Sim.scenes.length : index));
 }
-SCREENS.forEach((item, index) => tabs.append(el("button", { type: "button", role: "tab", textContent: item.tab, onclick: () => selectScreen(index) })));
+function choose(index) {
+  touring = false;
+  selectScreen(index);
+}
+Sim.scenes.forEach((item, index) => tabs.append(el("button", { type: "button", role: "tab", textContent: item.tab, onclick: () => choose(index) })));
 tabs.addEventListener("keydown", (event) => {
   const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   if (!step) return;
-  selectScreen((current + step + SCREENS.length) % SCREENS.length);
+  choose((current + step + Sim.scenes.length) % Sim.scenes.length);
   tabs.children[current].focus();
 });
 selectScreen(0);
-$("#screen-open").onclick = () => enlarge(SCREENS, current);
 
 /* ───────── Copiar comandos ───────── */
 document.querySelectorAll(".cmd button").forEach((button) => {
@@ -134,7 +145,7 @@ blogStore.loadBlog().then(drawLatest).catch(() => { $(".notes").hidden = true; }
 /* ───────── Idioma ───────── */
 translatePage(() => {
   selectScreen(current);
-  $("#wall-toggle").textContent = t(wall.classList.contains("paused") ? "Play the mosaic" : "Pause the mosaic");
+  $("#wall-toggle").textContent = t(wall.classList.contains("paused") ? "Play animations" : "Pause animations");
   document.querySelectorAll(".cmd button").forEach((button) => { button.textContent = t("Copy"); });
   drawLatest();
   scanPieces();
