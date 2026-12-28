@@ -10,6 +10,7 @@
 <link rel="icon" href="{{root}}src/frontend/web/chat/icon.svg">
 <script>if (/^#blog(\/|$)/.test(location.hash)) location.replace("{{blog}}" + location.search + location.hash);</script>
 <link rel="stylesheet" href="{{web}}css/site.css">
+<link rel="stylesheet" href="{{web}}css/sim.css">
 <link rel="stylesheet" href="{{web}}css/generated/app.css">
 </head>
 <body>
@@ -32,13 +33,13 @@
     <div class="wall" id="wall" aria-label="Mosaic of illustrations"></div>
     <figure class="window">
       <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span id="screen-name"></span></div>
-      <button type="button" class="screen-open" id="screen-open" aria-label="Enlarge this screenshot"><img id="screen" alt="" width="1600" height="1000"></button>
+      <div class="screen" id="screen" role="img"></div>
     </figure>
     <div class="tabs" role="tablist" aria-label="Screens of the app" id="tabs"></div>
-    <button class="wall-toggle" id="wall-toggle" type="button" aria-pressed="false">Pause the mosaic</button>
+    <button class="wall-toggle" id="wall-toggle" type="button" aria-pressed="false">Pause animations</button>
   </div>
   <p class="screen-text" id="screen-text" aria-live="polite"></p>
-  <p class="fine">Screens captured from the code in the repository. The conversation and trace data are samples.</p>
+  <p class="fine">A simulation of the app playing by itself. The conversation and data are samples.</p>
 </section>
 
 <section class="trasumanar" id="trasumanar">
@@ -312,6 +313,7 @@
 <script src="{{web}}js/dom.js"></script>
 <script src="{{web}}js/i18n.js"></script>
 <script src="{{web}}js/reveal.js"></script>
+<script src="{{web}}js/sim.js"></script>
 <script src="{{web}}js/home.js"></script>
 <script src="{{web}}js/timeline.js"></script>
 <script src="{{web}}js/menu.js"></script>

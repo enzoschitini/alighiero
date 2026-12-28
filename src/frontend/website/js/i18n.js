@@ -29,13 +29,13 @@ const TEXTS = {
   "Meet": ["Ecco", "Conheça o"], "Run": ["Usa i modelli", "Use modelos"], "and": ["e", "e"],
   "models in one ecosystem of AI agents on your computer. Agents plan, hand off work, use tools and show you every step.": ["in un unico ecosistema di agenti di IA sul tuo computer. Gli agenti pianificano, si passano il lavoro, usano strumenti e ti mostrano ogni passo.", "num único ecossistema de agentes de IA no seu computador. Os agentes planejam, passam tarefas uns aos outros, usam ferramentas e mostram cada passo."],
   "Get it on GitHub": ["Scaricalo da GitHub", "Baixar no GitHub"], "How to run it": ["Come avviarlo", "Como rodar"],
-  "Mosaic of illustrations": ["Mosaico di illustrazioni", "Mosaico de ilustrações"], "Screens of the app": ["Schermate dell'applicazione", "Telas da aplicação"], "Enlarge this screenshot": ["Ingrandisci questa schermata", "Ampliar esta captura"],
-  "Pause the mosaic": ["Ferma il mosaico", "Pausar o mosaico"], "Play the mosaic": ["Riprendi il mosaico", "Retomar o mosaico"],
-  "Screens captured from the code in the repository. The conversation and trace data are samples.": ["Schermate catturate dal codice del repository. La conversazione e i dati di tracing sono di esempio.", "Telas capturadas a partir do código do repositório. A conversa e os dados de tracing são de exemplo."],
-  // capturas
-  "New chat": ["Nuova chat", "Nova conversa"], "Trace of a run": ["Trace di un'esecuzione", "Trace de uma execução"], "Usage and cost": ["Uso e costi", "Uso e custo"], "Knowledge": ["Conoscenza", "Conhecimento"], "Applications": ["Applicazioni", "Aplicativos"],
+  "Mosaic of illustrations": ["Mosaico di illustrazioni", "Mosaico de ilustrações"], "Screens of the app": ["Schermate dell'applicazione", "Telas da aplicação"],
+  "Pause animations": ["Ferma le animazioni", "Pausar animações"], "Play animations": ["Riprendi le animazioni", "Retomar animações"],
+  "Simulation": ["Simulazione", "Simulação"],
+  "A simulation of the app playing by itself. The conversation and data are samples.": ["Una simulazione dell'applicazione che va da sola. La conversazione e i dati sono di esempio.", "Uma simulação da aplicação rodando sozinha. A conversa e os dados são de exemplo."],
+  // telas simuladas
+  "Trace of a run": ["Trace di un'esecuzione", "Trace de uma execução"], "Usage and cost": ["Uso e costi", "Uso e custo"], "Knowledge": ["Conoscenza", "Conhecimento"], "Applications": ["Applicazioni", "Aplicativos"],
   "Each answer keeps its trail: which subagent ran, which tool it used, how long it took and the sources.": ["Ogni risposta conserva la sua traccia: quale subagente ha lavorato, quale strumento ha usato, quanto ci ha messo e le fonti.", "Cada resposta guarda o rastro: qual subagente rodou, qual ferramenta usou, quanto tempo levou e as fontes."],
-  "Start from a blank box or a suggestion. Conversations are saved on your computer.": ["Parti da un campo vuoto o da un suggerimento. Le conversazioni restano sul tuo computer.", "Comece do zero ou por uma sugestão. As conversas ficam salvas no seu computador."],
   "Every model call and tool call on a timeline, with tokens and cost.": ["Ogni chiamata al modello e agli strumenti su una linea del tempo, con token e costo.", "Cada chamada ao modelo e às ferramentas numa linha do tempo, com tokens e custo."],
   "Error rate, latency, tokens and spend across your runs.": ["Tasso di errore, latenza, token e spesa di tutte le esecuzioni.", "Taxa de erro, latência, tokens e gasto das suas execuções."],
   "Focused tools for one job each. Parser works today; Image Studio and Content Studio are previews for now.": ["Strumenti mirati, uno per ogni compito. Il Parser funziona già oggi; Image Studio e Content Studio sono per ora anteprime.", "Ferramentas focadas, uma para cada tarefa. O Parser já funciona hoje; Image Studio e Content Studio são prévias por enquanto."],
@@ -131,7 +131,7 @@ const t = (text) => (lang === "en" ? text : TEXTS[text]?.[lang === "it" ? 0 : 1]
 
 /** Guarda o inglês de cada texto e atributo da página e aplica o idioma escolhido (agora e a cada troca). */
 function translatePage(onChange) {
-  const skip = "script,style,pre,code,svg,.wall,#blog,#latest,#screen-text,#screen-name,#wall-toggle,.cmd button,.lang ul,#lang-code";
+  const skip = "script,style,pre,code,svg,.wall,#screen,#tabs,#blog,#latest,#screen-text,#screen-name,#wall-toggle,.cmd button,.lang ul,#lang-code";
   const texts = [], attributes = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
