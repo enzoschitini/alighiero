@@ -2636,7 +2636,8 @@ const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "
 
 /** Trasforma il Markdown del modello in nodi sicuri: niente script, stili, immagini remote o link non web. */
 class Markdown {
-  constructor() {
+  constructor({ copyLabel = "Copy code" } = {}) {
+    this.copyLabel = copyLabel;
     this.parser = new Marked({
       gfm: true,
       breaks: true,
@@ -2696,7 +2697,7 @@ class Markdown {
       const block = el("div", { class: "code-block" });
       pre.replaceWith(block);
       const head = el("div", { class: "code-head" }, el("span", { text: language }),
-        copyButton("Copy code", () => pre.textContent.replace(/\n$/, "")));
+        copyButton(this.copyLabel, () => pre.textContent.replace(/\n$/, "")));
       block.append(head, pre);
     }
   }
@@ -2706,7 +2707,8 @@ return {"Markdown": Markdown};
 })();
 M["blog/i18n.js"] = (() => {
 /**
- * Idioma do blog. A plataforma fica em inglês; o site troca com `setLanguage`, conforme o seletor dele.
+ * Idioma do blog. Dicionário próprio porque o site público também usa este módulo: lá o seletor do site
+ * chama `setLanguage`; no app, `js/main.js` passa o idioma das configurações (`js/core/i18n.js`).
  * A chave de `TEXTS` é o texto em inglês; o valor é [português, italiano].
  */
 

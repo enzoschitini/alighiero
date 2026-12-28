@@ -21,6 +21,7 @@ uv run python src/frontend/website/build.py
 - `css/` e `js/` (fora de `generated/`) são editados direto, sem montar de novo. A exceção é `css/blog-reset.css`, que entra no `generated/app.css`.
 - `generated/` é uma cópia do blog do chat (`src/frontend/web/chat/`). Mudou o código do blog lá, rode o comando. Artigo novo não precisa: as páginas buscam `blog/` ao abrir.
 - Para ver o site localmente, sirva a raiz do repo (`python -m http.server`): aberto como arquivo, o navegador não deixa buscar os artigos.
+- As telas da abertura são simuladas em `js/sim.js` e `css/sim.css` (uma cena por aba, sem interação). Mudou a interface do app, ajuste a cena.
 - Tradução (italiano e português): cada texto em inglês novo precisa de uma entrada em `js/i18n.js`.
 
 ## Página nova (por exemplo, de uma aplicação)
